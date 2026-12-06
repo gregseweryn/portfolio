@@ -1,3 +1,27 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-06T22:37:50.366Z",
+        "reason": "False positive on pre-existing 'Inter Tight' site typeface in index.css:99; out of task scope per user instruction to preserve existing site"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-06T22:37:50.630Z",
+        "reason": "Pre-existing PetCare design system specimen showcase in src/main.ts:1726; intentional existing portfolio content"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-06T22:37:50.977Z",
+        "reason": "Pre-existing PetCare design system specimen showcase in src/main.ts:1737; intentional existing portfolio content"
+      }
+    ]
+  }
 }

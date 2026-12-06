@@ -1257,11 +1257,11 @@ function renderPersonaGridHtml(personas: PersonaEntry[]): string {
 
 function appendTabPager(
   panel: HTMLElement,
-  tabOrder: string[],
+  tabOrder: readonly string[],
   tabLabels: Record<string, string>,
   activeTab: string,
   scrollTargetId: string,
-  onJump: (nextId: string) => void
+  onJump: (nextId: string, dir: 1 | -1, viaKeyboard: boolean) => void
 ): void {
   const curIdx = tabOrder.indexOf(activeTab);
   const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];
@@ -1269,16 +1269,254 @@ function appendTabPager(
   const navRow = document.createElement("div");
   navRow.style.cssText = "margin-top:28px;padding-top:16px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;";
   navRow.innerHTML = `
-    <button type="button" class="chip-toggle t-micro" data-jump="${prevTab}">← ${esc(tabLabels[prevTab])}</button>
-    <button type="button" class="chip-toggle t-micro" data-jump="${nextTab}">${esc(tabLabels[nextTab])} →</button>
+    <button type="button" class="chip-toggle t-micro" data-jump="${prevTab}" data-dir="-1">← ${esc(tabLabels[prevTab])}</button>
+    <button type="button" class="chip-toggle t-micro" data-jump="${nextTab}" data-dir="1">${esc(tabLabels[nextTab])} →</button>
   `;
   navRow.querySelectorAll<HTMLButtonElement>("[data-jump]").forEach(b => {
-    b.addEventListener("click", () => {
-      onJump(b.dataset.jump!);
+    b.addEventListener("click", e => {
+      const dir = b.dataset.dir === "-1" ? -1 : 1;
+      const viaKeyboard = (e as MouseEvent).detail === 0;
+      onJump(b.dataset.jump!, dir, viaKeyboard);
       document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto", block: "nearest" });
     });
   });
   panel.appendChild(navRow);
+}
+
+function prefersReducedMotionNow(): boolean {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+function createDossierTabController(opts: {
+  tablistEl: HTMLElement;
+  panelEl: HTMLElement;
+  tabOrder: readonly string[];
+  tabLabels: Record<string, string>;
+  dataAttr: "tab" | "ptab";
+  initialTab: string;
+  renderContent: (tabId: string, viewEl: HTMLElement) => void;
+}): void {
+  const { tablistEl, panelEl, tabOrder, tabLabels, dataAttr, renderContent } = opts;
+  const tabBtns = Array.from(tablistEl.querySelectorAll<HTMLButtonElement>(`[data-${dataAttr}]`));
+  const indicator = document.createElement("span");
+  indicator.className = "dossier-tab-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  tablistEl.appendChild(indicator);
+
+  let activeTab = opts.initialTab;
+  let prevRowTop: number | null = null;
+  let transitionSeq = 0;
+  let activeEnterAnim: Animation | null = null;
+  let activeGhostAnim: Animation | null = null;
+  let activeGhostEl: HTMLElement | null = null;
+
+  const getTabId = (btn: HTMLButtonElement) => btn.dataset[dataAttr] || "";
+
+  const stopInFlight = () => {
+    if (activeEnterAnim) {
+      activeEnterAnim.cancel();
+      activeEnterAnim = null;
+    }
+    if (activeGhostAnim) {
+      activeGhostAnim.cancel();
+      activeGhostAnim = null;
+    }
+    if (activeGhostEl && activeGhostEl.parentNode === panelEl) {
+      activeGhostEl.remove();
+    }
+    activeGhostEl = null;
+    panelEl.classList.remove("is-transitioning");
+  };
+
+  const syncIndicator = (animate: boolean) => {
+    const activeBtn = tabBtns.find(b => getTabId(b) === activeTab);
+    if (!activeBtn || activeBtn.offsetWidth === 0) return;
+
+    const x = activeBtn.offsetLeft;
+    const w = activeBtn.offsetWidth;
+    const top = activeBtn.offsetTop;
+    const y = top + activeBtn.offsetHeight + 4;
+    const nextTransform = `translate3d(${x}px, ${y}px, 0) scaleX(${w / 100})`;
+    const rowChanged = prevRowTop !== null && Math.abs(prevRowTop - top) > 4;
+    prevRowTop = top;
+
+    const canSlide = animate && state.motionOn && !prefersReducedMotionNow() && !rowChanged;
+    if (!canSlide) {
+      indicator.classList.remove("is-ready");
+      indicator.style.transform = nextTransform;
+      indicator.style.opacity = "1";
+      void indicator.offsetWidth;
+      indicator.classList.add("is-ready");
+      if (animate && rowChanged && state.motionOn && !prefersReducedMotionNow() && typeof indicator.animate === "function") {
+        indicator.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 140,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          fill: "backwards"
+        });
+      }
+      return;
+    }
+
+    indicator.classList.add("is-ready");
+    indicator.style.opacity = "1";
+    indicator.style.transform = nextTransform;
+  };
+
+  const syncTabAttributes = () => {
+    let activeBtnId = "";
+    tabBtns.forEach(btn => {
+      const id = getTabId(btn);
+      const isSelected = id === activeTab;
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+      btn.setAttribute("tabindex", isSelected ? "0" : "-1");
+      if (isSelected) activeBtnId = btn.id;
+    });
+    if (activeBtnId) {
+      panelEl.setAttribute("aria-labelledby", activeBtnId);
+    }
+  };
+
+  const renderPanel = (animate: boolean, dir: 1 | -1) => {
+    transitionSeq++;
+    const seq = transitionSeq;
+    stopInFlight();
+
+    const prevView = panelEl.querySelector<HTMLElement>(".dossier-panel-view");
+    const nextView = document.createElement("div");
+    nextView.className = "dossier-panel-view";
+    nextView.dataset.tabView = activeTab;
+    renderContent(activeTab, nextView);
+    appendTabPager(nextView, tabOrder, tabLabels, activeTab, tablistEl.id, (nextId, jumpDir, viaKeyboard) => {
+      selectTab(nextId, jumpDir, viaKeyboard);
+    });
+
+    const useMotion = animate && state.motionOn && typeof nextView.animate === "function";
+    if (!useMotion) {
+      panelEl.innerHTML = "";
+      panelEl.appendChild(nextView);
+      return;
+    }
+
+    const reduced = prefersReducedMotionNow();
+    if (prevView) {
+      prevView.className = "dossier-panel-ghost";
+      prevView.setAttribute("aria-hidden", "true");
+      (prevView as HTMLElement & { inert?: boolean }).inert = true;
+      prevView.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      panelEl.classList.add("is-transitioning");
+      panelEl.appendChild(nextView);
+      activeGhostEl = prevView;
+
+      const ghostKeyframes = reduced
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+            { opacity: 0, transform: `translate3d(${-10 * dir}px, 0, 0)` }
+          ];
+      const ghostAnim = prevView.animate(ghostKeyframes, {
+        duration: reduced ? 100 : 130,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        fill: "forwards"
+      });
+      activeGhostAnim = ghostAnim;
+      ghostAnim.onfinish = () => {
+        if (seq !== transitionSeq) return;
+        if (prevView.parentNode === panelEl) prevView.remove();
+        if (activeGhostEl === prevView) activeGhostEl = null;
+        if (activeGhostAnim === ghostAnim) activeGhostAnim = null;
+        panelEl.classList.remove("is-transitioning");
+      };
+    } else {
+      panelEl.appendChild(nextView);
+    }
+
+    const enterKeyframes = reduced
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [
+          { opacity: 0, transform: `translate3d(${14 * dir}px, 0, 0)` },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" }
+        ];
+    const enterAnim = nextView.animate(enterKeyframes, {
+      duration: reduced ? 140 : 200,
+      delay: prevView && !reduced ? 20 : 0,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      fill: "backwards"
+    });
+    activeEnterAnim = enterAnim;
+    enterAnim.onfinish = () => {
+      if (activeEnterAnim === enterAnim) activeEnterAnim = null;
+    };
+  };
+
+  const selectTab = (nextId: string, explicitDir?: 1 | -1, focusActiveTab = false) => {
+    if (nextId === activeTab || !tabOrder.includes(nextId)) return;
+    const prevIdx = tabOrder.indexOf(activeTab);
+    const nextIdx = tabOrder.indexOf(nextId);
+    const dir: 1 | -1 = explicitDir ?? (nextIdx >= prevIdx ? 1 : -1);
+    activeTab = nextId;
+    syncTabAttributes();
+    syncIndicator(true);
+    renderPanel(true, dir);
+    if (focusActiveTab) {
+      tabBtns.find(b => getTabId(b) === activeTab)?.focus({ preventScroll: true });
+    }
+  };
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectTab(getTabId(btn));
+    });
+    btn.addEventListener("keydown", e => {
+      const idx = tabBtns.indexOf(btn);
+      if (idx === -1) return;
+      let targetIdx = -1;
+      let dir: 1 | -1 = 1;
+      if (e.key === "ArrowRight") {
+        targetIdx = (idx + 1) % tabBtns.length;
+        dir = 1;
+      } else if (e.key === "ArrowLeft") {
+        targetIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+        dir = -1;
+      } else if (e.key === "Home") {
+        targetIdx = 0;
+        dir = -1;
+      } else if (e.key === "End") {
+        targetIdx = tabBtns.length - 1;
+        dir = 1;
+      }
+      if (targetIdx === -1) return;
+      e.preventDefault();
+      const targetBtn = tabBtns[targetIdx];
+      targetBtn.focus();
+      selectTab(getTabId(targetBtn), dir);
+    });
+  });
+
+  const onMotionChange = () => {
+    if (!state.motionOn) {
+      stopInFlight();
+      syncIndicator(false);
+    }
+  };
+  window.addEventListener("gs:motionchange", onMotionChange);
+  addCleanup(() => {
+    window.removeEventListener("gs:motionchange", onMotionChange);
+    stopInFlight();
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => syncIndicator(false));
+    ro.observe(tablistEl);
+    addCleanup(() => ro.disconnect());
+  } else {
+    const onResize = () => syncIndicator(false);
+    window.addEventListener("resize", onResize);
+    addCleanup(() => window.removeEventListener("resize", onResize));
+  }
+
+  syncTabAttributes();
+  renderPanel(false, 1);
+  requestAnimationFrame(() => syncIndicator(false));
 }
 
 // ROUTE 3: PROJECT DETAIL (#/work/<id>)
@@ -1422,14 +1660,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             `).join("")}
           </div>
 
-          <div class="col-full" id="thesis-tabs" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;">
-            <button type="button" class="chip-toggle t-small" data-tab="quant" aria-pressed="true">01 · survey &amp; registers</button>
-            <button type="button" class="chip-toggle t-small" data-tab="models" aria-pressed="false">02 · models &amp; typology</button>
-            <button type="button" class="chip-toggle t-small" data-tab="qual" aria-pressed="false">03 · qualitative matrix</button>
-            <button type="button" class="chip-toggle t-small" data-tab="joint" aria-pressed="false">04 · joint display &amp; instruments</button>
+          <div class="col-full dossier-tabs" id="thesis-tabs" role="tablist" aria-label="Empirical dossier sections">
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-quant" data-tab="quant" aria-selected="true" tabindex="0">01 · survey &amp; registers</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-models" data-tab="models" aria-selected="false" tabindex="-1">02 · models &amp; typology</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-qual" data-tab="qual" aria-selected="false" tabindex="-1">03 · qualitative matrix</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-joint" data-tab="joint" aria-selected="false" tabindex="-1">04 · joint display &amp; instruments</button>
           </div>
 
-          <div class="col-full" id="thesis-dossier-panel" style="margin-top:24px;"></div>
+          <div class="col-full dossier-panel-host" id="thesis-dossier-panel" role="tabpanel" aria-labelledby="thesis-tab-quant"></div>
         </div>
       ` : ""}
 
@@ -1520,14 +1758,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <p class="t-body t-editorial-prose" style="margin-top:12px;">inspect the 4 discovery interviews [E01–E08], 5 usability sessions [U-01..U-06], flow 1 information architecture, and key prototype features.</p>
           </div>
 
-          <div class="col-full" id="petcare-tabs" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;">
-            <button type="button" class="chip-toggle t-small" data-ptab="discovery" aria-pressed="true">01 · discovery [4 idis]</button>
-            <button type="button" class="chip-toggle t-small" data-ptab="usability" aria-pressed="false">02 · usability tests [n = 5]</button>
-            <button type="button" class="chip-toggle t-small" data-ptab="ia" aria-pressed="false">03 · architecture &amp; states</button>
-            <button type="button" class="chip-toggle t-small" data-ptab="features" aria-pressed="false">04 · key features &amp; prototype</button>
+          <div class="col-full dossier-tabs" id="petcare-tabs" role="tablist" aria-label="PetCare research and IA sections">
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-discovery" data-ptab="discovery" aria-selected="true" tabindex="0">01 · discovery [4 idis]</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-usability" data-ptab="usability" aria-selected="false" tabindex="-1">02 · usability tests [n = 5]</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-ia" data-ptab="ia" aria-selected="false" tabindex="-1">03 · architecture &amp; states</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-features" data-ptab="features" aria-selected="false" tabindex="-1">04 · key features &amp; prototype</button>
           </div>
 
-          <div class="col-full" id="petcare-dossier-panel" style="margin-top:24px;"></div>
+          <div class="col-full dossier-panel-host" id="petcare-dossier-panel" role="tabpanel" aria-labelledby="petcare-tab-discovery"></div>
         </div>
       ` : ""}
 
@@ -1586,315 +1824,344 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
   }
 
   if (p.id === "krakow-touristification") {
-    let activeTab = "quant";
     let modelView: "ols" | "logit" = "ols";
     let themeOrigin: "all" | "deductive" | "inductive" = "all";
-    const panel = document.getElementById("thesis-dossier-panel")!;
-    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("#thesis-tabs [data-tab]"));
+    const tablistEl = document.getElementById("thesis-tabs")!;
+    const panelEl = document.getElementById("thesis-dossier-panel")!;
+    const tabOrder = ["quant", "models", "qual", "joint"] as const;
+    const tabLabels: Record<string, string> = {
+      quant: "01 · survey & registers",
+      models: "02 · models & typology",
+      qual: "03 · qualitative matrix",
+      joint: "04 · joint display"
+    };
 
-    function renderDossier() {
-      tabBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === activeTab ? "true" : "false"));
+    const animateSubSwap = (el: HTMLElement) => {
+      if (!state.motionOn || typeof el.animate !== "function") return;
+      el.getAnimations?.().forEach(a => a.cancel());
+      const reduced = prefersReducedMotionNow();
+      el.animate(
+        reduced
+          ? [{ opacity: 0.3 }, { opacity: 1 }]
+          : [{ opacity: 0.3, transform: "translate3d(0, 4px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
+        { duration: 140, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" }
+      );
+    };
 
-      if (activeTab === "quant") {
-        panel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">table 4.3 · cost block c (n = 436–444 · 1–5 likert scale)</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">code</th>
-                    <th scope="col" class="t-micro">statement</th>
-                    <th scope="col" class="t-micro">mean</th>
-                    <th scope="col" class="t-micro">agree %</th>
-                    <th scope="col" class="t-micro">consensus bar</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${KRAKOW_THESIS_DATA.costItems.map(item => `
-                    <tr>
-                      <td data-label="code" class="t-small fw-600 tnum">${esc(item.code)}</td>
-                      <td data-label="statement" class="t-small">${esc(item.label)}</td>
-                      <td data-label="mean" class="t-small tnum">${item.mean.toFixed(2)}</td>
-                      <td data-label="agree %" class="t-small fw-600 tnum">${item.agreePct.toFixed(1)}%</td>
-                      <td data-label="consensus bar">
-                        <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
-                          <div style="width:${item.agreePct}%;height:100%;background:${item.agreePct >= 65 ? "var(--pink)" : "var(--blue)"};"></div>
-                        </div>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+    const renderModelTableHtml = () => {
+      const rows = modelView === "ols" ? KRAKOW_THESIS_DATA.olsTerms : KRAKOW_THESIS_DATA.logitTerms;
+      return `
+        <table class="data-table responsive-table" style="margin-top:12px;">
+          <caption class="visually-hidden">${modelView === "ols" ? "Table 4.8: OLS attitude model (n = 428, R² = 0.801)" : "Table 4.9: Logit move-out intention (n = 430, 68 events, pseudo-R² = 0.275)"}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="t-micro">predictor</th>
+              <th scope="col" class="t-micro">${modelView === "ols" ? "std β" : "odds ratio"}</th>
+              <th scope="col" class="t-micro">95% ci</th>
+              <th scope="col" class="t-micro">p-value</th>
+              <th scope="col" class="t-micro">status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(t => `
+              <tr>
+                <td data-label="predictor" class="t-small fw-600">${esc(t.term)}</td>
+                <td data-label="estimate" class="t-small tnum">${t.estimate.toFixed(3)}</td>
+                <td data-label="95% ci" class="t-micro tnum">[${t.ciLow.toFixed(3)}, ${t.ciHigh.toFixed(3)}]</td>
+                <td data-label="p-value" class="t-micro tnum">${t.p === 0 ? "&lt;0.001" : t.p.toFixed(4)}</td>
+                <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${t.sig ? "var(--green)" : "var(--paper)"};color:${t.sig ? "#fff" : "var(--ink)"};">${t.sig ? "significant" : "null"}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    };
 
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">table 4.4 · benefit block d (n = 428–437 · 1–5 likert scale)</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">code</th>
-                    <th scope="col" class="t-micro">statement</th>
-                    <th scope="col" class="t-micro">mean</th>
-                    <th scope="col" class="t-micro">agree %</th>
-                    <th scope="col" class="t-micro">consensus bar</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${KRAKOW_THESIS_DATA.benefitItems.map(item => `
-                    <tr>
-                      <td data-label="code" class="t-small fw-600 tnum">${esc(item.code)}</td>
-                      <td data-label="statement" class="t-small">${esc(item.label)}</td>
-                      <td data-label="mean" class="t-small tnum">${item.mean.toFixed(2)}</td>
-                      <td data-label="agree %" class="t-small fw-600 tnum">${item.agreePct.toFixed(1)}%</td>
-                      <td data-label="consensus bar">
-                        <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
-                          <div style="width:${item.agreePct}%;height:100%;background:var(--green);"></div>
-                        </div>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+    const renderMatrixRowsHtml = () => {
+      const filteredThemes = KRAKOW_THESIS_DATA.themes.filter(t => themeOrigin === "all" || t.origin === themeOrigin);
+      const intColor = (v: number) => v === 2 ? "#0A0A0A" : v === 1 ? "var(--blue)" : "var(--paper)";
+      return filteredThemes.map(t => `
+        <tr>
+          <td class="t-small"><strong>${esc(t.code)}</strong> · ${esc(t.label)}</td>
+          <td class="t-micro">${esc(t.origin)}</td>
+          ${t.intensity.map(v => `<td style="text-align:center;"><span title="${v === 2 ? "central" : v === 1 ? "present" : "absent"}" style="display:inline-block;width:16px;height:16px;border:1.5px solid var(--ink);background:${intColor(v)};"></span></td>`).join("")}
+        </tr>
+      `).join("");
+    };
 
-            <div>
-              <p class="t-micro">table 4.7 · two registers: city-wide consensus vs graded district effects (kruskal-wallis · items with small effect ε² &lt;= 0.010 grouped as city-wide even if p &lt; 0.05; graded when ε² &gt;= 0.14)</p>
-              <div class="legend-row t-micro" aria-label="District color legend">
-                <span class="legend-chip"><span class="legend-swatch" style="background:var(--ink);"></span>Old Town</span>
-                <span class="legend-chip"><span class="legend-swatch" style="background:var(--blue);"></span>Kazimierz</span>
-                <span class="legend-chip"><span class="legend-swatch" style="background:var(--green);"></span>Podgórze</span>
-              </div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="visually-hidden">Table 4.7: City-wide consensus vs graded district effects across Old Town, Kazimierz, and Podgórze</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">item</th>
-                    <th scope="col" class="t-micro">register</th>
-                    <th scope="col" class="t-micro">old town</th>
-                    <th scope="col" class="t-micro">kazimierz</th>
-                    <th scope="col" class="t-micro">podgórze</th>
-                    <th scope="col" class="t-micro">district gradient (1–5)</th>
-                    <th scope="col" class="t-micro">ε² / p</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${KRAKOW_THESIS_DATA.registers.map(r => `
-                    <tr>
-                      <td data-label="item" class="t-small"><strong>${esc(r.code)}</strong> · ${esc(r.label)}</td>
-                      <td data-label="register" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${r.register === "city-wide" ? "var(--sodium)" : "var(--pink)"};color:var(--ink);">${esc(r.register)}</span></td>
-                      <td data-label="old town" class="t-small tnum">${r.means[0].toFixed(2)}</td>
-                      <td data-label="kazimierz" class="t-small tnum">${r.means[1].toFixed(2)}</td>
-                      <td data-label="podgórze" class="t-small tnum">${r.means[2].toFixed(2)}</td>
-                      <td data-label="district gradient">
-                        <div style="display:grid;gap:3px;min-width:120px;">
-                          <div style="height:6px;width:${(r.means[0] / 5) * 100}%;background:var(--ink);" title="Old Town: ${r.means[0].toFixed(2)}"></div>
-                          <div style="height:6px;width:${(r.means[1] / 5) * 100}%;background:var(--blue);" title="Kazimierz: ${r.means[1].toFixed(2)}"></div>
-                          <div style="height:6px;width:${(r.means[2] / 5) * 100}%;background:var(--green);" title="Podgórze: ${r.means[2].toFixed(2)}"></div>
-                        </div>
-                      </td>
-                      <td data-label="ε² / p" class="t-micro tnum">ε²=${r.epsilonSq.toFixed(3)} · p=${r.p < 0.002 ? "&lt;0.001" : r.p.toFixed(3)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (activeTab === "models") {
-        const rows = modelView === "ols" ? KRAKOW_THESIS_DATA.olsTerms : KRAKOW_THESIS_DATA.logitTerms;
-        panel.innerHTML = `
-          <div style="display:grid;gap:32px;">
-            <div>
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                <p class="t-micro">${modelView === "ols" ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)" : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)"}</p>
-                <div style="display:flex;gap:8px;">
-                  <button type="button" class="chip-toggle t-micro" data-model="ols" aria-pressed="${modelView === "ols" ? "true" : "false"}">ols attitude (β)</button>
-                  <button type="button" class="chip-toggle t-micro" data-model="logit" aria-pressed="${modelView === "logit" ? "true" : "false"}">logit move-out (or)</button>
-                </div>
-              </div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="visually-hidden">${modelView === "ols" ? "Table 4.8: OLS attitude model (n = 428, R² = 0.801)" : "Table 4.9: Logit move-out intention (n = 430, 68 events, pseudo-R² = 0.275)"}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">predictor</th>
-                    <th scope="col" class="t-micro">${modelView === "ols" ? "std β" : "odds ratio"}</th>
-                    <th scope="col" class="t-micro">95% ci</th>
-                    <th scope="col" class="t-micro">p-value</th>
-                    <th scope="col" class="t-micro">status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(t => `
-                    <tr>
-                      <td data-label="predictor" class="t-small fw-600">${esc(t.term)}</td>
-                      <td data-label="estimate" class="t-small tnum">${t.estimate.toFixed(3)}</td>
-                      <td data-label="95% ci" class="t-micro tnum">[${t.ciLow.toFixed(3)}, ${t.ciHigh.toFixed(3)}]</td>
-                      <td data-label="p-value" class="t-micro tnum">${t.p === 0 ? "&lt;0.001" : t.p.toFixed(4)}</td>
-                      <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${t.sig ? "var(--green)" : "var(--paper)"};color:${t.sig ? "#fff" : "var(--ink)"};">${t.sig ? "significant" : "null"}</span></td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <p class="t-micro">table 4.10 · k-means typology poles (k = 2 · cost/benefit correlation r = -0.73)</p>
-              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
-                ${KRAKOW_THESIS_DATA.clusters.map((c, ci) => `
-                  <div style="border:2px solid var(--ink);padding:20px;background:${ci === 0 ? "var(--pink)" : "var(--sodium)"};color:#0A0A0A;">
-                    <p class="t-micro">cluster 0${ci + 1}</p>
-                    <h3 class="t-h2" style="margin-top:6px;">${esc(c.name)} · ${c.sharePct}%</h3>
-                    <p class="t-small tnum" style="margin-top:10px;">n = ${c.n} · mean costs ${c.costs.toFixed(2)} · mean benefits ${c.benefits.toFixed(2)}</p>
-                    <p class="t-small fw-600 tnum" style="margin-top:6px;">considering leaving: ${c.consideringMovePct}%</p>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          </div>
-        `;
-        panel.querySelectorAll<HTMLButtonElement>("[data-model]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            modelView = btn.dataset.model as "ols" | "logit";
-            renderDossier();
-          });
-        });
-      } else if (activeTab === "qual") {
-        const filteredThemes = KRAKOW_THESIS_DATA.themes.filter(t => themeOrigin === "all" || t.origin === themeOrigin);
-        const intColor = (v: number) => v === 2 ? "#0A0A0A" : v === 1 ? "var(--blue)" : "var(--paper)";
-        panel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                <p class="t-micro">chapter v · coding matrix (10 interviews × 11 themes)</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <button type="button" class="chip-toggle t-micro" data-origin="all" aria-pressed="${themeOrigin === "all" ? "true" : "false"}">all (11)</button>
-                  <button type="button" class="chip-toggle t-micro" data-origin="deductive" aria-pressed="${themeOrigin === "deductive" ? "true" : "false"}">deductive (7)</button>
-                  <button type="button" class="chip-toggle t-micro" data-origin="inductive" aria-pressed="${themeOrigin === "inductive" ? "true" : "false"}">inductive (4)</button>
-                </div>
-              </div>
-              <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;" class="t-micro">
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--paper);display:inline-block;"></span>0 = absent</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--blue);display:inline-block;"></span>1 = present</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--ink);display:inline-block;"></span>2 = central</span>
-              </div>
-              <div style="overflow-x:auto;margin-top:12px;">
-                <table class="data-table">
-                  <caption class="visually-hidden">Chapter V qualitative coding matrix: 10 interviews across 11 themes</caption>
+    createDossierTabController({
+      tablistEl,
+      panelEl,
+      tabOrder,
+      tabLabels,
+      dataAttr: "tab",
+      initialTab: "quant",
+      renderContent: (activeTab, viewEl) => {
+        if (activeTab === "quant") {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:36px;">
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">table 4.3 · cost block c (n = 436–444 · 1–5 likert scale)</caption>
                   <thead>
                     <tr>
-                      <th scope="col" class="t-micro">theme</th>
-                      <th scope="col" class="t-micro">origin</th>
-                      ${KRAKOW_THESIS_DATA.respondents.map(r => `<th scope="col" class="t-micro" title="${esc(r.district)} [${esc(r.note)}]">${esc(r.name)}</th>`).join("")}
+                      <th scope="col" class="t-micro">code</th>
+                      <th scope="col" class="t-micro">statement</th>
+                      <th scope="col" class="t-micro">mean</th>
+                      <th scope="col" class="t-micro">agree %</th>
+                      <th scope="col" class="t-micro">consensus bar</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${filteredThemes.map(t => `
+                    ${KRAKOW_THESIS_DATA.costItems.map(item => `
                       <tr>
-                        <td class="t-small"><strong>${esc(t.code)}</strong> · ${esc(t.label)}</td>
-                        <td class="t-micro">${esc(t.origin)}</td>
-                        ${t.intensity.map(v => `<td style="text-align:center;"><span title="${v === 2 ? "central" : v === 1 ? "present" : "absent"}" style="display:inline-block;width:16px;height:16px;border:1.5px solid var(--ink);background:${intColor(v)};"></span></td>`).join("")}
+                        <td data-label="code" class="t-small fw-600 tnum">${esc(item.code)}</td>
+                        <td data-label="statement" class="t-small">${esc(item.label)}</td>
+                        <td data-label="mean" class="t-small tnum">${item.mean.toFixed(2)}</td>
+                        <td data-label="agree %" class="t-small fw-600 tnum">${item.agreePct.toFixed(1)}%</td>
+                        <td data-label="consensus bar">
+                          <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
+                            <div style="width:${item.agreePct}%;height:100%;background:${item.agreePct >= 65 ? "var(--pink)" : "var(--blue)"};"></div>
+                          </div>
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">table 4.4 · benefit block d (n = 428–437 · 1–5 likert scale)</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">code</th>
+                      <th scope="col" class="t-micro">statement</th>
+                      <th scope="col" class="t-micro">mean</th>
+                      <th scope="col" class="t-micro">agree %</th>
+                      <th scope="col" class="t-micro">consensus bar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${KRAKOW_THESIS_DATA.benefitItems.map(item => `
+                      <tr>
+                        <td data-label="code" class="t-small fw-600 tnum">${esc(item.code)}</td>
+                        <td data-label="statement" class="t-small">${esc(item.label)}</td>
+                        <td data-label="mean" class="t-small tnum">${item.mean.toFixed(2)}</td>
+                        <td data-label="agree %" class="t-small fw-600 tnum">${item.agreePct.toFixed(1)}%</td>
+                        <td data-label="consensus bar">
+                          <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
+                            <div style="width:${item.agreePct}%;height:100%;background:var(--green);"></div>
+                          </div>
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <p class="t-micro">table 4.7 · two registers: city-wide consensus vs graded district effects (kruskal-wallis · items with small effect ε² &lt;= 0.010 grouped as city-wide even if p &lt; 0.05; graded when ε² &gt;= 0.14)</p>
+                <div class="legend-row t-micro" aria-label="District color legend">
+                  <span class="legend-chip"><span class="legend-swatch" style="background:var(--ink);"></span>Old Town</span>
+                  <span class="legend-chip"><span class="legend-swatch" style="background:var(--blue);"></span>Kazimierz</span>
+                  <span class="legend-chip"><span class="legend-swatch" style="background:var(--green);"></span>Podgórze</span>
+                </div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="visually-hidden">Table 4.7: City-wide consensus vs graded district effects across Old Town, Kazimierz, and Podgórze</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">item</th>
+                      <th scope="col" class="t-micro">register</th>
+                      <th scope="col" class="t-micro">old town</th>
+                      <th scope="col" class="t-micro">kazimierz</th>
+                      <th scope="col" class="t-micro">podgórze</th>
+                      <th scope="col" class="t-micro">district gradient (1–5)</th>
+                      <th scope="col" class="t-micro">ε² / p</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${KRAKOW_THESIS_DATA.registers.map(r => `
+                      <tr>
+                        <td data-label="item" class="t-small"><strong>${esc(r.code)}</strong> · ${esc(r.label)}</td>
+                        <td data-label="register" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${r.register === "city-wide" ? "var(--sodium)" : "var(--pink)"};color:var(--ink);">${esc(r.register)}</span></td>
+                        <td data-label="old town" class="t-small tnum">${r.means[0].toFixed(2)}</td>
+                        <td data-label="kazimierz" class="t-small tnum">${r.means[1].toFixed(2)}</td>
+                        <td data-label="podgórze" class="t-small tnum">${r.means[2].toFixed(2)}</td>
+                        <td data-label="district gradient">
+                          <div style="display:grid;gap:3px;min-width:120px;">
+                            <div style="height:6px;width:${(r.means[0] / 5) * 100}%;background:var(--ink);" title="Old Town: ${r.means[0].toFixed(2)}"></div>
+                            <div style="height:6px;width:${(r.means[1] / 5) * 100}%;background:var(--blue);" title="Kazimierz: ${r.means[1].toFixed(2)}"></div>
+                            <div style="height:6px;width:${(r.means[2] / 5) * 100}%;background:var(--green);" title="Podgórze: ${r.means[2].toFixed(2)}"></div>
+                          </div>
+                        </td>
+                        <td data-label="ε² / p" class="t-micro tnum">ε²=${r.epsilonSq.toFixed(3)} · p=${r.p < 0.002 ? "&lt;0.001" : r.p.toFixed(3)}</td>
                       </tr>
                     `).join("")}
                   </tbody>
                 </table>
               </div>
             </div>
-
-            <div>
-              <p class="t-micro">resident voices (verbatim transcripts translated from polish)</p>
-              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
-                ${KRAKOW_THESIS_DATA.quotes.map(q => `
-                  <blockquote style="border:2px solid var(--ink);padding:18px;background:var(--paper);margin:0;">
-                    <p class="t-micro">${esc(q.category)}</p>
-                    <p class="t-body" style="margin-top:10px;font-weight:600;">${esc(q.en)}</p>
-                    <p class="t-micro" style="margin-top:8px;opacity:0.75;">${esc(q.pl)}</p>
-                    <footer class="t-micro" style="margin-top:10px;">[${esc(q.author)}]</footer>
-                  </blockquote>
-                `).join("")}
+          `;
+        } else if (activeTab === "models") {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:32px;">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                  <p class="t-micro" id="thesis-model-title">${modelView === "ols" ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)" : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)"}</p>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="chip-toggle t-micro" data-model="ols" aria-pressed="${modelView === "ols" ? "true" : "false"}">ols attitude (β)</button>
+                    <button type="button" class="chip-toggle t-micro" data-model="logit" aria-pressed="${modelView === "logit" ? "true" : "false"}">logit move-out (or)</button>
+                  </div>
+                </div>
+                <div id="thesis-model-table-wrap">${renderModelTableHtml()}</div>
               </div>
-            </div>
-          </div>
-        `;
-        panel.querySelectorAll<HTMLButtonElement>("[data-origin]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            themeOrigin = btn.dataset.origin as "all" | "deductive" | "inductive";
-            renderDossier();
-          });
-        });
-      } else {
-        panel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">table 6.1 · convergent joint display (survey n = 446 + 10 interviews)</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">dimension</th>
-                    <th scope="col" class="t-micro">quantitative</th>
-                    <th scope="col" class="t-micro">qualitative</th>
-                    <th scope="col" class="t-micro">status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${KRAKOW_THESIS_DATA.jointDisplay.map(row => `
-                    <tr>
-                      <td data-label="dimension" class="t-small fw-600">${esc(row.dimension)}</td>
-                      <td data-label="quantitative" class="t-small">${esc(row.quant)}</td>
-                      <td data-label="qualitative" class="t-small">${esc(row.qual)}<div class="t-micro" style="margin-top:4px;opacity:0.8;">${esc(row.note)}</div></td>
-                      <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${row.status === "tension" ? "var(--sodium)" : row.status === "partial" ? "var(--lavender)" : "var(--mint)"};color:#0A0A0A;">${esc(row.status)}</span></td>
-                    </tr>
+
+              <div>
+                <p class="t-micro">table 4.10 · k-means typology poles (k = 2 · cost/benefit correlation r = -0.73)</p>
+                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+                  ${KRAKOW_THESIS_DATA.clusters.map((c, ci) => `
+                    <div style="border:2px solid var(--ink);padding:20px;background:${ci === 0 ? "var(--pink)" : "var(--sodium)"};color:#0A0A0A;">
+                      <p class="t-micro">cluster 0${ci + 1}</p>
+                      <h3 class="t-h2" style="margin-top:6px;">${esc(c.name)} · ${c.sharePct}%</h3>
+                      <p class="t-small tnum" style="margin-top:10px;">n = ${c.n} · mean costs ${c.costs.toFixed(2)} · mean benefits ${c.benefits.toFixed(2)}</p>
+                      <p class="t-small fw-600 tnum" style="margin-top:6px;">considering leaving: ${c.consideringMovePct}%</p>
+                    </div>
                   `).join("")}
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <p class="t-micro">research instruments (click any figure to zoom)</p>
-              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-                ${KRAKOW_THESIS_DATA.instruments.map(inst => `
-                  <figure style="border:2px solid var(--ink);padding:14px;background:var(--paper);">
-                    <button type="button" class="inst-zoom-btn" data-src="${esc(inst.src)}" data-cap="${esc(inst.title)}" style="display:block;width:100%;padding:0;border:none;background:none;cursor:pointer;">
-                      <img src="${esc(inst.src)}" alt="${esc(inst.title)}" style="width:100%;height:auto;display:block;border:1px solid var(--ink);">
-                    </button>
-                    <figcaption style="margin-top:10px;">
-                      <p class="t-small fw-600">${esc(inst.title)}</p>
-                      <p class="t-micro" style="margin-top:4px;">${esc(inst.caption)}</p>
-                    </figcaption>
-                  </figure>
-                `).join("")}
+                </div>
               </div>
             </div>
-          </div>
-        `;
-        panel.querySelectorAll<HTMLButtonElement>(".inst-zoom-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            openLightbox(btn.dataset.src!, btn.dataset.cap!);
+          `;
+          const modelBtns = Array.from(viewEl.querySelectorAll<HTMLButtonElement>("[data-model]"));
+          const titleEl = viewEl.querySelector<HTMLElement>("#thesis-model-title")!;
+          const tableWrap = viewEl.querySelector<HTMLElement>("#thesis-model-table-wrap")!;
+          modelBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+              const nextModel = btn.dataset.model as "ols" | "logit";
+              if (nextModel === modelView) return;
+              modelView = nextModel;
+              modelBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.model === modelView ? "true" : "false"));
+              titleEl.textContent = modelView === "ols"
+                ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)"
+                : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)";
+              tableWrap.innerHTML = renderModelTableHtml();
+              animateSubSwap(tableWrap);
+            });
           });
-        });
+        } else if (activeTab === "qual") {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:36px;">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                  <p class="t-micro">chapter v · coding matrix (10 interviews × 11 themes)</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <button type="button" class="chip-toggle t-micro" data-origin="all" aria-pressed="${themeOrigin === "all" ? "true" : "false"}">all (11)</button>
+                    <button type="button" class="chip-toggle t-micro" data-origin="deductive" aria-pressed="${themeOrigin === "deductive" ? "true" : "false"}">deductive (7)</button>
+                    <button type="button" class="chip-toggle t-micro" data-origin="inductive" aria-pressed="${themeOrigin === "inductive" ? "true" : "false"}">inductive (4)</button>
+                  </div>
+                </div>
+                <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;" class="t-micro">
+                  <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--paper);display:inline-block;"></span>0 = absent</span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--blue);display:inline-block;"></span>1 = present</span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--ink);display:inline-block;"></span>2 = central</span>
+                </div>
+                <div style="overflow-x:auto;margin-top:12px;">
+                  <table class="data-table">
+                    <caption class="visually-hidden">Chapter V qualitative coding matrix: 10 interviews across 11 themes</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" class="t-micro">theme</th>
+                        <th scope="col" class="t-micro">origin</th>
+                        ${KRAKOW_THESIS_DATA.respondents.map(r => `<th scope="col" class="t-micro" title="${esc(r.district)} [${esc(r.note)}]">${esc(r.name)}</th>`).join("")}
+                      </tr>
+                    </thead>
+                    <tbody id="thesis-matrix-tbody">
+                      ${renderMatrixRowsHtml()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <p class="t-micro">resident voices (verbatim transcripts translated from polish)</p>
+                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+                  ${KRAKOW_THESIS_DATA.quotes.map(q => `
+                    <blockquote style="border:2px solid var(--ink);padding:18px;background:var(--paper);margin:0;">
+                      <p class="t-micro">${esc(q.category)}</p>
+                      <p class="t-body" style="margin-top:10px;font-weight:600;">${esc(q.en)}</p>
+                      <p class="t-micro" style="margin-top:8px;opacity:0.75;">${esc(q.pl)}</p>
+                      <footer class="t-micro" style="margin-top:10px;">[${esc(q.author)}]</footer>
+                    </blockquote>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+          const originBtns = Array.from(viewEl.querySelectorAll<HTMLButtonElement>("[data-origin]"));
+          const tbodyEl = viewEl.querySelector<HTMLElement>("#thesis-matrix-tbody")!;
+          originBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+              const nextOrigin = btn.dataset.origin as "all" | "deductive" | "inductive";
+              if (nextOrigin === themeOrigin) return;
+              themeOrigin = nextOrigin;
+              originBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.origin === themeOrigin ? "true" : "false"));
+              tbodyEl.innerHTML = renderMatrixRowsHtml();
+              animateSubSwap(tbodyEl);
+            });
+          });
+        } else {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:36px;">
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">table 6.1 · convergent joint display (survey n = 446 + 10 interviews)</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">dimension</th>
+                      <th scope="col" class="t-micro">quantitative</th>
+                      <th scope="col" class="t-micro">qualitative</th>
+                      <th scope="col" class="t-micro">status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${KRAKOW_THESIS_DATA.jointDisplay.map(row => `
+                      <tr>
+                        <td data-label="dimension" class="t-small fw-600">${esc(row.dimension)}</td>
+                        <td data-label="quantitative" class="t-small">${esc(row.quant)}</td>
+                        <td data-label="qualitative" class="t-small">${esc(row.qual)}<div class="t-micro" style="margin-top:4px;opacity:0.8;">${esc(row.note)}</div></td>
+                        <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${row.status === "tension" ? "var(--sodium)" : row.status === "partial" ? "var(--lavender)" : "var(--mint)"};color:#0A0A0A;">${esc(row.status)}</span></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <p class="t-micro">research instruments (click any figure to zoom)</p>
+                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+                  ${KRAKOW_THESIS_DATA.instruments.map(inst => `
+                    <figure style="border:2px solid var(--ink);padding:14px;background:var(--paper);">
+                      <button type="button" class="inst-zoom-btn" data-src="${esc(inst.src)}" data-cap="${esc(inst.title)}" style="display:block;width:100%;padding:0;border:none;background:none;cursor:pointer;">
+                        <img src="${esc(inst.src)}" alt="${esc(inst.title)}" style="width:100%;height:auto;display:block;border:1px solid var(--ink);">
+                      </button>
+                      <figcaption style="margin-top:10px;">
+                        <p class="t-small fw-600">${esc(inst.title)}</p>
+                        <p class="t-micro" style="margin-top:4px;">${esc(inst.caption)}</p>
+                      </figcaption>
+                    </figure>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+          viewEl.querySelectorAll<HTMLButtonElement>(".inst-zoom-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              openLightbox(btn.dataset.src!, btn.dataset.cap!);
+            });
+          });
+        }
       }
-
-      const tabOrder = ["quant", "models", "qual", "joint"];
-      const tabLabels: Record<string, string> = {
-        quant: "01 · survey & registers",
-        models: "02 · models & typology",
-        qual: "03 · qualitative matrix",
-        joint: "04 · joint display"
-      };
-      appendTabPager(panel, tabOrder, tabLabels, activeTab, "thesis-tabs", nextId => {
-        activeTab = nextId;
-        renderDossier();
-      });
-    }
-
-    tabBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab!;
-        renderDossier();
-      });
     });
-
-    renderDossier();
   }
 
   if (p.id === "petcare") {
@@ -1921,236 +2188,227 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
     dsDarkBtn?.addEventListener("click", () => renderDsSwatches("dark"));
     renderDsSwatches("light");
 
-    let activePtab = "discovery";
-    const pPanel = document.getElementById("petcare-dossier-panel")!;
-    const pTabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("#petcare-tabs [data-ptab]"));
+    const pTablistEl = document.getElementById("petcare-tabs")!;
+    const pPanelEl = document.getElementById("petcare-dossier-panel")!;
+    const pOrder = ["discovery", "usability", "ia", "features"] as const;
+    const pLabels: Record<string, string> = {
+      discovery: "01 · discovery [4 idis]",
+      usability: "02 · usability tests [n = 5]",
+      ia: "03 · architecture & states",
+      features: "04 · key features & prototype"
+    };
 
-    function renderPetcareDossier() {
-      pTabBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.ptab === activePtab ? "true" : "false"));
-
-      if (activePtab === "discovery") {
-        pPanel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <p class="t-micro">discovery cohort [4 anonymized caregiver interviews · volunteer sample]</p>
-              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
-                ${PETCARE_CASE_DATA.discoveryCohorts.map(c => `
-                  <div style="border:2px solid var(--ink);padding:16px;background:var(--paper);">
-                    <p class="t-micro">${esc(c.id)}</p>
-                    <h3 class="t-h2" style="margin-top:4px;">${esc(c.name)}</h3>
-                    <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(c.context)}</p>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">evidence chain [research-audit.md · E01–E08 verbatim trace to product decisions]</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">id / participant</th>
-                    <th scope="col" class="t-micro">verbatim statement</th>
-                    <th scope="col" class="t-micro">interpretation</th>
-                    <th scope="col" class="t-micro">product decision</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${PETCARE_CASE_DATA.evidenceChain.map(e => `
-                    <tr>
-                      <td data-label="id" class="t-small fw-600">${esc(e.id)} · ${esc(e.source)}</td>
-                      <td data-label="quote" class="t-small t-editorial-prose">${esc(e.quote)}</td>
-                      <td data-label="interpretation" class="t-small t-editorial-prose">${esc(e.interpretation)}</td>
-                      <td data-label="decision" class="t-small t-editorial-prose">${esc(e.decision)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (activePtab === "usability") {
-        pPanel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">round 1 think-aloud cohort [n = 5 participants · tasks T01–T06, T08 · 26/35 unassisted]</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">id</th>
-                    <th scope="col" class="t-micro">caregiver profile</th>
-                    <th scope="col" class="t-micro">pet &amp; context</th>
-                    <th scope="col" class="t-micro">digital fluency</th>
-                    <th scope="col" class="t-micro">session note</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${PETCARE_CASE_DATA.usabilityParticipants.map(u => `
-                    <tr>
-                      <td data-label="id" class="t-small fw-600 tnum">${esc(u.id)}</td>
-                      <td data-label="profile" class="t-small">${esc(u.profile)}</td>
-                      <td data-label="pet" class="t-small">${esc(u.pet)}</td>
-                      <td data-label="fluency" class="t-micro">${esc(u.tech)}</td>
-                      <td data-label="note" class="t-small t-editorial-prose">${esc(u.order)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">test task protocol [T01–T06, T08 tested = 35 trials · T07 deferred beyond v2]</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">task</th>
-                    <th scope="col" class="t-micro">scope</th>
-                    <th scope="col" class="t-micro">initial state</th>
-                    <th scope="col" class="t-micro">success condition</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${PETCARE_CASE_DATA.testTasks.map(tk => `
-                    <tr>
-                      <td data-label="task" class="t-small fw-600 tnum">${esc(tk.id)}</td>
-                      <td data-label="scope" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${tk.status.startsWith("tested") ? "var(--mint)" : "var(--paper)"};">${esc(tk.status)}</span></td>
-                      <td data-label="initial state" class="t-small">${esc(tk.start)}</td>
-                      <td data-label="goal" class="t-small t-editorial-prose">${esc(tk.goal)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-
-            <div style="border:2px solid var(--ink);padding:18px;background:var(--sodium);">
-              <p class="t-micro">expert review &amp; route alignment [stage 5]</p>
-              <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(PETCARE_CASE_DATA.expertReviewRepair)}</p>
-            </div>
-
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">usability defect ledger &amp; design resolution [U-01..U-06]</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">id</th>
-                    <th scope="col" class="t-micro">severity</th>
-                    <th scope="col" class="t-micro">task</th>
-                    <th scope="col" class="t-micro">session observation</th>
-                    <th scope="col" class="t-micro">ui resolution</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${PETCARE_CASE_DATA.usabilityDefects.map(d => `
-                    <tr>
-                      <td data-label="id" class="t-small fw-600 tnum">${esc(d.id)}</td>
-                      <td data-label="severity" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${d.severity.includes("Critical") ? "var(--pink)" : d.severity.includes("Major") ? "var(--sodium)" : "var(--paper)"};color:#0A0A0A;">${esc(d.severity)}</span></td>
-                      <td data-label="task" class="t-micro tnum">${esc(d.task)}</td>
-                      <td data-label="observation" class="t-small t-editorial-prose">${esc(d.finding)}</td>
-                      <td data-label="fix" class="t-small t-editorial-prose">${esc(d.fix)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (activePtab === "ia") {
-        pPanel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <p class="t-micro">information architecture sitemap [4 product branches · onboarding, daily hub, record, sharing]</p>
-              <div class="ia-flow-grid">
-                ${PETCARE_CASE_DATA.flowStages.map(st => `
-                  <div class="ia-node">
-                    <span class="t-micro" style="padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);align-self:flex-start;">${esc(st.step)}</span>
-                    <p class="t-small t-editorial-prose">${esc(st.detail)}</p>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-
-            <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
-              <p class="t-micro">architectural integrity rules [reversible design decisions]</p>
-              <ul class="t-small t-editorial-prose" style="margin-top:8px;display:grid;gap:6px;">
-                ${PETCARE_CASE_DATA.reversibleDecisions.map(rd => `<li>· ${esc(rd)}</li>`).join("")}
-              </ul>
-            </div>
-
-            <div>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">8-dimension explicit state vocabulary [no implicit inferences]</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="t-micro">dimension</th>
-                    <th scope="col" class="t-micro">ui label</th>
-                    <th scope="col" class="t-micro">semantic rule</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${PETCARE_CASE_DATA.stateVocabulary.map(sv => `
-                    <tr>
-                      <td data-label="dimension" class="t-small fw-600">${esc(sv.dimension)}</td>
-                      <td data-label="label" class="t-micro"><span style="display:inline-block;padding:2px 8px;border:1px solid var(--ink);background:var(--paper);">${esc(sv.label)}</span></td>
-                      <td data-label="rule" class="t-small t-editorial-prose">${esc(sv.meaning)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else {
-        pPanel.innerHTML = `
-          <div style="display:grid;gap:28px;">
-            <div>
-              <p class="t-micro">6 evidence-grounded key features</p>
-              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
-                ${PETCARE_CASE_DATA.keyFeatures.map(kf => `
-                  <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
-                    <p class="t-small fw-600">${esc(kf.title)}</p>
-                    <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(kf.desc)}</p>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-
-            <div style="border:2px solid var(--ink);padding:20px;background:var(--sodium);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+    createDossierTabController({
+      tablistEl: pTablistEl,
+      panelEl: pPanelEl,
+      tabOrder: pOrder,
+      tabLabels: pLabels,
+      dataAttr: "ptab",
+      initialTab: "discovery",
+      renderContent: (activePtab, viewEl) => {
+        if (activePtab === "discovery") {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:36px;">
               <div>
-                <p class="t-micro">interactive delivery</p>
-                <p class="t-lead" style="margin-top:4px;">Test every state in the browser prototype or inspect all 14 Figma screens.</p>
+                <p class="t-micro">discovery cohort [4 anonymized caregiver interviews · volunteer sample]</p>
+                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+                  ${PETCARE_CASE_DATA.discoveryCohorts.map(c => `
+                    <div style="border:2px solid var(--ink);padding:16px;background:var(--paper);">
+                      <p class="t-micro">${esc(c.id)}</p>
+                      <h3 class="t-h2" style="margin-top:4px;">${esc(c.name)}</h3>
+                      <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(c.context)}</p>
+                    </div>
+                  `).join("")}
+                </div>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                <a class="btn-primary t-small" href="/petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
-                <a class="chip-toggle t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
-                <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">inspect in figma ↗</a>
-                ${p.researchBoardUrl ? `<a class="chip-toggle t-micro" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">figjam research ↗</a>` : ""}
+
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">evidence chain [research-audit.md · E01–E08 verbatim trace to product decisions]</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">id / participant</th>
+                      <th scope="col" class="t-micro">verbatim statement</th>
+                      <th scope="col" class="t-micro">interpretation</th>
+                      <th scope="col" class="t-micro">product decision</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${PETCARE_CASE_DATA.evidenceChain.map(e => `
+                      <tr>
+                        <td data-label="id" class="t-small fw-600">${esc(e.id)} · ${esc(e.source)}</td>
+                        <td data-label="quote" class="t-small t-editorial-prose">${esc(e.quote)}</td>
+                        <td data-label="interpretation" class="t-small t-editorial-prose">${esc(e.interpretation)}</td>
+                        <td data-label="decision" class="t-small t-editorial-prose">${esc(e.decision)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
               </div>
             </div>
-          </div>
-        `;
+          `;
+        } else if (activePtab === "usability") {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:36px;">
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">round 1 think-aloud cohort [n = 5 participants · tasks T01–T06, T08 · 26/35 unassisted]</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">id</th>
+                      <th scope="col" class="t-micro">caregiver profile</th>
+                      <th scope="col" class="t-micro">pet &amp; context</th>
+                      <th scope="col" class="t-micro">digital fluency</th>
+                      <th scope="col" class="t-micro">session note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${PETCARE_CASE_DATA.usabilityParticipants.map(u => `
+                      <tr>
+                        <td data-label="id" class="t-small fw-600 tnum">${esc(u.id)}</td>
+                        <td data-label="profile" class="t-small">${esc(u.profile)}</td>
+                        <td data-label="pet" class="t-small">${esc(u.pet)}</td>
+                        <td data-label="fluency" class="t-micro">${esc(u.tech)}</td>
+                        <td data-label="note" class="t-small t-editorial-prose">${esc(u.order)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">test task protocol [T01–T06, T08 tested = 35 trials · T07 deferred beyond v2]</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">task</th>
+                      <th scope="col" class="t-micro">scope</th>
+                      <th scope="col" class="t-micro">initial state</th>
+                      <th scope="col" class="t-micro">success condition</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${PETCARE_CASE_DATA.testTasks.map(tk => `
+                      <tr>
+                        <td data-label="task" class="t-small fw-600 tnum">${esc(tk.id)}</td>
+                        <td data-label="scope" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${tk.status.startsWith("tested") ? "var(--mint)" : "var(--paper)"};">${esc(tk.status)}</span></td>
+                        <td data-label="initial state" class="t-small">${esc(tk.start)}</td>
+                        <td data-label="goal" class="t-small t-editorial-prose">${esc(tk.goal)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="border:2px solid var(--ink);padding:18px;background:var(--sodium);">
+                <p class="t-micro">expert review &amp; route alignment [stage 5]</p>
+                <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(PETCARE_CASE_DATA.expertReviewRepair)}</p>
+              </div>
+
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">usability defect ledger &amp; design resolution [U-01..U-06]</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">id</th>
+                      <th scope="col" class="t-micro">severity</th>
+                      <th scope="col" class="t-micro">task</th>
+                      <th scope="col" class="t-micro">session observation</th>
+                      <th scope="col" class="t-micro">ui resolution</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${PETCARE_CASE_DATA.usabilityDefects.map(d => `
+                      <tr>
+                        <td data-label="id" class="t-small fw-600 tnum">${esc(d.id)}</td>
+                        <td data-label="severity" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${d.severity.includes("Critical") ? "var(--pink)" : d.severity.includes("Major") ? "var(--sodium)" : "var(--paper)"};color:#0A0A0A;">${esc(d.severity)}</span></td>
+                        <td data-label="task" class="t-micro tnum">${esc(d.task)}</td>
+                        <td data-label="observation" class="t-small t-editorial-prose">${esc(d.finding)}</td>
+                        <td data-label="fix" class="t-small t-editorial-prose">${esc(d.fix)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (activePtab === "ia") {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:36px;">
+              <div>
+                <p class="t-micro">information architecture sitemap [4 product branches · onboarding, daily hub, record, sharing]</p>
+                <div class="ia-flow-grid">
+                  ${PETCARE_CASE_DATA.flowStages.map(st => `
+                    <div class="ia-node">
+                      <span class="t-micro" style="padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);align-self:flex-start;">${esc(st.step)}</span>
+                      <p class="t-small t-editorial-prose">${esc(st.detail)}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
+                <p class="t-micro">architectural integrity rules [reversible design decisions]</p>
+                <ul class="t-small t-editorial-prose" style="margin-top:8px;display:grid;gap:6px;">
+                  ${PETCARE_CASE_DATA.reversibleDecisions.map(rd => `<li>· ${esc(rd)}</li>`).join("")}
+                </ul>
+              </div>
+
+              <div>
+                <table class="data-table responsive-table" style="margin-top:12px;">
+                  <caption class="t-micro data-table-caption">8-dimension explicit state vocabulary [no implicit inferences]</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="t-micro">dimension</th>
+                      <th scope="col" class="t-micro">ui label</th>
+                      <th scope="col" class="t-micro">semantic rule</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${PETCARE_CASE_DATA.stateVocabulary.map(sv => `
+                      <tr>
+                        <td data-label="dimension" class="t-small fw-600">${esc(sv.dimension)}</td>
+                        <td data-label="label" class="t-micro"><span style="display:inline-block;padding:2px 8px;border:1px solid var(--ink);background:var(--paper);">${esc(sv.label)}</span></td>
+                        <td data-label="rule" class="t-small t-editorial-prose">${esc(sv.meaning)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else {
+          viewEl.innerHTML = `
+            <div style="display:grid;gap:28px;">
+              <div>
+                <p class="t-micro">6 evidence-grounded key features</p>
+                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
+                  ${PETCARE_CASE_DATA.keyFeatures.map(kf => `
+                    <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
+                      <p class="t-small fw-600">${esc(kf.title)}</p>
+                      <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(kf.desc)}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div style="border:2px solid var(--ink);padding:20px;background:var(--sodium);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+                <div>
+                  <p class="t-micro">interactive delivery</p>
+                  <p class="t-lead" style="margin-top:4px;">Test every state in the browser prototype or inspect all 14 Figma screens.</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                  <a class="btn-primary t-small" href="/petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
+                  <a class="chip-toggle t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
+                  <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">inspect in figma ↗</a>
+                  ${p.researchBoardUrl ? `<a class="chip-toggle t-micro" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">figjam research ↗</a>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }
       }
-
-      const pOrder = ["discovery", "usability", "ia", "features"];
-      const pLabels: Record<string, string> = {
-        discovery: "01 · discovery [4 idis]",
-        usability: "02 · usability tests [n = 5]",
-        ia: "03 · architecture & states",
-        features: "04 · key features & prototype"
-      };
-      appendTabPager(pPanel, pOrder, pLabels, activePtab, "petcare-tabs", nextId => {
-        activePtab = nextId;
-        renderPetcareDossier();
-      });
-    }
-
-    pTabBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        activePtab = btn.dataset.ptab!;
-        renderPetcareDossier();
-      });
     });
-
-    renderPetcareDossier();
   }
 }
 

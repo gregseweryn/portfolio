@@ -54,6 +54,8 @@
   --rule: 1px solid var(--rule-color);
   --rule-strong: 2px solid var(--rule-color);
   --poster-u: 10px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (min-width: 390px) {
@@ -604,6 +606,30 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
   white-space: nowrap;
 }
 
+html.motion-on .chip-toggle {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+html.motion-on .chip-toggle:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip-toggle:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background-color: var(--sodium);
+  }
+  [data-surface="sodium"] .chip-toggle:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background-color: var(--paper);
+  }
+  [data-surface="ink"] .chip-toggle:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background-color: rgba(184, 242, 214, 0.16);
+  }
+}
+
 .chip-toggle:disabled {
   opacity: 0.38;
   cursor: not-allowed;
@@ -624,16 +650,19 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
   }
 }
 
-.chip-toggle[aria-pressed="true"] {
+.chip-toggle[aria-pressed="true"],
+.chip-toggle[aria-selected="true"] {
   background-color: var(--ink);
   color: var(--paper);
 }
 
-[data-surface="sodium"] .chip-toggle[aria-pressed="true"] {
+[data-surface="sodium"] .chip-toggle[aria-pressed="true"],
+[data-surface="sodium"] .chip-toggle[aria-selected="true"] {
   color: var(--sodium);
 }
 
-[data-surface="ink"] .chip-toggle[aria-pressed="true"] {
+[data-surface="ink"] .chip-toggle[aria-pressed="true"],
+[data-surface="ink"] .chip-toggle[aria-selected="true"] {
   background-color: var(--sodium);
   color: var(--ink);
 }
@@ -2404,4 +2433,76 @@ dialog.raster-dialog::backdrop {
   border: 2px solid var(--ink);
   background: var(--sodium);
   padding: 20px;
+}
+
+/* Case Study 01-04 Dossier Tabs & Panel Choreography */
+.dossier-tabs {
+  position: relative;
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.dossier-tab {
+  position: relative;
+}
+
+@media (forced-colors: active) {
+  .dossier-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid Highlight;
+    pointer-events: none;
+  }
+}
+
+.dossier-tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 3px;
+  background-color: var(--ink);
+  pointer-events: none;
+  transform-origin: left top;
+  opacity: 0;
+}
+
+html.motion-on .dossier-tab-indicator.is-ready {
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+
+.dossier-panel-host {
+  position: relative;
+  margin-top: 24px;
+}
+
+.dossier-panel-host.is-transitioning {
+  overflow-x: clip;
+}
+
+.dossier-panel-view {
+  position: relative;
+  z-index: 1;
+}
+
+.dossier-panel-ghost {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-on .dossier-tab-indicator.is-ready {
+    transition: opacity 120ms var(--ease-out) !important;
+  }
 }
