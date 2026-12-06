@@ -7,6 +7,7 @@ import {
   HERO_CYCLE,
   KRAKOW_THESIS_DATA,
   NAV_ITEMS,
+  PETCARE_CASE_DATA,
   PORTFOLIO_META,
   PORTRAIT_IMAGE,
   PROCESS_STAGES,
@@ -1060,6 +1061,81 @@ function renderProjectsIndex(main: HTMLElement): void {
   drawList(true);
 }
 
+interface PersonaEntry {
+  code: string;
+  name: string;
+  cluster: string;
+  avatar: { pal: string[]; rows: string[] };
+  context: string;
+  goals: string[];
+  frustrations: string[];
+  quote: string;
+}
+
+function renderPersonaGridHtml(personas: PersonaEntry[]): string {
+  return personas.map(per => {
+    const pal = per.avatar.pal;
+    const rects = per.avatar.rows.map((row, ry) =>
+      Array.from(row).map((ch, rx) => {
+        const idx = Number(ch);
+        return `<rect x="${rx}" y="${ry}" width="1.02" height="1.02" fill="${pal[idx] || pal[0]}"/>`;
+      }).join("")
+    ).join("");
+    return `
+      <article class="persona-card">
+        <div style="display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:12px;">
+          <svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel portrait of ${esc(per.name)}" style="flex-shrink:0;border:2px solid var(--ink);background:${pal[0]};">${rects}</svg>
+          <div style="min-width:0;">
+            <span class="t-micro">${esc(per.code)}</span>
+            <h3 class="t-h2" style="margin-top:2px;">${esc(per.name)}</h3>
+            <span class="t-micro" style="display:inline-block;margin-top:6px;padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);">${esc(per.cluster)}</span>
+          </div>
+        </div>
+        <p class="t-small t-editorial-prose">${esc(per.context)}</p>
+        <div>
+          <p class="t-micro">goals</p>
+          <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
+            ${per.goals.map(g => `<li>· ${esc(g)}</li>`).join("")}
+          </ul>
+        </div>
+        <div>
+          <p class="t-micro">frustrations</p>
+          <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
+            ${per.frustrations.map(f => `<li>· ${esc(f)}</li>`).join("")}
+          </ul>
+        </div>
+        <blockquote style="margin:0;margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);" class="t-micro t-editorial-prose">${esc(per.quote)}</blockquote>
+      </article>
+    `;
+  }).join("");
+}
+
+function appendTabPager(
+  panel: HTMLElement,
+  tabOrder: string[],
+  tabLabels: Record<string, string>,
+  activeTab: string,
+  scrollTargetId: string,
+  onJump: (nextId: string) => void
+): void {
+  const curIdx = tabOrder.indexOf(activeTab);
+  const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];
+  const nextTab = tabOrder[(curIdx + 1) % tabOrder.length];
+  const navRow = document.createElement("div");
+  navRow.style.cssText = "margin-top:28px;padding-top:16px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;";
+  navRow.innerHTML = `
+    <button type="button" class="chip-toggle t-micro" data-jump="${prevTab}">← ${esc(tabLabels[prevTab])}</button>
+    <button type="button" class="chip-toggle t-micro" data-jump="${nextTab}">${esc(tabLabels[nextTab])} →</button>
+  `;
+  navRow.querySelectorAll<HTMLButtonElement>("[data-jump]").forEach(b => {
+    b.addEventListener("click", () => {
+      onJump(b.dataset.jump!);
+      document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto", block: "nearest" });
+    });
+  });
+  panel.appendChild(navRow);
+}
+
 // ROUTE 3: PROJECT DETAIL (#/work/<id>)
 function renderProjectDetail(main: HTMLElement, id: string): void {
   const idx = state.projects.findIndex(p => p.id === id);
@@ -1153,42 +1229,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full persona-grid" style="margin-top:20px;">
-            ${KRAKOW_THESIS_DATA.personas.map(per => {
-              const rows = per.avatar.rows;
-              const pal = per.avatar.pal;
-              const rects = rows.map((row, ry) =>
-                Array.from(row).map((ch, rx) => {
-                  const idx = Number(ch);
-                  return `<rect x="${rx}" y="${ry}" width="1.02" height="1.02" fill="${pal[idx] || pal[0]}"/>`;
-                }).join("")
-              ).join("");
-              return `
-                <article class="persona-card">
-                  <div style="display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:12px;">
-                    <svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel portrait of ${esc(per.name)}" style="flex-shrink:0;border:2px solid var(--ink);background:${pal[0]};">${rects}</svg>
-                    <div style="min-width:0;">
-                      <span class="t-micro">${esc(per.code)}</span>
-                      <h3 class="t-h2" style="margin-top:2px;">${esc(per.name)}</h3>
-                      <span class="t-micro" style="display:inline-block;margin-top:6px;padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);">${esc(per.cluster)}</span>
-                    </div>
-                  </div>
-                  <p class="t-small t-editorial-prose">${esc(per.context)}</p>
-                  <div>
-                    <p class="t-micro">goals</p>
-                    <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
-                      ${per.goals.map(g => `<li>· ${esc(g)}</li>`).join("")}
-                    </ul>
-                  </div>
-                  <div>
-                    <p class="t-micro">frustrations</p>
-                    <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
-                      ${per.frustrations.map(f => `<li>· ${esc(f)}</li>`).join("")}
-                    </ul>
-                  </div>
-                  <blockquote style="margin:0;margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);" class="t-micro t-editorial-prose">${esc(per.quote)}</blockquote>
-                </article>
-              `;
-            }).join("")}
+            ${renderPersonaGridHtml(KRAKOW_THESIS_DATA.personas)}
           </div>
 
           <div class="col-full" style="margin-top:28px;">
@@ -1239,6 +1280,89 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full" id="thesis-dossier-panel" style="margin-top:24px;"></div>
+        </div>
+      ` : ""}
+
+      ${p.id === "petcare" ? `
+        <div class="grid" style="margin-top:64px;border-top:2px solid var(--ink);padding-top:40px;">
+          <p class="col-1-3 t-micro">overview, personas &amp; system</p>
+          <div class="col-5-12">
+            <h2 class="t-h2">Household role modes &amp; Warm Editorial system.</h2>
+            <p class="t-body t-editorial-prose" style="margin-top:12px;">grounded in 4 discovery interviews [IDI-01..04] and 5 moderated think-aloud tests [P01..P05], translated into an explicit state architecture and warm light/dark UI system.</p>
+          </div>
+
+          <div class="col-full" style="margin-top:24px;border:2px solid var(--ink);padding:20px;background:var(--paper);">
+            <p class="t-micro">key takeaway [from discovery &amp; usability round 1]</p>
+            <p class="t-lead t-editorial-prose" style="margin-top:8px;">${esc(PETCARE_CASE_DATA.keyTakeaway)}</p>
+          </div>
+
+          <div class="col-full" style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+            ${PETCARE_CASE_DATA.metrics.map(m => `
+              <div style="border:2px solid var(--ink);padding:16px;background:var(--sodium);">
+                <p class="t-micro">${esc(m.label)}</p>
+                <p class="t-h2 tnum" style="margin-top:6px;">${esc(m.value)}</p>
+                <p class="t-micro" style="margin-top:6px;">${esc(m.note)}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="col-full" style="margin-top:24px;">
+            <p class="t-micro t-editorial-prose">${esc(PETCARE_CASE_DATA.personaNote)}</p>
+            <div class="persona-grid" style="margin-top:14px;">
+              ${renderPersonaGridHtml(PETCARE_CASE_DATA.personas)}
+            </div>
+          </div>
+
+          <div class="col-full" style="margin-top:32px;">
+            <div class="ds-board-preview" id="petcare-ds-board" data-ds-theme="light">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--ds-border);padding-bottom:14px;">
+                <div>
+                  <span class="t-micro" style="color:var(--ds-muted);">visual v3 · design system board</span>
+                  <h3 style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(1.75rem,3vw,2.6rem);font-weight:400;line-height:1.05;margin-top:4px;color:var(--ds-ink);">Warm Editorial</h3>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <button type="button" class="chip-toggle t-micro" id="ds-light-btn" aria-pressed="true">light mode</button>
+                  <button type="button" class="chip-toggle t-micro" id="ds-dark-btn" aria-pressed="false">dark mode</button>
+                  <a class="chip-toggle t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer">full design system ↗</a>
+                </div>
+              </div>
+
+              <div id="petcare-ds-swatches" class="ds-swatch-grid"></div>
+
+              <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:start;">
+                <div style="border:1.5px solid var(--ds-border);background:var(--ds-surface);padding:16px;">
+                  <span class="t-micro" style="color:var(--ds-muted);">display · instrument serif</span>
+                  <p style="font-family:'Instrument Serif',Georgia,serif;font-size:2.1rem;line-height:1.1;margin-top:8px;color:var(--ds-ink);">Care, together.</p>
+                  <span class="t-micro" style="display:block;margin-top:12px;color:var(--ds-muted);">ui &amp; body · plus jakarta sans</span>
+                  <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.9rem;line-height:1.45;margin-top:4px;color:var(--ds-muted);">Separate scheduled plans from caregiver reports, preserve doubt explicitly, and never imply a missed dose.</p>
+                </div>
+
+                <div style="border:1.5px solid var(--ds-border);background:var(--ds-surface);padding:16px;">
+                  <span class="t-micro" style="color:var(--ds-muted);">monochrome state pills [zero colour alarmism]</span>
+                  <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+                    ${PETCARE_CASE_DATA.designSystem.statusPills.map(lbl => `<span class="ds-pill">${esc(lbl)}</span>`).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:56px;border-top:2px solid var(--ink);padding-top:40px;">
+          <p class="col-1-3 t-micro">ux research &amp; ia</p>
+          <div class="col-5-12">
+            <h2 class="t-h2">Discovery, usability tests &amp; state architecture.</h2>
+            <p class="t-body t-editorial-prose" style="margin-top:12px;">inspect the 4 discovery interviews [E01–E08], 5 usability sessions [U-01..U-06], flow 1 information architecture, and key prototype features.</p>
+          </div>
+
+          <div class="col-full" id="petcare-tabs" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="chip-toggle t-small" data-ptab="discovery" aria-pressed="true">01 · discovery [4 idis]</button>
+            <button type="button" class="chip-toggle t-small" data-ptab="usability" aria-pressed="false">02 · usability tests [n = 5]</button>
+            <button type="button" class="chip-toggle t-small" data-ptab="ia" aria-pressed="false">03 · information architecture &amp; states</button>
+            <button type="button" class="chip-toggle t-small" data-ptab="features" aria-pressed="false">04 · key features &amp; prototype</button>
+          </div>
+
+          <div class="col-full" id="petcare-dossier-panel" style="margin-top:24px;"></div>
         </div>
       ` : ""}
 
@@ -1554,23 +1678,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         qual: "03 · qualitative matrix",
         joint: "04 · joint display"
       };
-      const curIdx = tabOrder.indexOf(activeTab);
-      const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];
-      const nextTab = tabOrder[(curIdx + 1) % tabOrder.length];
-      const navRow = document.createElement("div");
-      navRow.style.cssText = "margin-top:28px;padding-top:16px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;";
-      navRow.innerHTML = `
-        <button type="button" class="chip-toggle t-micro" data-jump="${prevTab}">← ${esc(tabLabels[prevTab])}</button>
-        <button type="button" class="chip-toggle t-micro" data-jump="${nextTab}">${esc(tabLabels[nextTab])} →</button>
-      `;
-      navRow.querySelectorAll<HTMLButtonElement>("[data-jump]").forEach(b => {
-        b.addEventListener("click", () => {
-          activeTab = b.dataset.jump!;
-          renderDossier();
-          document.getElementById("thesis-tabs")?.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto", block: "nearest" });
-        });
+      appendTabPager(panel, tabOrder, tabLabels, activeTab, "thesis-tabs", nextId => {
+        activeTab = nextId;
+        renderDossier();
       });
-      panel.appendChild(navRow);
     }
 
     tabBtns.forEach(btn => {
@@ -1581,6 +1692,226 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
     });
 
     renderDossier();
+  }
+
+  if (p.id === "petcare") {
+    const dsBoard = document.getElementById("petcare-ds-board");
+    const dsSwatches = document.getElementById("petcare-ds-swatches");
+    const dsLightBtn = document.getElementById("ds-light-btn");
+    const dsDarkBtn = document.getElementById("ds-dark-btn");
+
+    function renderDsSwatches(theme: "light" | "dark") {
+      if (!dsBoard || !dsSwatches) return;
+      dsBoard.setAttribute("data-ds-theme", theme);
+      dsLightBtn?.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+      dsDarkBtn?.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      const list = theme === "light" ? PETCARE_CASE_DATA.designSystem.lightTokens : PETCARE_CASE_DATA.designSystem.darkTokens;
+      dsSwatches.innerHTML = list.map(t => `
+        <div class="ds-swatch-card">
+          <div class="ds-swatch-chip" style="background:${t.hex};"></div>
+          <p class="t-micro fw-600" style="color:var(--ds-ink);">${esc(t.label)}</p>
+          <p class="t-micro tnum" style="color:var(--ds-muted);">${esc(t.token)} · ${esc(t.hex)}</p>
+        </div>
+      `).join("");
+    }
+
+    dsLightBtn?.addEventListener("click", () => renderDsSwatches("light"));
+    dsDarkBtn?.addEventListener("click", () => renderDsSwatches("dark"));
+    renderDsSwatches("light");
+
+    let activePtab = "discovery";
+    const pPanel = document.getElementById("petcare-dossier-panel")!;
+    const pTabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("#petcare-tabs [data-ptab]"));
+
+    function renderPetcareDossier() {
+      pTabBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.ptab === activePtab ? "true" : "false"));
+
+      if (activePtab === "discovery") {
+        pPanel.innerHTML = `
+          <div style="display:grid;gap:36px;">
+            <div>
+              <p class="t-micro">discovery cohort [4 anonymized caregiver interviews · volunteer sample]</p>
+              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+                ${PETCARE_CASE_DATA.discoveryCohorts.map(c => `
+                  <div style="border:2px solid var(--ink);padding:16px;background:var(--paper);">
+                    <p class="t-micro">${esc(c.id)}</p>
+                    <h3 class="t-h2" style="margin-top:4px;">${esc(c.name)}</h3>
+                    <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(c.context)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div>
+              <p class="t-micro">evidence chain [research-audit.md · E01–E08 verbatim trace to product decisions]</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">id / participant</th>
+                    <th class="t-micro">verbatim statement</th>
+                    <th class="t-micro">interpretation</th>
+                    <th class="t-micro">product decision</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${PETCARE_CASE_DATA.evidenceChain.map(e => `
+                    <tr>
+                      <td data-label="id" class="t-small fw-600">${esc(e.id)} · ${esc(e.source)}</td>
+                      <td data-label="quote" class="t-small t-editorial-prose">${esc(e.quote)}</td>
+                      <td data-label="interpretation" class="t-small t-editorial-prose">${esc(e.interpretation)}</td>
+                      <td data-label="decision" class="t-small t-editorial-prose">${esc(e.decision)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (activePtab === "usability") {
+        pPanel.innerHTML = `
+          <div style="display:grid;gap:36px;">
+            <div>
+              <p class="t-micro">round 1 think-aloud cohort [n = 5 participants · tasks T01–T06, T08 · 26/35 unassisted]</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">id</th>
+                    <th class="t-micro">caregiver profile</th>
+                    <th class="t-micro">pet &amp; context</th>
+                    <th class="t-micro">digital fluency</th>
+                    <th class="t-micro">session note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${PETCARE_CASE_DATA.usabilityParticipants.map(u => `
+                    <tr>
+                      <td data-label="id" class="t-small fw-600 tnum">${esc(u.id)}</td>
+                      <td data-label="profile" class="t-small">${esc(u.profile)}</td>
+                      <td data-label="pet" class="t-small">${esc(u.pet)}</td>
+                      <td data-label="fluency" class="t-micro">${esc(u.tech)}</td>
+                      <td data-label="note" class="t-small t-editorial-prose">${esc(u.order)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <p class="t-micro">usability defect ledger &amp; visual v3 resolution [U-01..U-06]</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">id</th>
+                    <th class="t-micro">severity</th>
+                    <th class="t-micro">task</th>
+                    <th class="t-micro">session observation</th>
+                    <th class="t-micro">visual v3 fix</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${PETCARE_CASE_DATA.usabilityDefects.map(d => `
+                    <tr>
+                      <td data-label="id" class="t-small fw-600 tnum">${esc(d.id)}</td>
+                      <td data-label="severity" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${d.severity.includes("Critical") ? "var(--pink)" : d.severity.includes("Major") ? "var(--sodium)" : "var(--paper)"};color:#0A0A0A;">${esc(d.severity)}</span></td>
+                      <td data-label="task" class="t-micro tnum">${esc(d.task)}</td>
+                      <td data-label="observation" class="t-small t-editorial-prose">${esc(d.finding)}</td>
+                      <td data-label="fix" class="t-small t-editorial-prose">${esc(d.fix)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (activePtab === "ia") {
+        pPanel.innerHTML = `
+          <div style="display:grid;gap:36px;">
+            <div>
+              <p class="t-micro">information architecture [flow 1 v2 · household shared record]</p>
+              <div class="ia-flow-grid">
+                ${PETCARE_CASE_DATA.flowStages.map(st => `
+                  <div class="ia-node">
+                    <span class="t-micro" style="padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);align-self:flex-start;">${esc(st.step)}</span>
+                    <p class="t-small t-editorial-prose">${esc(st.detail)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div>
+              <p class="t-micro">8-dimension explicit state vocabulary [no implicit inferences]</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">dimension</th>
+                    <th class="t-micro">ui label</th>
+                    <th class="t-micro">semantic rule</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${PETCARE_CASE_DATA.stateVocabulary.map(sv => `
+                    <tr>
+                      <td data-label="dimension" class="t-small fw-600">${esc(sv.dimension)}</td>
+                      <td data-label="label" class="t-micro"><span style="display:inline-block;padding:2px 8px;border:1px solid var(--ink);background:var(--paper);">${esc(sv.label)}</span></td>
+                      <td data-label="rule" class="t-small t-editorial-prose">${esc(sv.meaning)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        pPanel.innerHTML = `
+          <div style="display:grid;gap:28px;">
+            <div>
+              <p class="t-micro">6 evidence-grounded key features</p>
+              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
+                ${PETCARE_CASE_DATA.keyFeatures.map(kf => `
+                  <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
+                    <p class="t-small fw-600">${esc(kf.title)}</p>
+                    <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(kf.desc)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div style="border:2px solid var(--ink);padding:20px;background:var(--sodium);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+              <div>
+                <p class="t-micro">interactive delivery</p>
+                <p class="t-lead" style="margin-top:4px;">Test every state in the browser prototype or inspect all 14 Figma screens.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                <a class="btn-primary t-small" href="./petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
+                <a class="chip-toggle t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
+                <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">figma visual v3 ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const pOrder = ["discovery", "usability", "ia", "features"];
+      const pLabels: Record<string, string> = {
+        discovery: "01 · discovery [4 idis]",
+        usability: "02 · usability tests [n = 5]",
+        ia: "03 · architecture & states",
+        features: "04 · key features & prototype"
+      };
+      appendTabPager(pPanel, pOrder, pLabels, activePtab, "petcare-tabs", nextId => {
+        activePtab = nextId;
+        renderPetcareDossier();
+      });
+    }
+
+    pTabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activePtab = btn.dataset.ptab!;
+        renderPetcareDossier();
+      });
+    });
+
+    renderPetcareDossier();
   }
 }
 

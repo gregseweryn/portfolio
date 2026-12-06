@@ -2110,3 +2110,81 @@ dialog.raster-dialog::backdrop {
   flex-direction: column;
   gap: 12px;
 }
+
+/* PetCare Warm Editorial Design System & IA Diagrams */
+.ds-board-preview {
+  border: 2px solid var(--ink);
+  padding: 24px;
+  background: var(--ds-canvas, #F7F5F0);
+  color: var(--ds-ink, #181715);
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.ds-board-preview[data-ds-theme="dark"] {
+  --ds-canvas: #131311;
+  --ds-surface: #1C1B18;
+  --ds-subtle: #24231F;
+  --ds-sage: #1D2620;
+  --ds-butter: #3A3319;
+  --ds-ink: #F5F3EE;
+  --ds-muted: #A8A398;
+  --ds-border: rgba(245, 243, 238, 0.22);
+}
+
+.ds-board-preview[data-ds-theme="light"] {
+  --ds-canvas: #F7F5F0;
+  --ds-surface: #FFFFFF;
+  --ds-subtle: #F1EEE7;
+  --ds-sage: #EAF0EB;
+  --ds-butter: #F6E89E;
+  --ds-ink: #181715;
+  --ds-muted: #5C5850;
+  --ds-border: rgba(24, 23, 21, 0.16);
+}
+
+.ds-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ds-swatch-card {
+  border: 1.5px solid var(--ds-border, rgba(24, 23, 21, 0.16));
+  background: var(--ds-surface, #FFFFFF);
+  padding: 10px;
+}
+
+.ds-swatch-chip {
+  height: 36px;
+  border: 1px solid var(--ds-border, rgba(24, 23, 21, 0.16));
+  margin-bottom: 8px;
+}
+
+.ds-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border, rgba(24, 23, 21, 0.16));
+  background: var(--ds-surface, #FFFFFF);
+  color: var(--ds-ink, #181715);
+  font-family: "Plus Jakarta Sans", "Inter Tight", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ia-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ia-node {
+  border: 2px solid var(--ink);
+  padding: 16px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

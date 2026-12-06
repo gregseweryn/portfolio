@@ -155,21 +155,21 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: "petcare",
     title: "PetCare [Shared Pet-Care Record]",
-    client: "Product & UI Design Concept (Design Only)",
+    client: "End-to-End Case Study [UX Research & Product Design]",
     year: "2026",
     discipline: "design",
-    role: "Product Direction, UX/UI Design, Interactive Prototyping",
-    tools: "Figma, Warm Editorial System, Interactive HTML/JS Prototype",
-    summary: "A calm, shared medication and care record for households looking after a pet together, built around explicit uncertainty, separate report provenance, and a Warm Editorial design system.",
-    challenge: "When several people medicate a pet, a simple reminder answers only half the question. Caregivers need to see what happened, who recorded the dose, and when [without treating an unrecorded entry as an automatic missed dose].",
-    solution: "Designed a sunlit onboarding flow (Splash, Sign-in, 6-digit code) followed by a post-login Light & Dark interface in Instrument Serif and Plus Jakarta Sans. Separated scheduled plans from caregiver reports, surfaced event time vs logged time, added explicit uncertainty/observation states, and kept status pills strictly monochrome.",
-    outcome: "Delivered a complete 14-screen Figma system (Visual v3 · Warm Editorial), a case-study design system board, and a live clickable browser prototype covering Splash, Sign-in, Today, Dose details, Reporting, Observations, History, Settings, and Vet summary.",
-    limits: "Interactive prototype simulates shared state, offline queuing, and preset inputs locally without a live backend or a second round of participant testing on the Visual v3 redesign.",
+    role: "Sole Researcher & Product Designer [Discovery IDI, Usability Testing, IA, Warm Editorial UI]",
+    tools: "4 IDIs, 5 Usability Tests, State Architecture, Figma [Visual v3], Interactive HTML/JS Prototype",
+    summary: "An end-to-end UX research and product design project for households managing pet medication together, moving from 4 discovery interviews and 5 moderated usability tests into an explicit state architecture and Warm Editorial design system.",
+    challenge: "When several people medicate a pet, a simple reminder answers only half the question. Across 4 caregiver IDIs, the hardest moment was morning uncertainty [empty blister, silent WhatsApp, fear of double-dosing] without treating an unlogged entry as an automatic missed dose.",
+    solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and built Visual v3 [Warm Editorial Light & Dark] with live browser prototype.",
+    outcome: "Turned empirical friction into a 14-screen Figma system [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
+    limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on Visual v3.",
     url: "./petcare/prototype.html",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb?node-id=426-4528",
     secondaryLabel: "inspect in figma ↗",
     image: petcareMockupImg,
-    accentPal: ["#2BA676", "#A98BF7", "#0A0A0A", "#FFFFFF"],
+    accentPal: ["#0F8B5F", "#8B72EE", "#0A0A0A", "#F5FBF8"],
     featured: true
   }
 ];
@@ -595,5 +595,209 @@ export const KRAKOW_THESIS_DATA = {
       hmw: "how might policy tools adapt to district-specific pain instead of one-size rules?",
       direction: "two-tier intervention map: targeted night-economy zoning in kazimierz/old town paired with city-wide str caps including podgórze."
     }
+  ]
+};
+
+export const PETCARE_CASE_DATA = {
+  keyTakeaway: "shared pet-care stress is rarely caused by forgetting a timer. it happens when a second caregiver looks at a pet and cannot tell whether a dose was given, by whom, or if the pill was spat out. round 1 usability testing [n = 5] also caught a severity 4 bug [U-01] where aggregating an observation time under a 'reported' label risked double dosing, directly shaping visual v3.",
+  metrics: [
+    { label: "discovery research", value: "4 IDIs", note: "marta, paweł, karolina & aneta [E01–E08]" },
+    { label: "usability testing", value: "5 sessions", note: "moderated think-aloud [35–45 min each]" },
+    { label: "task completion", value: "26 / 35", note: "unassisted · 8 assisted · 1 incomplete" },
+    { label: "visual v3 delivery", value: "14 screens", note: "light & dark + clickable HTML prototype" }
+  ],
+  personaNote: "methodological caveat [research-audit.md]: these three cards model recurring household role modes observed across discovery [IDI-01..04] and testing [P01..P05]. inside real homes these behaviours can overlap rather than acting as rigid demographic stereotypes.",
+  personas: [
+    {
+      code: "role 01",
+      name: "marta / P01 / P03",
+      cluster: "care coordinator",
+      avatar: {
+        pal: ["#6EE7B7", "#1456D1", "#0A0A0A", "#FFFFFF"],
+        rows: [
+          "0000000000000000",
+          "0000222222200000",
+          "0002222222220000",
+          "0002211111220000",
+          "0002111111120000",
+          "0002122112210000",
+          "0002132112310000",
+          "0002111111110000",
+          "0002111221110000",
+          "0002211111120000",
+          "0000221111220000",
+          "0000001111000000",
+          "0000221111220000",
+          "0002223333222000",
+          "0022222222222200",
+          "0022222222222200"
+        ]
+      },
+      context: "works partly from home and holds the vet printouts [figa / bruno]. carries the mental load of post-op or chronic multi-dose schedules alongside a partner on shifting hours.",
+      goals: [
+        "see author, exact dose time, and sync freshness before leaving or giving the next pill",
+        "bring a concise 7-day dose & vomiting summary to the vet instead of guessing"
+      ],
+      frustrations: [
+        "afraid an accidental click marks a dose as missed or double-logged [tested in T04]",
+        "reacts sharply when UI mixes observation times with 'reported' labels [U-01]"
+      ],
+      quote: "“i need the status first: was it done, by whom, and when [without texting my partner at work].” [marta · IDI-01 / P01]"
+    },
+    {
+      code: "role 02",
+      name: "paweł / P02 / P04",
+      cluster: "occasional helper",
+      avatar: {
+        pal: ["#B8F2D6", "#0F8B5F", "#0A0A0A", "#FFFFFF"],
+        rows: [
+          "0000000000000000",
+          "0000022222200000",
+          "0000222222220000",
+          "0000211111120000",
+          "0000111111110000",
+          "0000112112110000",
+          "0000113113110000",
+          "0000111111110000",
+          "0000112222110000",
+          "0000011111100000",
+          "0000001111000000",
+          "0000221111220000",
+          "0002222332222000",
+          "0022222332222200",
+          "0022222222222200",
+          "0022222222222200"
+        ]
+      },
+      context: "steps in during partner's shifts or weekends [cat leon / mela]. prefers phone calls, magnets, and 3-second actions; drops apps that demand logins or tech jargon.",
+      goals: [
+        "confirm a given dose in under 5 seconds using quick time presets",
+        "spot immediately if data on this phone is stale before acting"
+      ],
+      frustrations: [
+        "blocked by wording like 'no acknowledgement was received' [U-03, P04 failed T08]",
+        "misses low-contrast grey offline warnings when scanning fast [U-04]"
+      ],
+      quote: "“if there are five fields to fill and logins to configure, my husband just will not use it.” [aneta · IDI-04]"
+    },
+    {
+      code: "role 03",
+      name: "karolina / P05",
+      cluster: "backup & co-living",
+      avatar: {
+        pal: ["#D94E8F", "#B8F2D6", "#0A0A0A", "#FFFFFF"],
+        rows: [
+          "0000022222000000",
+          "0000222222200000",
+          "0002221112220000",
+          "0002211111220000",
+          "0002112112120000",
+          "0002113113120000",
+          "0002111111120000",
+          "0002111221120000",
+          "0002211111220000",
+          "0000221111220000",
+          "0000001111000000",
+          "0000221111220000",
+          "0002221111222000",
+          "0022222332222200",
+          "0022222222222200",
+          "0022222222222200"
+        ]
+      },
+      context: "sister or flatmate covering temporary recovery or owner absence [baxter post-op]. enters the household record without full backstory and fears making mistakes.",
+      goals: [
+        "know at a glance whether an empty slot means 'wait' or 'ask' instead of 'missed'",
+        "record exceptions [spit out / vomited / uncertain] cleanly for the primary owner"
+      ],
+      frustrations: [
+        "ambiguous paper dashes [did a line mean 'given' or 'to give'? · E03]",
+        "getting trapped in a detail view without an obvious path back to Today [U-02]"
+      ],
+      quote: "“i didn't know whether that dash on the paper meant it was given, or that i still had to give it.” [karolina · IDI-03]"
+    }
+  ],
+  designSystem: {
+    fonts: [
+      { role: "display serif", name: "Instrument Serif", sample: "Care, together." },
+      { role: "ui & body sans", name: "Plus Jakarta Sans", sample: "Explicit uncertainty, calm provenance, zero colour alarmism." }
+    ],
+    lightTokens: [
+      { token: "--bg-canvas", hex: "#F7F5F0", label: "warm paper" },
+      { token: "--bg-surface", hex: "#FFFFFF", label: "card surface" },
+      { token: "--bg-sage", hex: "#EAF0EB", label: "reported tint" },
+      { token: "--bg-butter", hex: "#F6E89E", label: "warm accent" },
+      { token: "--ink", hex: "#181715", label: "primary ink" }
+    ],
+    darkTokens: [
+      { token: "--bg-canvas", hex: "#131311", label: "charcoal canvas" },
+      { token: "--bg-surface", hex: "#1C1B18", label: "elevated card" },
+      { token: "--bg-sage", hex: "#1D2620", label: "dark sage" },
+      { token: "--bg-butter", hex: "#3A3319", label: "muted butter" },
+      { token: "--ink", hex: "#F5F3EE", label: "warm off-white" }
+    ],
+    statusPills: [
+      "Planned dose",
+      "No report recorded",
+      "Reported as given",
+      "Uncertainty reported",
+      "Observation [Spit out]",
+      "Data may be out of date"
+    ]
+  },
+  discoveryCohorts: [
+    { id: "IDI-01", name: "Marta", context: "Dog [Figa, 8y] · temporary gastric & anti-inflammatory therapy · shared with husband on rotating hours" },
+    { id: "IDI-02", name: "Paweł", context: "Cat · chronic therapy · shared with partner and daughter · pragmatic low-overhead helper" },
+    { id: "IDI-03", name: "Karolina", context: "Dog [post-op] · lives alone, sister helps during weekdays · paper handoff breakdown" },
+    { id: "IDI-04", name: "Aneta", context: "Cat · chronic condition · shared with husband who avoids multi-step logins & configuration" }
+  ],
+  evidenceChain: [
+    { id: "E01", source: "IDI-01 Marta", quote: "“You just have to remember to text.”", interpretation: "Sending a WhatsApp update is an extra cognitive chore.", decision: "Shared entry visible to second caregiver replaces separate texting [T01–T02]." },
+    { id: "E02", source: "IDI-02 Paweł", quote: "“I need the status more: was it done, by whom, and when.”", interpretation: "Author and timestamps resolve handoff ambiguity faster than timers.", decision: "Surface caregiver name, event time, and added time on every card [T01, T03]." },
+    { id: "E03", source: "IDI-03 Karolina", quote: "“I didn't know if the dash meant given, or that I should give it.”", interpretation: "Overloaded symbols on paper schedules cause opposite readings.", decision: "Separate scheduled plan from caregiver report; use explicit labels [T01, T05]." },
+    { id: "E04", source: "IDI-04 Aneta", quote: "“If there are five things to set up and log in, my husband won't use it.”", interpretation: "High setup friction kills adoption by secondary helpers.", decision: "Keep dose reporting to one calm tap path with preset times [T02]." },
+    { id: "E05", source: "IDI-02 Paweł", quote: "“Actually getting the cat to swallow the pill is definitely harder.”", interpretation: "Software cannot guarantee physical ingestion.", decision: "Limit claim to 'Reported as given'; add explicit uncertainty & observation logs." },
+    { id: "E06", source: "IDI-02 Paweł", quote: "“We don't want five apps just to run daily life.”", interpretation: "Adoption fails if daily overhead beats chat/fridge magnets.", decision: "Keep light-weight flow; validate against existing habits [no heavy onboarding]." },
+    { id: "E07", source: "IDI-04 Aneta", quote: "“I wrote down the new time, but the old one stayed on the paper.”", interpretation: "Edits on static paper leave conflicting instructions.", decision: "Preserve amend/correction metadata cleanly in append-only history [T04]." },
+    { id: "E08", source: "IDI-04 Aneta", quote: "“When everything goes fine, people simply stop writing it down.”", interpretation: "Silence after a scheduled hour is missing data, not proof of skipping.", decision: "Never auto-convert an unlogged past slot into a 'missed dose' [T05]." }
+  ],
+  usabilityParticipants: [
+    { id: "P01", profile: "Woman, 31 · Primary Coordinator", pet: "Dog Figa [8y, 2x/day]", tech: "High [IT], fluent EN", order: "Order A [7/7 goals, U-01/U-02 caught]" },
+    { id: "P02", profile: "Man, 37 · Occasional Helper", pet: "Cat Leon [5y, urology]", tech: "Medium, good EN", order: "Order B [caught U-03, U-04, U-06]" },
+    { id: "P03", profile: "Woman, 45 · Cautious Coordinator", pet: "Dog Bruno [9y, post-op]", tech: "Medium, basic EN", order: "Order A [strong U-01 reaction]" },
+    { id: "P04", profile: "Man, 58 · Weekend Helper", pet: "Cat Mela [12y, chronic]", tech: "Low, passive EN", order: "Order B [1 incomplete T08 · jargon]" },
+    { id: "P05", profile: "Woman, 24 · Flatmate Helper", pet: "Dog Baxter [3y, antibiotic]", tech: "Very High, fluent EN", order: "Order A [confirmed T04 / T06]" }
+  ],
+  usabilityDefects: [
+    { id: "U-01", severity: "Critical [Sev 4]", task: "T05 [P01, P03]", finding: "Today view combined 'Administration reported' label with a later observation timestamp [18:18], falsely suggesting full ingestion.", fix: "Separated administration status line from observation/uncertainty line on Today & Dose details in Visual v3." },
+    { id: "U-02", severity: "Major [Sev 3]", task: "T01 [4/5 users]", finding: "Direct entry screens lacked a safe route back to Today; Back button exited into empty prototype space.", fix: "Added explicit bottom/header navigation and contextual 'Back to Today' paths across all 14 Visual v3 screens." },
+    { id: "U-03", severity: "Major [Sev 3]", task: "T02, T08 [P02, P04]", finding: "Formal phrases like 'No acknowledgement was received' blocked completion for P04.", fix: "Replaced technical jargon with plain language ['Couldn't confirm save. Check shared record or try again']." },
+    { id: "U-04", severity: "Major [Sev 3]", task: "T06 [P02, P04, P05]", finding: "3/5 participants overlooked the low-contrast grey 'Data may be out of date' bar.", fix: "Elevated Offline/Stale notice into a high-contrast surface alert with direct Refresh action." },
+    { id: "U-05", severity: "Minor [Sev 2]", task: "T03 [P03, P04]", finding: "Users looked for a custom time input before discovering quick presets ['10 mins ago'].", fix: "Retained fast presets alongside a custom time selector on Report/Exception sheets." },
+    { id: "U-06", severity: "Minor [Sev 2]", task: "T02 [P02]", finding: "0.9s pending delay lacked a loading spinner, causing double-tap worry.", fix: "Added inline button pending state ['Saving...'] while keeping double-submit disabled." }
+  ],
+  flowStages: [
+    { step: "01 · Today overview", detail: "Shows scheduled plan, independent report status, separate observation line, and last fetched timestamp." },
+    { step: "02 · Dose details", detail: "Displays pet, medication, dose amount, full timestamp provenance [event time vs added time], and action sheet." },
+    { step: "03 · Report / Exception / Correction", detail: "Low-friction preset time log, explicit Uncertainty/Spit-out/Vomited capture, and append-only mistake correction." },
+    { step: "04 · Sync, Offline & History", detail: "Stale cache warning with local draft preservation, conflict comparison check, shared timeline, and 7-day Vet Summary." }
+  ],
+  stateVocabulary: [
+    { dimension: "Plan", label: "Planned dose", meaning: "Scheduled entry, strictly independent of caregiver reports." },
+    { dimension: "Report", label: "No report recorded", meaning: "Silence after a scheduled time never auto-converts into a 'missed dose'." },
+    { dimension: "Report", label: "Reported as given", meaning: "Caregiver recorded giving the dose [declarative, not verified biological ingestion]." },
+    { dimension: "Report", label: "Uncertainty reported", meaning: "Caregiver explicitly logs not knowing whether the pet received the dose." },
+    { dimension: "Observation", label: "Spit out / Vomited", meaning: "Separate post-dose clinical observation; never overwrites prior report facts." },
+    { dimension: "Freshness", label: "Data may be out of date", meaning: "Cached view may lag behind household writes; disables unsafe silent overwrites." },
+    { dimension: "Write state", label: "Saving / Not saved / Saved", meaning: "Locks repeated clicks during pending writes and preserves draft text on network error." },
+    { dimension: "Amendment", label: "Correction retained", meaning: "Append-only correction logs author, timestamp & reason without erasing original history." }
+  ],
+  keyFeatures: [
+    { title: "01 · Plan vs Report Separation", desc: "Removes overloaded paper symbols [E03]: scheduled slots remain intact even when reports, observations, or silence occur." },
+    { title: "02 · Dual Timestamp Provenance", desc: "Captures actual event time [with 1-tap presets] separately from logged timestamp [E02, T03], showing who gave it and when." },
+    { title: "03 · Explicit Uncertainty & Observations", desc: "Dedicated paths for 'Uncertain', 'Spit out', or 'Vomited' displayed cleanly apart from 'Reported as given' [fixing U-01]." },
+    { title: "04 · Append-Only Mistake Corrections", desc: "Correcting an accidental tap retains audit history instead of faking a skipped dose [verified safe by P01, P03]." },
+    { title: "05 · Offline Stale Guard & Draft Rescue", desc: "High-contrast stale cache notice, preserved unsaved drafts on network failure, and duplicate-entry conflict check before retry." },
+    { title: "06 · Warm Editorial Dual Polarity + Vet Summary", desc: "Calm Instrument Serif + Plus Jakarta Sans Light/Dark UI with strict monochrome status pills and a concise 7-day Vet Summary export." }
   ]
 };
