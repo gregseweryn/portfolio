@@ -288,29 +288,6 @@ main[tabindex="-1"]:focus:not(:focus-visible) {
   border: 0;
 }
 
-/* Skip link */
-.skip-link {
-  position: fixed;
-  top: 8px;
-  left: var(--margin);
-  z-index: 200;
-  background-color: var(--ink);
-  color: var(--sodium);
-  padding: 0 var(--s3);
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-  outline: 3px solid var(--sodium);
-  outline-offset: 3px;
-}
-
 /* 12-col grid */
 .grid {
   display: grid;
@@ -1390,10 +1367,13 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 .days-cols {
   margin-top: var(--s7);
   row-gap: var(--s6);
+  align-items: stretch;
 }
 
 .day-col {
   grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
 }
 
 @media (min-width: 1024px) {
@@ -1412,12 +1392,22 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
   margin-bottom: var(--s4);
 }
 
+@media (min-width: 1024px) {
+  .day-doors {
+    min-height: 2.6em;
+  }
+}
+
 .day-session-list {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
   border-top: var(--rule);
 }
 
 .day-session-row {
-  display: block;
+  display: flex;
+  flex-direction: column;
   padding: var(--s3) var(--s1);
   border-bottom: var(--rule);
 }
@@ -1438,11 +1428,12 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 }
 
 .day-session-meta {
-  margin-top: var(--s1);
+  margin-top: auto;
+  padding-top: var(--s2);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 /* L7 Poster wall */

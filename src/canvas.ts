@@ -394,19 +394,21 @@ export function initHeroCanvas(
   const formatHeroCaption = (raw: string) =>
     isTouchHero ? raw.replace("[click or move cursor]", "[tap to cycle]") : raw;
 
-  const FIXED_COLS_DESKTOP = 55;
-  const FIXED_COLS_MOBILE = 65;
+  const MAX_DESKTOP_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines([it.desktop], 2, true).cols));
+  const MAX_MOBILE_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines(it.mobile, 2, true).cols));
+  const easeFluidMorph = cubicBezier(0.42, 0.04, 0.18, 1);
 
   function getTargetLayout(idx: number) {
     const item = HERO_CYCLE[idx];
     const lines = isMobile ? item.mobile : [item.desktop];
     const layout = layoutGlyphLines(lines, 2, true);
-    const totalCols = Math.max(isMobile ? FIXED_COLS_MOBILE : FIXED_COLS_DESKTOP, layout.cols + 2);
-    const totalRows = Math.max(isMobile ? 11 : 9, layout.rows);
-    const ox = Math.max(0, Math.floor((totalCols - layout.cols) / 2));
+    const totalCols = isMobile ? MAX_MOBILE_COLS : MAX_DESKTOP_COLS;
+    const totalRows = Math.max(9, layout.rows);
     const oy = Math.max(0, Math.floor((totalRows - layout.rows) / 2));
-    const centered = layout.cells.map(c => ({ x: c.x + ox, y: c.y + oy }));
-    return { totalCols, totalRows, cells: centered };
+    const aligned = layout.cells
+      .map(c => ({ x: c.x, y: c.y + oy }))
+      .sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    return { totalCols, totalRows, cells: aligned };
   }
 
   function sizeCanvas() {
@@ -461,11 +463,13 @@ export function initHeroCanvas(
       isAssembling = assembleFromRandom;
       morphDuration = 1350;
     } else {
-      const count = Math.max(oldParticles.length, targetCells.length);
+      const sortedOld = oldParticles.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+      const count = targetCells.length;
       for (let i = 0; i < count; i++) {
-        const src = oldParticles[i % oldParticles.length];
-        const dst = targetCells[i % targetCells.length];
-        const isSparkle = rng() < 0.14;
+        const srcIdx = Math.min(sortedOld.length - 1, Math.floor((i * sortedOld.length) / count));
+        const src = sortedOld[srcIdx];
+        const dst = targetCells[i];
+        const isSparkle = rng() < 0.08;
         newParticles.push({
           sx: src.x,
           sy: src.y,
@@ -475,13 +479,13 @@ export function initHeroCanvas(
           y: src.y,
           vx: 0,
           vy: 0,
-          delay: (dst.x / t.totalCols) * 300,
-          color: isSparkle ? TRACK_COLORS[Math.floor(rng() * 4)] : TOKENS.ink,
+          delay: (dst.x / t.totalCols) * 160,
+          color: isSparkle ? TRACK_COLORS[i % 4] : TOKENS.ink,
           sparkle: isSparkle
         });
       }
       isAssembling = false;
-      morphDuration = 880;
+      morphDuration = 760;
     }
     particles = newParticles;
     morphStart = performance.now();
@@ -545,7 +549,7 @@ export function initHeroCanvas(
     const cellH = Math.min(cellW / 1.2, cssH / t.totalRows);
     const yOff = Math.max(0, (cssH - t.totalRows * cellH) / 2);
     const elapsed = now - morphStart;
-    const easeFn = isAssembling ? easeAssemble : easeMorph;
+    const easeFn = isAssembling ? easeAssemble : easeFluidMorph;
     const repelRadius = cellW * 3.5;
     const maxDisp = 1.65;
 
@@ -626,15 +630,13 @@ export function initHeroCanvas(
         }
       });
     } else {
+      const cw = cellW + 0.55;
+      const ch = cellH + 0.55;
       buckets.forEach((list, col) => {
         ctx!.fillStyle = col;
         for (let i = 0; i < list.length; i++) {
           const p = list[i];
-          const x0 = Math.round(p.x * cellW * dpr) / dpr;
-          const y0 = Math.round((yOff + p.y * cellH) * dpr) / dpr;
-          const x1 = Math.round((p.x + 1) * cellW * dpr) / dpr;
-          const y1 = Math.round((yOff + (p.y + 1) * cellH) * dpr) / dpr;
-          ctx!.fillRect(x0, y0, x1 - x0, y1 - y0);
+          ctx!.fillRect(p.x * cellW, yOff + p.y * cellH, cw, ch);
         }
       });
     }

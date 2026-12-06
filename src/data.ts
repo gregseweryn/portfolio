@@ -115,6 +115,7 @@ export const PORTFOLIO_META = {
 export const PORTRAIT_IMAGE = portraitImg;
 
 export const NAV_ITEMS = [
+  { label: "home", href: "/" },
   { label: "work", href: "/work" },
   { label: "about", href: "/about" },
   { label: "contact", href: "/contact" }

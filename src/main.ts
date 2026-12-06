@@ -145,10 +145,7 @@ function initChrome(): void {
   ).join("");
 
   const menuNav = document.getElementById("menu-nav")!;
-  menuNav.innerHTML = [
-    { label: "home", href: "/" },
-    ...NAV_ITEMS
-  ].map(n => `<a class="t-h1" href="${esc(n.href)}">${esc(n.label)}</a>`).join("");
+  menuNav.innerHTML = NAV_ITEMS.map(n => `<a class="t-h1" href="${esc(n.href)}">${esc(n.label)}</a>`).join("");
 
   const footer = document.getElementById("site-footer")!;
   const stairCells = 96;
@@ -179,7 +176,6 @@ function initChrome(): void {
       <div class="footer-block">
         <p class="t-micro footer-block-head">pages</p>
         <ul class="footer-nav-list">
-          <li><a class="btn-text t-small u-anim" href="/">home</a></li>
           ${NAV_ITEMS.map(n => `<li><a class="btn-text t-small u-anim" href="${esc(n.href)}">${esc(n.label)}</a></li>`).join("")}
         </ul>
       </div>
@@ -211,22 +207,12 @@ function initChrome(): void {
   document.getElementById("motion-toggle-mobile")!.addEventListener("click", () => setMotionState(!state.motionOn));
   setMotionState(state.motionOn);
 
-  document.querySelector(".skip-link")?.addEventListener("click", e => {
-    e.preventDefault();
-    const mainEl = document.getElementById("main");
-    if (mainEl) {
-      mainEl.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto" });
-      mainEl.focus({ preventScroll: true });
-    }
-  });
-
   const menuEl = document.getElementById("menu")!;
   const openBtn = document.getElementById("menu-open-btn")!;
   const closeBtn = document.getElementById("menu-close-btn")!;
-  const bgNodes = [
-    document.querySelector<HTMLElement>(".skip-link"),
-    ...["site-header", "main", "site-footer", "top-btn"].map(id => document.getElementById(id))
-  ].filter((el): el is HTMLElement => Boolean(el));
+  const bgNodes = ["site-header", "main", "site-footer", "top-btn"]
+    .map(id => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el));
 
   function setBackgroundInert(isInert: boolean) {
     bgNodes.forEach(el => {
@@ -2567,6 +2553,7 @@ function mountRoute(route: RouteMatch, skipWipe: boolean): void {
     }
   };
 
+  updateActiveNav(route);
   if (skipWipe) doSwap();
   else playWipe(() => state.motionOn, doSwap);
 }
