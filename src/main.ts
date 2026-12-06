@@ -1319,7 +1319,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
           <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
             ${p.url ? `<a class="btn-primary t-small" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>` : ""}
-            ${p.secondaryUrl ? `<a class="btn-text t-small u-anim" href="${esc(p.secondaryUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.secondaryLabel || "research board ↗")}</a>` : ""}
+            ${p.secondaryUrl ? `<a class="btn-text t-small u-anim" href="${esc(p.secondaryUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.secondaryLabel || "inspect in figma ↗")}</a>` : ""}
+            ${p.researchBoardUrl ? `<a class="btn-text t-small u-anim" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.researchBoardLabel || "figjam research board ↗")}</a>` : ""}
             <a class="btn-text t-small u-anim" href="#/contact">discuss this study</a>
           </div>
 
@@ -2084,6 +2085,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                 <a class="btn-primary t-small" href="./petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
                 <a class="chip-toggle t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
                 <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">figma visual v3 ↗</a>
+                ${p.researchBoardUrl ? `<a class="chip-toggle t-micro" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">figjam research ↗</a>` : ""}
               </div>
             </div>
           </div>

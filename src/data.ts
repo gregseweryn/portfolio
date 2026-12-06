@@ -42,6 +42,8 @@ export interface ProjectItem {
   url?: string;
   secondaryUrl?: string;
   secondaryLabel?: string;
+  researchBoardUrl?: string;
+  researchBoardLabel?: string;
   image?: string;
   accentPal: [string, string, string, string];
   featured?: boolean;
@@ -250,6 +252,8 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     url: "./petcare/prototype.html",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb/PetCare?node-id=269-4528",
     secondaryLabel: "inspect in figma ↗",
+    researchBoardUrl: "https://www.figma.com/board/J4DQBh1Y1qsfWurfPOn6MR/Research-for-PetCare-App?node-id=0-1&t=Dn7f7aNNtw3TEdZB-1",
+    researchBoardLabel: "figjam research board ↗",
     image: petcareMockupImg,
     accentPal: ["#0F8B5F", "#8B72EE", "#0A0A0A", "#F5FBF8"],
     featured: true
