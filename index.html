@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Grzegorz Seweryn [Portfolio · UX Research &amp; Product Design]</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta name="description" content="Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.">
   <meta property="og:title" content="Grzegorz Seweryn [Portfolio · UX Research &amp; Product Design]">
   <meta property="og:description" content="Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.">
@@ -21,8 +22,7 @@
       <a class="logo-link" href="#/" aria-label="Grzegorz Seweryn, home page" id="header-logo-link"></a>
       <nav class="main-nav" aria-label="Main navigation" id="header-nav"></nav>
       <div class="header-actions-desktop">
-        <button type="button" class="btn-text t-micro u-anim" id="motion-toggle-desktop" aria-pressed="true">motion: on</button>
-        <a class="btn-primary btn-sm t-small" href="#/contact"><span>contact</span></a>
+        <button type="button" class="btn-primary btn-sm t-micro" id="motion-toggle-desktop" aria-pressed="true"><span>motion: on</span></button>
       </div>
       <div class="menu-btn-wrap">
         <button type="button" class="menu-btn t-micro" id="menu-open-btn" aria-expanded="false" aria-controls="menu">menu</button>
@@ -32,7 +32,7 @@
 
   <div class="menu-overlay" id="menu" role="dialog" aria-modal="true" aria-label="Navigation menu" data-surface="sodium">
     <div class="menu-overlay-top grid">
-      <span class="col-1-3 t-micro">menu</span>
+      <span class="t-micro" style="grid-column:1 / 3;">menu</span>
       <div class="menu-btn-wrap">
         <button type="button" class="menu-btn t-micro" id="menu-close-btn">close</button>
       </div>
@@ -57,8 +57,5 @@
   <canvas id="wipe-canvas" aria-hidden="true"></canvas>
 
   <script type="module" src="./src/main.ts"></script>
-<!-- impeccable-live-start -->
-<script src="http://localhost:8400/live.js?token=c3cbdeee-67ca-42a1-b82a-eef46a4107bf"></script>
-<!-- impeccable-live-end -->
 </body>
 </html>

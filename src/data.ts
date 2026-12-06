@@ -4,7 +4,14 @@ import petcareMockupImg from "./assets/images/petcare-iphone-mockup.png";
 import questionnaireOpeningImg from "./assets/images/questionnaire-opening.png";
 import questionnaireCostImg from "./assets/images/questionnaire-cost-block.png";
 
-export type DisciplineId = "research" | "design";
+export interface CapabilityCard {
+  id: string;
+  label: string;
+  bg: string;
+  fg: string;
+  desc: string;
+  methods: string[];
+}
 
 export interface Discipline {
   id: DisciplineId;
@@ -14,6 +21,7 @@ export interface Discipline {
   chipBg: string;
   chipFg: string;
   desc: string;
+  methods: string[];
 }
 
 export interface ProjectItem {
@@ -22,8 +30,10 @@ export interface ProjectItem {
   client: string;
   year: string;
   discipline: DisciplineId;
+  capabilities?: DisciplineId[];
   role: string;
   tools: string;
+  proofMetrics?: string[];
   summary: string;
   challenge: string;
   solution: string;
@@ -53,29 +63,24 @@ export interface ProcessStage {
   }[];
 }
 
-export interface ServiceScope {
+export interface ToolkitGroup {
   id: string;
-  name: string;
-  weeks: number;
-  priceLabel: string;
-  includes: string;
-  color: string;
-  maxUnits: number;
+  num: string;
+  label: string;
+  summary: string;
+  items: string[];
 }
 
-export interface StudioArea {
-  id: string;
-  label: string;
-  chip?: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  fill: string;
-  text: string;
+export interface WorkingPrinciple {
+  num: string;
   title: string;
-  subtitle: string;
-  deliverables: string[];
+  body: string;
+}
+
+export interface WorkExperienceItem {
+  period: string;
+  role: string;
+  place: string;
 }
 
 export const TOKENS = {
@@ -113,24 +118,99 @@ export const NAV_ITEMS = [
   { label: "contact", href: "#/contact" }
 ];
 
-export const DISCIPLINES: Discipline[] = [
+export type DisciplineId = "research" | "design";
+
+export const CAPABILITIES: CapabilityCard[] = [
   {
     id: "research",
     label: "ux research",
     bg: "#D94E8F",
-    fg: "#1456D1",
-    chipBg: "#D94E8F",
-    chipFg: "#0A0A0A",
-    desc: "Survey instrument design, in-depth interviews (IDI), participant screening, and mixed-methods synthesis."
+    fg: "#0A0A0A",
+    desc: "Asking unbiased questions, observing real behaviour, and turning evidence into clear priorities.",
+    methods: [
+      "In-depth interviews and participant screening",
+      "Survey design, scales, and reliability checks",
+      "Moderated think-aloud usability testing",
+      "Statistical modelling in SPSS and Excel",
+      "Qualitative coding and mixed-methods synthesis"
+    ]
   },
   {
     id: "design",
     label: "ux & ui design",
     bg: "#6EE7B7",
-    fg: "#1456D1",
+    fg: "#0A0A0A",
+    desc: "Structuring user journeys, flows, and interfaces around real edge cases and everyday use.",
+    methods: [
+      "User journey and process mapping",
+      "Information architecture and task flows",
+      "Wireframes and interactive Figma prototypes",
+      "Edge-case, offline, and error-recovery states",
+      "Heuristic evaluation and KLM-GOMS modelling"
+    ]
+  },
+  {
+    id: "systems",
+    label: "design systems",
+    bg: "#8B72EE",
+    fg: "#0A0A0A",
+    desc: "Documenting color tokens, typography, and component states so light and dark interfaces stay consistent.",
+    methods: [
+      "Semantic color and surface tokens",
+      "Light and dark polarity parity",
+      "Typography pairing and scale hierarchy",
+      "Component state matrices and status rules",
+      "Interactive HTML, CSS, and TypeScript specs"
+    ]
+  },
+  {
+    id: "a11y",
+    label: "accessibility",
+    bg: "#1456D1",
+    fg: "#FFFFFF",
+    desc: "Checking contrast, language clarity, touch targets, and reduced motion as part of normal design craft.",
+    methods: [
+      "WCAG 2.2 AA contrast verification",
+      "Status clarity without relying on color alone",
+      "Touch-target and keyboard focus discipline",
+      "Plain-language error and microcopy review",
+      "Reduced-motion support and semantic HTML"
+    ]
+  }
+];
+
+export const DISCIPLINES: Discipline[] = [
+  {
+    id: "research",
+    label: "ux research",
+    bg: "#D94E8F",
+    fg: "#0A0A0A",
+    chipBg: "#D94E8F",
+    chipFg: "#0A0A0A",
+    desc: "Asking unbiased questions, observing real behaviour, and turning evidence into clear priorities.",
+    methods: [
+      "In-depth interviews and participant screening",
+      "Survey design, scales, and reliability checks",
+      "Moderated think-aloud usability testing",
+      "Statistical modelling in SPSS and Excel",
+      "Qualitative coding and mixed-methods synthesis"
+    ]
+  },
+  {
+    id: "design",
+    label: "ux & ui design",
+    bg: "#6EE7B7",
+    fg: "#0A0A0A",
     chipBg: "#0F8B5F",
     chipFg: "#FFFFFF",
-    desc: "Information architecture, explicit edge-state flows, Warm Editorial design systems, and interactive browser prototypes."
+    desc: "Structuring user journeys, flows, design systems, and accessible interfaces around real edge cases.",
+    methods: [
+      "User journey and process mapping",
+      "Information architecture and task flows",
+      "Wireframes and interactive Figma prototypes",
+      "Design systems, color tokens, and light/dark UI",
+      "WCAG 2.2 AA contrast and edge-state coverage"
+    ]
   }
 ];
 
@@ -143,9 +223,10 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     discipline: "research",
     role: "Sole Researcher: Design, Fieldwork, Quantitative & Qualitative Analysis",
     tools: "Convergent Mixed Methods, SPSS, Excel, Reflexive Thematic Analysis",
+    proofMetrics: ["N = 446 survey", "10 IDIs", "11 themes", "R² = 0.80"],
     summary: "Convergent mixed-methods study of tourism growth across Old Town, Kazimierz, and Podgórze: 446 survey responses and 10 in-depth interviews.",
     challenge: "In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, yet the last rigorous resident perception survey predated COVID-19. Permanent residents living inside the transformation had no recent empirical voice.",
-    solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 themes: 6 deductive, 5 inductive) before joint synthesis.",
+    solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 coded themes: 6 deductive [+ T6a policy sub-theme], 4 inductive) before joint synthesis.",
     outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership [not length of residence] anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
     limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.",
     image: krakowCoverImg,
@@ -160,13 +241,14 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     discipline: "design",
     role: "Sole Researcher & Product Designer [Discovery IDI, Usability Testing, IA, Warm Editorial UI]",
     tools: "4 IDIs, 5 Usability Tests, State Architecture, Figma [Visual v3], Interactive HTML/JS Prototype",
+    proofMetrics: ["4 IDIs", "5 usability tests [26/35]", "14 Visual v3 screens", "live prototype"],
     summary: "An end-to-end UX research and product design project for households managing pet medication together, moving from 4 discovery interviews and 5 moderated usability tests into an explicit state architecture and Warm Editorial design system.",
     challenge: "When several people medicate a pet, a simple reminder answers only half the question. Across 4 caregiver IDIs, the hardest moment was morning uncertainty [empty blister, silent WhatsApp, fear of double-dosing] without treating an unlogged entry as an automatic missed dose.",
     solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and built Visual v3 [Warm Editorial Light & Dark] with live browser prototype.",
-    outcome: "Turned empirical friction into a 14-screen Figma system [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
+    outcome: "Turned empirical friction into 14 Visual v3 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
     limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on Visual v3.",
     url: "./petcare/prototype.html",
-    secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb?node-id=426-4528",
+    secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb/PetCare?node-id=269-4528",
     secondaryLabel: "inspect in figma ↗",
     image: petcareMockupImg,
     accentPal: ["#0F8B5F", "#8B72EE", "#0A0A0A", "#F5FBF8"],
@@ -210,103 +292,90 @@ export const PROCESS_STAGES: ProcessStage[] = [
   }
 ];
 
-export const STUDIO_AREAS: StudioArea[] = [
+export const WORK_EXPERIENCE: WorkExperienceItem[] = [
   {
-    id: "research-lab",
-    label: "Research",
-    x: 1, y: 1, w: 22, h: 14,
-    fill: "#D873B3", text: "#0A0A0A",
-    title: "Empirical UX & Social Research",
-    subtitle: "MA Sociology & Data Analysis · Jagiellonian University",
-    deliverables: ["In-depth interviews (IDI)", "Survey instrument design", "Participant recruitment & screening", "Usability testing & moderation"]
+    period: "Lunching · Customer Support",
+    role: "Frontline user support & product bug triage [Jira]",
+    place: "kraków · daily contact with end-user friction, diagnosing recurring interface issues and escalating structured bug reports directly to the product team"
   },
   {
-    id: "design-stage",
-    label: "UX & UI Design",
-    x: 24, y: 1, w: 15, h: 9,
-    fill: "#2BA676", text: "#0A0A0A",
-    title: "Interface & Product Design",
-    subtitle: "BA Graphic Design & UX · WSE Tischner",
-    deliverables: ["Figma & interactive prototypes", "Information architecture & user flows", "UI components & design systems", "Wireframes & high-density layouts"]
+    period: "Alior Bank · Customer Support",
+    role: "Retail banking client support",
+    place: "kraków · helping customers navigate digital service procedures, resolving account confusion and verifying identity requests"
   },
   {
-    id: "analysis-room",
-    label: "Analysis",
-    chip: "DATA",
-    x: 24, y: 11, w: 7, h: 4,
-    fill: "#A98BF7", text: "#0A0A0A",
-    title: "Analysis & Evaluation",
-    subtitle: "Quantitative + Qualitative Rigor",
-    deliverables: ["Qualitative coding & thematic analysis", "SPSS & Excel statistical modelling", "Heuristic evaluation", "KLM-GOMS task modelling"]
-  },
-  {
-    id: "a11y-room",
-    label: "a11y",
-    x: 32, y: 11, w: 7, h: 4,
-    fill: "#FF5A5A", text: "#0A0A0A",
-    title: "Accessibility & Standards",
-    subtitle: "WCAG 2.2 AA & Semantic Craft",
-    deliverables: ["Color contrast & readable hierarchy", "Keyboard navigation & focus states", "Reduced-motion support"]
-  },
-  {
-    id: "workflow-floor",
-    label: "Workflow, AI & Open-Source Tooling",
-    x: 1, y: 16, w: 38, h: 7,
-    fill: "#2370E8", text: "#FFFFFF",
-    title: "Modern Workflow & Continuous Learning",
-    subtitle: "Product Collaboration & Tool Exploration",
-    deliverables: ["Jira & Miro product collaboration", "AI-assisted research & design workflows", "MCP integrations", "Open-source tools & GitHub"]
-  },
-  {
-    id: "support-ops",
-    label: "Field Ops",
-    chip: "CX",
-    x: 30, y: 17, w: 8, h: 5,
-    fill: "#22C98A", text: "#0A0A0A",
-    title: "Customer Frontline Experience",
-    subtitle: "Lunching · Alior Bank · Warta",
-    deliverables: ["Triaging real user friction & Jira bug reports", "Banking & insurance data operations", "Translating support pain into UX fixes"]
+    period: "Warta · Insurance Data Operations",
+    role: "Policy data processing & quality control",
+    place: "kraków · structured insurance records handling, accuracy verification and administrative edge-case resolution"
   }
 ];
 
-export const SERVICE_SCOPES: ServiceScope[] = [
+export const TOOLKIT_GROUPS: ToolkitGroup[] = [
   {
     id: "research",
-    name: "UX Research & Discovery Sprint",
-    weeks: 3,
-    priceLabel: "junior role / project",
-    includes: "In-depth interviews (IDI), survey design, thematic synthesis, and actionable recommendations",
-    color: "#2370E8",
-    maxUnits: 2
+    num: "01",
+    label: "research",
+    summary: "asking unbiased questions and gathering structured evidence",
+    items: [
+      "In-depth interviews and guide authoring",
+      "Survey and Likert scale design",
+      "Participant recruitment and screening",
+      "Moderated think-aloud usability testing"
+    ]
   },
   {
     id: "design",
-    name: "Product UI Audit & Redesign",
-    weeks: 4,
-    priceLabel: "junior role / project",
-    includes: "Heuristic evaluation, KLM-GOMS task modelling, Figma prototype, and edge-state coverage",
-    color: "#D873B3",
-    maxUnits: 2
+    num: "02",
+    label: "ux & ui design",
+    summary: "turning findings into clear journeys and calm interfaces",
+    items: [
+      "User journey and process mapping",
+      "Information architecture and task flows",
+      "Wireframes and interactive Figma prototypes",
+      "Design systems, color tokens, and typography"
+    ]
   },
   {
-    id: "systems",
-    name: "Design System & Accessibility Pass",
-    weeks: 3,
-    priceLabel: "junior role / project",
-    includes: "Token architecture, IBM Carbon / component specs, light/dark parity, and WCAG 2.2 AA checks",
-    color: "#2BA676",
-    maxUnits: 2
+    id: "analysis",
+    num: "03",
+    label: "analysis & a11y",
+    summary: "separating signal from noise across data and screens",
+    items: [
+      "SPSS and Excel statistical modelling",
+      "Reflexive thematic analysis and coding",
+      "Heuristic evaluation and KLM-GOMS modelling",
+      "WCAG 2.2 AA contrast and touch-target audits"
+    ]
+  },
+  {
+    id: "workflow",
+    num: "04",
+    label: "workflow & tooling",
+    summary: "collaborating with product teams and building live artifacts",
+    items: [
+      "Jira bug triage and Miro synthesis boards",
+      "HTML, CSS, and TypeScript prototyping",
+      "GitHub and open-source tool evaluation",
+      "AI-assisted research and MCP workflows"
+    ]
   }
 ];
 
-export const FAQ_ITEMS = [
+export const WORKING_PRINCIPLES: WorkingPrinciple[] = [
   {
-    q: "What kind of role are you currently looking for?",
-    a: "I am looking for my first entry-level or junior role in UX Research or Product Design in Kraków, Warsaw, or remotely across Europe. I thrive in teams that value empirical methods, clear interface design, and honest research foundations."
+    num: "01",
+    title: "understand the problem first",
+    body: "start with interviews and structured data before drawing screens, so every product decision rests on user behaviour rather than personal taste."
   },
   {
-    q: "How do graphic design and sociology fit together in your work?",
-    a: "My BA in Graphic Design and UX gave me the craft to build visual hierarchy, design systems, and prototypes in Figma and code. My MA in Sociology at Jagiellonian University gave me questionnaire design, in-depth interviewing, qualitative coding, and SPSS statistical analysis. Together they let me move cleanly from evidence to concrete UI."
+    num: "02",
+    title: "connect findings to concrete ui",
+    body: "the best insight changes the product itself: a clearer state label, a safer return route, a stripped-back step, or a more honest explanation."
+  },
+  {
+    num: "03",
+    title: "check what the result actually tells us",
+    body: "separate participant evidence from own interpretation, and distinguish a clickable prototype from a shipped system. when sample limits remain, state them openly."
   }
 ];
 
@@ -323,10 +392,10 @@ export const HERO_CYCLE = [
 
 export const COPY = {
   siteTitleSuffix: " · Grzegorz Seweryn",
-  homeTitle: "Grzegorz Seweryn · UX Researcher & Product Designer",
+  homeTitle: "Grzegorz Seweryn · Junior UX Researcher & Product Designer",
   heroH1: "Grzegorz Seweryn [Junior UX Researcher and Product Designer based in Kraków, Poland].",
-  heroAddress: ["Grzegorz Seweryn", "UX Research & Product Design", "Kraków, Poland · Remote"],
-  heroDate: "open to junior roles · 2026",
+  heroAddress: ["Grzegorz Seweryn", "Junior UX Researcher & Product Designer", "Seeking First Role · Kraków / Remote"],
+  heroDate: "open to first ux role · 2026",
   heroSplit: [
     { left: "", right: "junior ux researcher and product designer" },
     { left: "with formal training in visual design", right: "and social research at jagiellonian university" },
@@ -338,18 +407,9 @@ export const COPY = {
   aboutLead: "My favourite moment in a project is when research makes it clear what is worth changing.",
   aboutP1: "My education combined two areas that usually develop separately: a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera gave me the tools to construct interfaces, typography, and component systems, while an MA in Sociology and Data Analysis at Jagiellonian University taught me empirical research, questionnaire construction, in-depth interviews, and statistical analysis.",
   aboutP2: "This portfolio focuses on two end-to-end pillars: empirical mixed-methods research in my MA thesis (Kraków Touristification, N = 446) and calm, edge-state-driven product design in PetCare.",
-  disciplinesLead: "Two core focus areas. Select either area to filter case studies.",
+  disciplinesLead: "Four core capabilities across research, interface design, design systems, and accessibility.",
   featuredLead: "Two focused studies: empirical urban research and shared pet-care product design.",
   processLead: "Understand the problem first, connect findings to concrete UI, and check what the result actually tells us.",
-  posterLeftHead: ["2026", "GRZEGORZ", "SEWERYN", "Kraków, PL", "UX & Research"],
-  posterRightHead: [
-    "BA Graphic Design & UX · MA Sociology (UJ)",
-    "446 survey responses · 10 in-depth interviews",
-    "14 PetCare screens · Warm Editorial system",
-    "Open to junior roles: Kraków, Warsaw, remote",
-    "grzegorz.seweryn99@gmail.com"
-  ],
-  colophon: "Set in Inter Tight (Google Fonts) and a custom 7×9 vector bitmap grid. Interactive motion built in native Canvas 2D and SVG with zero external animation dependencies and full reduced-motion support.",
   honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records."
 };
 
@@ -584,7 +644,7 @@ export const KRAKOW_THESIS_DATA = {
         "even reconciled residents report severe rent pressure [C4: 4.30 in podgórze]",
         "no early-warning signal when residential blocks tip toward STR dominance"
       ],
-      quote: "“kazimierz is a stage. the residents are the extras, the tourists are the audience.” [adam · kazimierz]"
+      quote: "empirical synthesis [T5 · marian & paweł]: benefits are real yet positional, visible primarily to property owners and hospitality workers rather than general residents."
     }
   ],
   uxOpportunities: [
@@ -796,14 +856,14 @@ export const PETCARE_CASE_DATA = {
     { step: "04 · household & sharing", detail: "add pet [dog/cat · empty plan], personal settings [light/dark], invites [pending/expired/revoked keeping history], 7-day vet summary." }
   ],
   testTasks: [
-    { id: "T01", start: "other caregiver entry, fresh cache", goal: "read who gave dose and recognize declarative report vs confirmed ingestion" },
-    { id: "T02", start: "evening plan without report", goal: "record administration directly from Today without duplicate-tapping during pending save" },
-    { id: "T03", start: "interrupted unsaved draft", goal: "resume draft and log medication given 10 min earlier [event time vs added time]" },
-    { id: "T04", start: "accidental administration report", goal: "correct mistaken entry with reason without turning it into a missed dose" },
-    { id: "T05", start: "past scheduled slot, no entry", goal: "interpret silence as missing data rather than skipped dose and record uncertainty" },
-    { id: "T06", start: "offline cached view + newer entry", goal: "spot 'data may be out of date', refresh shared record, avoid double dosing" },
-    { id: "T07", start: "future plan & older history", goal: "deferred beyond shared-record v2 core [documented as out-of-scope follow-up]" },
-    { id: "T08", start: "simulated save failure -> retry", goal: "preserve typed draft after failure notice and retry cleanly" }
+    { id: "T01", status: "tested [n = 5]", start: "other caregiver entry, fresh cache", goal: "read who gave dose and recognize declarative report vs confirmed ingestion" },
+    { id: "T02", status: "tested [n = 5]", start: "evening plan without report", goal: "record administration directly from Today without duplicate-tapping during pending save" },
+    { id: "T03", status: "tested [n = 5]", start: "interrupted unsaved draft", goal: "resume draft and log medication given 10 min earlier [event time vs added time]" },
+    { id: "T04", status: "tested [n = 5]", start: "accidental administration report", goal: "correct mistaken entry with reason without turning it into a missed dose" },
+    { id: "T05", status: "tested [n = 5]", start: "past scheduled slot, no entry", goal: "interpret silence as missing data rather than skipped dose and record uncertainty" },
+    { id: "T06", status: "tested [n = 5]", start: "offline cached view + newer entry", goal: "spot 'data may be out of date', refresh shared record, avoid double dosing" },
+    { id: "T07", status: "deferred [v3]", start: "future plan & older history", goal: "deferred beyond shared-record v2 core [not counted in 26/35 trials]" },
+    { id: "T08", status: "tested [n = 5]", start: "simulated save failure -> retry", goal: "preserve typed draft after failure notice and retry cleanly" }
   ],
   expertReviewRepair: "stage 5 expert review also caught a return-path discrepancy: 'back to today' preserved a newly saved report, while the bottom 'today' tab reset to a no-report state. both contextual routes were aligned across today, history, and light/dark toggles.",
   reversibleDecisions: [

@@ -1,4 +1,5 @@
 import {
+  CAPABILITIES,
   COPY,
   DEFAULT_PROJECTS,
   DISCIPLINES,
@@ -12,7 +13,10 @@ import {
   PORTRAIT_IMAGE,
   PROCESS_STAGES,
   ProjectItem,
-  TOKENS
+  TOKENS,
+  TOOLKIT_GROUPS,
+  WORK_EXPERIENCE,
+  WORKING_PRINCIPLES
 } from "./data";
 import {
   esc,
@@ -75,7 +79,9 @@ function setMotionState(on: boolean): void {
   ["motion-toggle-desktop", "motion-toggle-mobile"].forEach(id => {
     const btn = document.getElementById(id);
     if (btn) {
-      btn.textContent = label;
+      const span = btn.querySelector("span");
+      if (span) span.textContent = label;
+      else btn.textContent = label;
       btn.setAttribute("aria-pressed", state.motionOn ? "true" : "false");
     }
   });
@@ -141,17 +147,20 @@ function initChrome(): void {
   const menuNav = document.getElementById("menu-nav")!;
   menuNav.innerHTML = [
     { label: "home", href: "#/" },
-    ...NAV_ITEMS,
-    { label: "contact", href: "#/contact" }
+    ...NAV_ITEMS
   ].map(n => `<a class="t-h1" href="${esc(n.href)}">${esc(n.label)}</a>`).join("");
 
   const footer = document.getElementById("site-footer")!;
   const stairCells = 96;
-  let stairRects = "";
-  for (let i = 0; i < stairCells; i++) {
-    const col = TRACK_COLORS[Math.floor(i / 4) % 4];
-    stairRects += `<rect x="${i}" y="0" width="1" height="1" fill="${col}"/>`;
-  }
+  const stairPalette = [TOKENS.blue, TOKENS.pink, TOKENS.lavender, TOKENS.green, TOKENS.mint, TOKENS.sodium];
+  const renderStairRects = (phase: number) => {
+    let out = "";
+    for (let i = 0; i < stairCells; i++) {
+      const col = stairPalette[(Math.floor(i / 4) + phase) % stairPalette.length];
+      out += `<rect x="${i}" y="0" width="1" height="1" fill="${col}"/>`;
+    }
+    return out;
+  };
   footer.innerHTML = `
     <div class="grid">
       <div class="col-full">
@@ -165,27 +174,38 @@ function initChrome(): void {
       </div>
       <div class="footer-block">
         <p class="t-micro footer-block-head">status</p>
-        <p class="t-small">${esc(PORTFOLIO_META.availability)}<br>Entry-level &amp; junior UX Research or Product Design<br><a class="u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a></p>
+        <p class="t-small">${esc(PORTFOLIO_META.availability)}<br>Seeking my first role in UX Research or Product Design<br><a class="u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a></p>
       </div>
       <div class="footer-block">
         <p class="t-micro footer-block-head">pages</p>
         <ul class="footer-nav-list">
           <li><a class="btn-text t-small u-anim" href="#/">home</a></li>
           ${NAV_ITEMS.map(n => `<li><a class="btn-text t-small u-anim" href="${esc(n.href)}">${esc(n.label)}</a></li>`).join("")}
-          <li><a class="btn-text t-small u-anim" href="#/contact">contact</a></li>
         </ul>
-      </div>
-      <div class="footer-block">
-        <p class="t-micro footer-block-head">colophon</p>
-        <p class="t-small">${esc(COPY.colophon)}</p>
       </div>
     </div>
     <div class="grid footer-bottom">
       <p class="footer-honesty t-small">${esc(COPY.honesty)}</p>
       <p class="footer-ver t-micro">kraków · 2026</p>
     </div>
-    <svg class="footer-staircase" viewBox="0 0 ${stairCells} 1" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${stairRects}</svg>
+    <svg class="footer-staircase" id="footer-staircase" viewBox="0 0 ${stairCells} 1" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${renderStairRects(0)}</svg>
   `;
+
+  const stairEl = document.getElementById("footer-staircase");
+  if (stairEl) {
+    let stairPhase = 0;
+    const stepStair = () => {
+      if (!state.motionOn || document.hidden) return;
+      stairPhase = (stairPhase + 1) % stairPalette.length;
+      stairEl.innerHTML = renderStairRects(stairPhase);
+    };
+    window.setInterval(stepStair, 420);
+    stairEl.addEventListener("mouseenter", () => {
+      if (!state.motionOn) return;
+      stairPhase = (stairPhase + 2) % stairPalette.length;
+      stairEl.innerHTML = renderStairRects(stairPhase);
+    });
+  }
 
   document.getElementById("motion-toggle-desktop")!.addEventListener("click", () => setMotionState(!state.motionOn));
   document.getElementById("motion-toggle-mobile")!.addEventListener("click", () => setMotionState(!state.motionOn));
@@ -319,6 +339,9 @@ function setupObservers(): void {
 // Reusable Project Card Markup
 function projectCardMarkup(p: ProjectItem): string {
   const disc = disciplineById(p.discipline);
+  const metricsHtml = p.proofMetrics && p.proofMetrics.length > 0
+    ? `<ul class="project-card-metrics" aria-label="Key evidence">${p.proofMetrics.map(m => `<li class="project-metric-chip t-micro tnum">${esc(m)}</li>`).join("")}</ul>`
+    : "";
   return `
     <article class="project-card reveal-block" data-pid="${esc(p.id)}">
       <a class="project-card-link" href="#/work/${esc(p.id)}">
@@ -335,6 +358,7 @@ function projectCardMarkup(p: ProjectItem): string {
         </div>
         <h3 class="t-lead project-card-title">${esc(p.title)}</h3>
         <p class="t-small project-card-summary">${esc(p.summary)}</p>
+        ${metricsHtml}
       </a>
     </article>
   `;
@@ -367,8 +391,11 @@ function renderHome(main: HTMLElement): void {
     <section class="hero-sec" id="hero" data-surface="sodium">
       <h1 class="visually-hidden">${esc(COPY.heroH1)}</h1>
       <div class="grid" style="padding-inline:0;">
-        <div class="hero-top-address t-lead reveal-text">
+        <div class="hero-top-address t-lead">
           ${COPY.heroAddress.map(l => `<div>${esc(l)}</div>`).join("")}
+        </div>
+        <div class="hero-top-tiles" aria-hidden="true">
+          <canvas class="hero-top-tiles-canvas" id="hero-top-tiles-canvas"></canvas>
         </div>
         <div class="hero-top-date t-micro tnum">${esc(COPY.heroDate)}</div>
       </div>
@@ -381,19 +408,46 @@ function renderHome(main: HTMLElement): void {
       </figure>
 
       <div class="grid hero-bottom-row" style="padding-inline:0;">
-        <div class="hero-split-wrap t-lead reveal-text">
+        <div class="hero-ambient-wrap" aria-hidden="true">
+          <canvas class="hero-tiles-canvas" id="hero-tiles-canvas"></canvas>
+        </div>
+        <div class="hero-split-wrap t-lead">
           ${COPY.heroSplit.map(line => {
             const onlyR = !line.left && line.right ? " only-right" : "";
-            return `<div class="split-line${onlyR}"><span>${esc(line.left)}</span><span class="frag-right">${esc(line.right)}</span></div>`;
+            return `<div class="split-line${onlyR}"><span>${esc(line.left)}</span> <span class="frag-right">${esc(line.right)}</span></div>`;
           }).join("")}
         </div>
         <p class="hero-final-wrap t-lead">${esc(COPY.heroFinal)}</p>
       </div>
     </section>
 
+    <section class="sec" id="featured-work" data-surface="paper">
+      <div class="grid">
+        <p class="col-1-3 t-micro">selected studies</p>
+        <h2 class="col-5-12 t-h2 reveal-text">${esc(COPY.featuredLead)}</h2>
+        <div class="col-full projects-grid" id="home-projects-grid"></div>
+        <div class="col-full section-actions-bar">
+          <a class="btn-primary t-small" href="#/work"><span>view both studies · ${state.projects.length}</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="disciplines" data-surface="ink">
+      <div class="grid">
+        <p class="col-1-3 t-micro">core capabilities</p>
+        <h2 class="col-5-12 t-h2 t-paper reveal-text">${esc(COPY.disciplinesLead)}</h2>
+      </div>
+      <div class="grid tracks-grid" id="tracks-grid"></div>
+    </section>
+
     <section class="sec" id="about" data-surface="sodium">
       <div class="grid">
-        <p class="col-1-3 t-micro">perspective</p>
+        <div class="col-1-3">
+          <p class="t-micro">perspective</p>
+          <div class="perspective-tiles-wrap" aria-hidden="true">
+            <canvas class="perspective-tiles-canvas" id="perspective-tiles-canvas"></canvas>
+          </div>
+        </div>
         <h2 class="col-5-12 t-h2 reveal-text">${esc(COPY.aboutLead)}</h2>
       </div>
       <div class="grid about-paras">
@@ -401,7 +455,7 @@ function renderHome(main: HTMLElement): void {
         <div class="about-para-2">
           <p class="t-body t-editorial-prose reveal-text">${esc(COPY.aboutP2)}</p>
           <div class="about-links-row">
-            <a class="btn-text t-micro u-anim" href="#/about">more about my background →</a>
+            <a class="btn-text t-micro u-anim" href="#/about">experience, tools &amp; education →</a>
             <a class="btn-text t-micro u-anim" href="#/contact">get in touch →</a>
           </div>
         </div>
@@ -424,25 +478,6 @@ function renderHome(main: HTMLElement): void {
       </div>
     </section>
 
-    <section class="sec" id="disciplines" data-surface="ink">
-      <div class="grid">
-        <p class="col-1-3 t-micro">core capabilities</p>
-        <h2 class="col-5-12 t-h2 t-paper reveal-text">${esc(COPY.disciplinesLead)}</h2>
-      </div>
-      <div class="grid tracks-grid" id="tracks-grid"></div>
-    </section>
-
-    <section class="sec" id="featured-work" data-surface="sodium">
-      <div class="grid">
-        <p class="col-1-3 t-micro">selected studies</p>
-        <h2 class="col-5-12 t-h2 reveal-text">${esc(COPY.featuredLead)}</h2>
-        <div class="col-full projects-grid" id="home-projects-grid"></div>
-        <div class="col-full section-actions-bar">
-          <a class="btn-primary t-small" href="#/work"><span>view both studies · ${state.projects.length}</span></a>
-        </div>
-      </div>
-    </section>
-
     <section class="sec" id="process" data-surface="paper">
       <div class="grid">
         <p class="col-1-3 t-micro">how i approach projects</p>
@@ -453,8 +488,13 @@ function renderHome(main: HTMLElement): void {
 
     <section class="sec" id="availability" data-surface="sodium">
       <div class="grid">
-        <p class="col-1-3 t-micro">availability</p>
-        <h2 class="col-5-12 t-h2 reveal-text">Looking for my first junior UX role [full-time, internship, or project work].</h2>
+        <div class="col-1-3">
+          <p class="t-micro">availability</p>
+          <div class="perspective-tiles-wrap" aria-hidden="true">
+            <canvas class="perspective-tiles-canvas" id="availability-tiles-canvas"></canvas>
+          </div>
+        </div>
+        <h2 class="col-5-12 t-h2 reveal-text">Seeking my first role in UX Research or Product Design [full-time, junior, or internship].</h2>
         <div class="col-full passes-cta-row">
           <a class="btn-primary t-small" href="#/contact"><span>get in touch</span></a>
           <a class="btn-text t-small u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
@@ -464,6 +504,10 @@ function renderHome(main: HTMLElement): void {
   `;
 
   initHeroCanvas(() => state.motionOn, addCleanup);
+  initBlinkingSquares("hero-top-tiles-canvas", 8, 2, 14, 520);
+  initBlinkingSquares("hero-tiles-canvas", 12, 6, 16, 460);
+  initBlinkingSquares("perspective-tiles-canvas", 8, 4, 15, 560);
+  initBlinkingSquares("availability-tiles-canvas", 8, 4, 15, 500);
   initStatsAndClock();
   initDisciplinePanels();
 
@@ -498,6 +542,142 @@ function renderHome(main: HTMLElement): void {
   const splitRo = new ResizeObserver(fitHeroSplitLines);
   if (splitWrap) splitRo.observe(splitWrap);
   addCleanup(() => splitRo.disconnect());
+}
+
+function initBlinkingSquares(canvasId: string, cols: number, rows: number, _cellTarget: number, intervalMs: number): void {
+  const canvas = document.getElementById(canvasId) as HTMLCanvasElement | null;
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const palette = [...TRACK_COLORS, TOKENS.ink, TOKENS.mint];
+  const rng = makeRng(canvasId.length * 137 + cols * 31);
+  const grid: (string | null)[] = Array.from({ length: cols * rows }, () =>
+    rng() < 0.28 ? palette[Math.floor(rng() * palette.length)] : null
+  );
+
+  let width = 0;
+  let height = 0;
+  let hoverX: number | null = null;
+  let hoverY: number | null = null;
+  let rafId = 0;
+
+  const draw = () => {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(120, Math.round(r.width));
+    height = Math.max(32, Math.round(r.height));
+    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const stepX = Math.floor(width / cols);
+    const stepY = Math.floor(height / rows);
+    const step = Math.max(10, Math.min(stepX, stepY));
+    const sq = Math.max(8, step - 4);
+    const offsetY = Math.max(0, height - rows * step);
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const idx = y * cols + x;
+        const baseFill = grid[idx];
+        const px = x * step;
+        const py = offsetY + y * step;
+        const cx = px + sq / 2;
+        const cy = py + sq / 2;
+
+        if (hoverX !== null && hoverY !== null && state.motionOn) {
+          const dx = cx - hoverX;
+          const dy = cy - hoverY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 42) {
+            const grow = 4;
+            ctx.fillStyle = palette[(idx + 2) % palette.length];
+            ctx.fillRect(px - grow / 2, py - grow / 2, sq + grow, sq + grow);
+            continue;
+          }
+          if (dist < 88 && baseFill) {
+            const push = 2;
+            const nx = dx === 0 ? 0 : Math.sign(dx) * push;
+            const ny = dy === 0 ? 0 : Math.sign(dy) * push;
+            ctx.fillStyle = baseFill;
+            ctx.fillRect(px + nx - 1, py + ny - 1, sq + 2, sq + 2);
+            continue;
+          }
+        }
+
+        if (!baseFill) continue;
+        ctx.fillStyle = baseFill;
+        ctx.fillRect(px, py, sq, sq);
+      }
+    }
+  };
+
+  const scheduleDraw = () => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      draw();
+    });
+  };
+
+  const stepBlink = () => {
+    if (!state.motionOn || document.hidden) return;
+    const flips = 2 + Math.floor(rng() * 3);
+    for (let i = 0; i < flips; i++) {
+      const idx = Math.floor(rng() * grid.length);
+      if (grid[idx]) {
+        grid[idx] = rng() < 0.5 ? null : palette[Math.floor(rng() * palette.length)];
+      } else {
+        grid[idx] = rng() < 0.72 ? palette[Math.floor(rng() * palette.length)] : null;
+      }
+    }
+    draw();
+  };
+
+  draw();
+  const ro = new ResizeObserver(draw);
+  ro.observe(canvas);
+  const timer = window.setInterval(stepBlink, intervalMs);
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (!state.motionOn) return;
+    const r = canvas.getBoundingClientRect();
+    hoverX = e.clientX - r.left;
+    hoverY = e.clientY - r.top;
+    scheduleDraw();
+  };
+
+  const onPointerLeave = () => {
+    hoverX = null;
+    hoverY = null;
+    scheduleDraw();
+  };
+
+  const onClick = () => {
+    for (let i = 0; i < grid.length; i++) {
+      grid[i] = rng() < 0.34 ? palette[Math.floor(rng() * palette.length)] : null;
+    }
+    draw();
+  };
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerleave", onPointerLeave);
+  canvas.addEventListener("click", onClick);
+  const onMotionChange = () => draw();
+  window.addEventListener("gs:motionchange", onMotionChange);
+
+  addCleanup(() => {
+    ro.disconnect();
+    window.clearInterval(timer);
+    if (rafId) window.cancelAnimationFrame(rafId);
+    canvas.removeEventListener("pointermove", onPointerMove);
+    canvas.removeEventListener("pointerleave", onPointerLeave);
+    canvas.removeEventListener("click", onClick);
+    window.removeEventListener("gs:motionchange", onMotionChange);
+  });
 }
 
 function initStatsAndClock(): void {
@@ -618,82 +798,211 @@ function initStatsAndClock(): void {
 
 function initDisciplinePanels(): void {
   const grid = document.getElementById("tracks-grid")!;
-  const weavePlus = (x: number, y: number, phase: number) => {
-    const px = (x + phase) % 6;
-    const py = (y + phase) % 6;
-    return (px === 1 && py <= 2) || (py === 1 && px <= 2) || (px === 4 && py >= 3) || (py === 4 && px >= 3) ? 1 : 0;
-  };
-  const weaveCross = (x: number, y: number, phase: number) => {
-    const px = (x + phase) % 4;
-    const py = (y + phase) % 4;
-    return px === 1 || py === 1 ? 1 : 0;
-  };
-  const weaveTartan = (x: number, y: number, phase: number) => {
-    const px = (x + phase) % 4;
-    const py = (y + phase) % 4;
-    return (px < 2) !== (py < 2) || (px === 1 && py === 1) ? 1 : 0;
-  };
-  const weaveBasket = (x: number, y: number, phase: number) => {
-    const px = (x + phase) % 4;
-    const py = (y + phase) % 4;
-    const block = ((Math.floor((x + phase) / 4) + Math.floor((y + phase) / 4)) % 2) === 0;
-    return block ? (py % 2 === 0 ? 1 : 0) : (px % 2 === 0 ? 1 : 0);
+  const cols = 20;
+  const rows = 14;
+  const cell = 4;
+
+  const drawResearchScene = (phase: number): string => {
+    const bg = "#D94E8F";
+    let out = `<rect x="0" y="0" width="${cols * cell}" height="${rows * cell}" fill="${bg}"/>`;
+    const put = (x: number, y: number, fill: string) => {
+      if (x < 0 || x >= cols || y < 0 || y >= rows) return;
+      out += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+    };
+
+    // Axis lines
+    for (let y = 2; y <= 11; y++) put(2, y, "#0A0A0A");
+    for (let x = 2; x <= 14; x++) put(x, 11, "#0A0A0A");
+
+    // 5 animated survey / model bars
+    const heightsSeries = [
+      [4, 7, 5, 8, 6],
+      [6, 8, 7, 5, 7],
+      [7, 5, 8, 6, 8],
+      [5, 8, 6, 9, 5],
+      [8, 6, 7, 7, 6],
+      [4, 7, 5, 8, 6]
+    ];
+    const bars = heightsSeries[phase % heightsSeries.length];
+    const barCols = ["#1456D1", "#0A0A0A", "#FFFFFF", "#B8F2D6", "#1456D1"];
+    bars.forEach((h, bi) => {
+      const bx = 4 + bi * 2;
+      for (let dy = 0; dy < h; dy++) {
+        put(bx, 10 - dy, barCols[bi]);
+      }
+    });
+
+    // Coding matrix / cluster scatter on the right (x=16..18)
+    const activeRow = phase % 4;
+    for (let sy = 0; sy < 4; sy++) {
+      for (let sx = 0; sx < 2; sx++) {
+        const isHot = (sy === activeRow) || ((sx + sy + phase) % 3 === 0);
+        put(16 + sx, 3 + sy * 2, isHot ? "#FFFFFF" : "#0A0A0A");
+      }
+    }
+    return out;
   };
 
-  const PANEL_STYLES: Record<DisciplineId, { colA: string; colB: string; band: string; weave: (x: number, y: number, p: number) => number }> = {
-    research: { colA: "#D94E8F", colB: "#1456D1", band: "#D94E8F", weave: weavePlus },
-    design: { colA: "#6EE7B7", colB: "#0F8B5F", band: "#6EE7B7", weave: weaveCross }
+  const drawDesignScene = (phase: number): string => {
+    const bg = "#6EE7B7";
+    let out = `<rect x="0" y="0" width="${cols * cell}" height="${rows * cell}" fill="${bg}"/>`;
+    const put = (x: number, y: number, fill: string) => {
+      if (x < 0 || x >= cols || y < 0 || y >= rows) return;
+      out += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+    };
+
+    // UI wireframe window (x=2..17, y=1..12)
+    for (let y = 1; y <= 12; y++) {
+      for (let x = 2; x <= 17; x++) {
+        const isBorder = x === 2 || x === 17 || y === 1 || y === 12;
+        put(x, y, isBorder ? "#0A0A0A" : "#FFFFFF");
+      }
+    }
+
+    // Header bar inside wireframe
+    for (let x = 4; x <= 9; x++) put(x, 3, "#0A0A0A");
+    put(14, 3, "#0F8B5F");
+    put(15, 3, "#0F8B5F");
+
+    // Two component blocks shifting focus across phases
+    const activeCard = phase % 2 === 0 ? 0 : 1;
+    for (let x = 4; x <= 10; x++) {
+      put(x, 5, activeCard === 0 ? "#1456D1" : "#8B72EE");
+      put(x, 6, activeCard === 0 ? "#1456D1" : "#8B72EE");
+    }
+    for (let x = 4; x <= 12; x++) {
+      put(x, 8, "#0A0A0A");
+    }
+
+    // Interactive state toggle sliding across x=12..15, y=5..6
+    const toggleOn = phase % 2 === 1;
+    put(12, 5, "#0A0A0A");
+    put(13, 5, "#0A0A0A");
+    put(14, 5, "#0A0A0A");
+    put(15, 5, "#0A0A0A");
+    put(toggleOn ? 14 : 12, 5, toggleOn ? "#0F8B5F" : "#D94E8F");
+
+    // Bottom action button / alignment token strip
+    const btnStart = 4 + (phase % 3);
+    for (let x = btnStart; x < btnStart + 6; x++) {
+      put(x, 10, "#0F8B5F");
+    }
+    return out;
   };
 
-  grid.innerHTML = DISCIPLINES.map(d => {
-    const count = state.projects.filter(p => p.discipline === d.id).length;
-    const style = PANEL_STYLES[d.id];
-    const unit = count === 1 ? "study" : "studies";
-    return `
-      <div class="track-fig">
-        <button type="button" class="track-panel-btn" data-disc="${esc(d.id)}" style="--track-band:${style.band}" aria-label="${esc(d.label)}: ${count} ${unit}. Filter work.">
-          <svg class="track-panel-svg" viewBox="0 0 80 72" shape-rendering="crispEdges" aria-hidden="true"></svg>
-          <div class="track-card-body">
-            <div>
-              <p class="track-card-title">${esc(d.label)}</p>
-              <p class="t-small track-card-desc">${esc(d.desc)}</p>
-            </div>
-            <div class="track-card-foot">
-              <span class="t-micro tnum">${count} ${unit}</span>
-              <svg class="track-card-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M2 12L12 2M12 2H4M12 2V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
-              </svg>
-            </div>
-          </div>
-        </button>
-      </div>
-    `;
-  }).join("");
+  const drawSystemsScene = (phase: number): string => {
+    const bg = "#8B72EE";
+    let out = `<rect x="0" y="0" width="${cols * cell}" height="${rows * cell}" fill="${bg}"/>`;
+    const put = (x: number, y: number, fill: string) => {
+      if (x < 0 || x >= cols || y < 0 || y >= rows) return;
+      out += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+    };
 
-  const controllers: (() => void)[] = [];
-  DISCIPLINES.forEach(d => {
-    const btn = grid.querySelector<HTMLButtonElement>(`.track-panel-btn[data-disc="${d.id}"]`)!;
-    const svg = btn.querySelector(".track-panel-svg")!;
-    const panel = PANEL_STYLES[d.id];
-    const cell = 4;
-    const cols = 20;
-    const rows = 18;
-    let busy = false;
-    let animTimer = 0;
+    // Light vs Dark token parity board switching every 3 steps
+    const darkMode = phase % 4 >= 2;
+    const surface = darkMode ? "#0A0A0A" : "#FFFFFF";
+    const ink = darkMode ? "#F5FBF8" : "#0A0A0A";
+    for (let y = 2; y <= 11; y++) {
+      for (let x = 2; x <= 17; x++) {
+        const isBorder = x === 2 || x === 17 || y === 2 || y === 11;
+        put(x, y, isBorder ? "#0A0A0A" : surface);
+      }
+    }
 
-    function drawGrid(phase: number) {
-      let out = `<rect x="0" y="0" width="${cols * cell}" height="${rows * cell}" fill="${panel.colA}"/>`;
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          if (panel.weave(x, y, phase) === 1) {
-            out += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${panel.colB}"/>`;
+    // 4 semantic token swatches rotating active selection
+    const swatches = ["#B8F2D6", "#D94E8F", "#1456D1", "#6EE7B7"];
+    const activeSwatch = phase % 4;
+    for (let s = 0; s < 4; s++) {
+      const sx = 4 + s * 3;
+      const col = swatches[(s + (darkMode ? 1 : 0)) % swatches.length];
+      for (let dy = 0; dy < 3; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          put(sx + dx, 4 + dy, col);
+        }
+      }
+      if (s === activeSwatch) {
+        put(sx, 8, ink);
+        put(sx + 1, 8, ink);
+      }
+    }
+
+    // Type scale specimen bars
+    for (let x = 4; x <= 14; x++) put(x, 9, ink);
+    return out;
+  };
+
+  const drawA11yScene = (phase: number): string => {
+    const bg = "#1456D1";
+    let out = `<rect x="0" y="0" width="${cols * cell}" height="${rows * cell}" fill="${bg}"/>`;
+    const put = (x: number, y: number, fill: string) => {
+      if (x < 0 || x >= cols || y < 0 || y >= rows) return;
+      out += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+    };
+
+    // 3 high-contrast interactive touch targets (4x4 each) with stepping focus ring
+    const focusIdx = phase % 3;
+    const targets = [3, 8, 13];
+    targets.forEach((tx, idx) => {
+      const isFocused = idx === focusIdx;
+      for (let dy = 0; dy < 4; dy++) {
+        for (let dx = 0; dx < 4; dx++) {
+          const isEdge = dx === 0 || dx === 3 || dy === 0 || dy === 3;
+          if (isFocused) {
+            put(tx + dx, 4 + dy, isEdge ? "#B8F2D6" : "#0A0A0A");
+          } else {
+            put(tx + dx, 4 + dy, "#FFFFFF");
           }
         }
       }
-      svg.innerHTML = out;
-    }
+      // Contrast bar beneath each target
+      for (let dx = 0; dx < 4; dx++) {
+        put(tx + dx, 9, isFocused ? "#B8F2D6" : "#6EE7B7");
+      }
+    });
 
-    drawGrid(0);
+    // Status indicator row (shape + contrast, never color alone)
+    put(4, 11, "#FFFFFF");
+    put(5, 11, "#FFFFFF");
+    put(9, 11, "#B8F2D6");
+    put(10, 11, "#B8F2D6");
+    put(14, 11, "#FFFFFF");
+    put(15, 11, "#FFFFFF");
+    return out;
+  };
+
+  const SCENE_DRAWERS: Record<string, (phase: number) => string> = {
+    research: drawResearchScene,
+    design: drawDesignScene,
+    systems: drawSystemsScene,
+    a11y: drawA11yScene
+  };
+
+  grid.innerHTML = CAPABILITIES.map(c => `
+      <div class="track-fig">
+        <article class="track-panel-btn is-static" data-disc="${esc(c.id)}" style="--track-band:${c.bg};--track-fg:${c.fg};" tabindex="0" aria-label="${esc(c.label)} capabilities">
+          <svg class="track-panel-svg" viewBox="0 0 ${cols * cell} ${rows * cell}" shape-rendering="crispEdges" aria-hidden="true"></svg>
+          <div class="track-card-body">
+            <div>
+              <p class="track-card-title">${esc(c.label)}</p>
+              <p class="t-small track-card-desc">${esc(c.desc)}</p>
+              <ul class="track-card-methods">
+                ${c.methods.map(m => `<li class="t-micro">${esc(m)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    `).join("");
+
+  const controllers: (() => void)[] = [];
+  CAPABILITIES.forEach(c => {
+    const card = grid.querySelector<HTMLElement>(`.track-panel-btn[data-disc="${c.id}"]`)!;
+    const svg = card.querySelector(".track-panel-svg")!;
+    const drawFn = SCENE_DRAWERS[c.id] || drawResearchScene;
+    let busy = false;
+    let animTimer = 0;
+
+    svg.innerHTML = drawFn(0);
 
     function play() {
       if (!state.motionOn || busy) return;
@@ -701,21 +1010,17 @@ function initDisciplinePanels(): void {
       let step = 0;
       animTimer = window.setInterval(() => {
         step++;
-        drawGrid(step % 6);
+        svg.innerHTML = drawFn(step % 6);
         if (step >= 6) {
           window.clearInterval(animTimer);
-          drawGrid(0);
+          svg.innerHTML = drawFn(0);
           busy = false;
         }
-      }, 90);
+      }, 130);
     }
 
-    btn.addEventListener("mouseenter", play);
-    btn.addEventListener("focus", play);
-    btn.addEventListener("click", () => {
-      state.projectsFilter.disciplines = [d.id];
-      window.location.hash = "#/work";
-    });
+    card.addEventListener("mouseenter", play);
+    card.addEventListener("focus", play);
 
     const io = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -724,8 +1029,8 @@ function initDisciplinePanels(): void {
           play();
         }
       }
-    }, { threshold: 0.4 });
-    io.observe(btn);
+    }, { threshold: 0.35 });
+    io.observe(card);
 
     addCleanup(() => {
       io.disconnect();
@@ -738,7 +1043,7 @@ function initDisciplinePanels(): void {
     if (!state.motionOn || document.hidden) return;
     const fn = controllers[Math.floor(Math.random() * controllers.length)];
     if (fn) fn();
-  }, 5500);
+  }, 5000);
   addCleanup(() => window.clearInterval(idleTimer));
 }
 
@@ -806,7 +1111,8 @@ function renderProjectsIndex(main: HTMLElement): void {
 
   function drawList(skipFade: boolean) {
     let list = state.projects.filter(p =>
-      state.projectsFilter.disciplines.length === 0 || state.projectsFilter.disciplines.includes(p.discipline)
+      state.projectsFilter.disciplines.length === 0 ||
+      state.projectsFilter.disciplines.some(d => p.discipline === d || p.capabilities?.includes(d))
     );
     if (state.projectsFilter.sort === "az") {
       list = list.slice().sort((a, b) => a.title.localeCompare(b.title, "en"));
@@ -1018,8 +1324,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="speaker-prev-next">
-            <a class="btn-text t-small u-anim" href="#/work/${esc(prevP.id)}">← prev · ${esc(prevP.title.toLowerCase())}</a>
-            <a class="btn-text t-small u-anim" href="#/work/${esc(nextP.id)}">next · ${esc(nextP.title.toLowerCase())} →</a>
+            ${state.projects.length <= 2
+              ? `<a class="btn-text t-small u-anim" href="#/work">← all studies</a>
+                 <a class="btn-text t-small u-anim" href="#/work/${esc(nextP.id)}">next study · ${esc(nextP.title.toLowerCase())} →</a>`
+              : `<a class="btn-text t-small u-anim" href="#/work/${esc(prevP.id)}">← prev · ${esc(prevP.title.toLowerCase())}</a>
+                 <a class="btn-text t-small u-anim" href="#/work/${esc(nextP.id)}">next · ${esc(nextP.title.toLowerCase())} →</a>`
+            }
           </div>
         </div>
       </div>
@@ -1182,7 +1492,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           <div class="col-full" id="petcare-tabs" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;">
             <button type="button" class="chip-toggle t-small" data-ptab="discovery" aria-pressed="true">01 · discovery [4 idis]</button>
             <button type="button" class="chip-toggle t-small" data-ptab="usability" aria-pressed="false">02 · usability tests [n = 5]</button>
-            <button type="button" class="chip-toggle t-small" data-ptab="ia" aria-pressed="false">03 · information architecture &amp; states</button>
+            <button type="button" class="chip-toggle t-small" data-ptab="ia" aria-pressed="false">03 · architecture &amp; states</button>
             <button type="button" class="chip-toggle t-small" data-ptab="features" aria-pressed="false">04 · key features &amp; prototype</button>
           </div>
 
@@ -1650,11 +1960,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">test task protocol [T01–T08 · validation.md]</p>
+              <p class="t-micro">test task protocol [T01–T06, T08 tested = 35 trials · T07 deferred beyond v2]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
                 <thead>
                   <tr>
                     <th class="t-micro">task</th>
+                    <th class="t-micro">scope</th>
                     <th class="t-micro">initial state</th>
                     <th class="t-micro">success condition</th>
                   </tr>
@@ -1663,6 +1974,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   ${PETCARE_CASE_DATA.testTasks.map(tk => `
                     <tr>
                       <td data-label="task" class="t-small fw-600 tnum">${esc(tk.id)}</td>
+                      <td data-label="scope" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${tk.status.startsWith("tested") ? "var(--mint)" : "var(--paper)"};">${esc(tk.status)}</span></td>
                       <td data-label="initial state" class="t-small">${esc(tk.start)}</td>
                       <td data-label="goal" class="t-small t-editorial-prose">${esc(tk.goal)}</td>
                     </tr>
@@ -1828,20 +2140,80 @@ function renderAbout(main: HTMLElement): void {
           <p class="t-micro">about</p>
           <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Grzegorz Seweryn</h1>
           <p class="t-lead" style="margin-top:16px;">${esc(PORTFOLIO_META.role)} · ${esc(PORTFOLIO_META.city)}</p>
-          <p class="t-body t-editorial-prose" style="margin-top:24px;">i am grzegorz, based in kraków, looking for my first role in ux. i enjoy both research and design [especially the bridge between them: understanding a problem, structuring findings, and turning them into concrete product improvements].</p>
+          <p class="t-body t-editorial-prose" style="margin-top:24px;">i am grzegorz, based in kraków, looking for my first role in ux research or product design. i enjoy the bridge between discovery and interface craft: listening to people, finding structure in evidence, and translating findings into concrete product improvements.</p>
           <p class="t-body t-editorial-prose" style="margin-top:16px;">i started with a ba in graphic design and ux at wse im. ks. józefa tischnera, then pursued an ma in sociology at jagiellonian university focusing on data analysis and social research.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">before focusing on ux projects, i worked in customer support at lunching and alior bank, and in insurance data operations at warta. at lunching i handled daily user difficulties and passed recurring interface issues and application bugs to the product team via jira [customer support rather than a formal ux role, yet it trained me to spot where digital flows break down].</p>
           <p class="t-body t-editorial-prose" style="margin-top:16px;">i also enjoy exploring tools that sharpen my workflow: ai-assisted research and design, mcp integrations, and open-source github projects [choosing what is genuinely useful, checking outputs critically, and deciding what belongs in the project].</p>
 
-          <h2 class="t-micro" style="margin-top:48px;">education</h2>
-          <div class="case-grid" style="margin-top:12px;">
-            ${EXPERIENCE_LIST.map(ex => `
-              <div class="case-block" style="padding-block:16px;">
-                <span class="t-micro tnum">${esc(ex.period.toLowerCase())}</span>
-                <span class="t-small fw-600">${esc(ex.role)}</span>
-                <span class="t-micro">${esc(ex.place)}</span>
+          <div class="about-bg-grid" style="margin-top:44px;">
+            <div>
+              <h2 class="t-micro">experience [frontline &amp; ops]</h2>
+              <div class="case-grid" style="margin-top:12px;">
+                ${WORK_EXPERIENCE.map(w => `
+                  <div class="case-block" style="padding-block:16px;">
+                    <span class="t-micro tnum">${esc(w.period.toLowerCase())}</span>
+                    <span class="t-small fw-600">${esc(w.role)}</span>
+                    <span class="t-micro t-editorial-prose">${esc(w.place)}</span>
+                  </div>
+                `).join("")}
               </div>
-            `).join("")}
+            </div>
+
+            <div>
+              <h2 class="t-micro">education</h2>
+              <div class="case-grid" style="margin-top:12px;">
+                ${EXPERIENCE_LIST.map(ex => `
+                  <div class="case-block" style="padding-block:16px;">
+                    <span class="t-micro tnum">${esc(ex.period.toLowerCase())}</span>
+                    <span class="t-small fw-600">${esc(ex.role)}</span>
+                    <span class="t-micro">${esc(ex.place)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="about-toolkit" data-surface="sodium">
+      <div class="grid">
+        <p class="col-1-3 t-micro">methods &amp; tools</p>
+        <h2 class="col-5-12 t-h2 reveal-text">What I actually use across research, architecture, evaluation, and workflow.</h2>
+        <div class="col-full toolkit-grid">
+          ${TOOLKIT_GROUPS.map(g => `
+            <article class="toolkit-card">
+              <div class="toolkit-card-head">
+                <span class="t-micro tnum">${esc(g.num)}</span>
+                <h3 class="t-lead toolkit-card-title">${esc(g.label)}</h3>
+              </div>
+              <p class="t-micro toolkit-card-summary t-editorial-prose">${esc(g.summary)}</p>
+              <ul class="toolkit-card-list">
+                ${g.items.map(it => `<li class="t-small">${esc(it)}</li>`).join("")}
+              </ul>
+            </article>
+          `).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="about-principles" data-surface="paper">
+      <div class="grid">
+        <p class="col-1-3 t-micro">how i work</p>
+        <h2 class="col-5-12 t-h2 reveal-text">Three habits that keep research honest and UI concrete.</h2>
+        <div class="col-full principles-grid">
+          ${WORKING_PRINCIPLES.map(pr => `
+            <article class="principle-card">
+              <span class="t-micro tnum">${esc(pr.num)}</span>
+              <h3 class="t-lead" style="margin-top:8px;">${esc(pr.title)}</h3>
+              <p class="t-small t-editorial-prose" style="margin-top:10px;opacity:0.9;">${esc(pr.body)}</p>
+            </article>
+          `).join("")}
+        </div>
+        <div class="col-full passes-cta-row" style="margin-top:40px;">
+          <a class="btn-primary t-small" href="#/work"><span>explore both case studies</span></a>
+          <a class="btn-text t-small u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
+          <a class="btn-text t-small u-anim" href="#/contact">get in touch →</a>
         </div>
       </div>
     </section>
