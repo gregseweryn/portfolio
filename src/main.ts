@@ -1314,34 +1314,33 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full" style="margin-top:32px;">
-            <div class="ds-board-preview" id="petcare-ds-board" data-ds-theme="light">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--ds-border);padding-bottom:14px;">
+            <div class="ds-spec-wrap" id="petcare-ds-board">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:14px;">
                 <div>
-                  <span class="t-micro" style="color:var(--ds-muted);">visual v3 · design system board</span>
-                  <h3 style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(1.75rem,3vw,2.6rem);font-weight:400;line-height:1.05;margin-top:4px;color:var(--ds-ink);">Warm Editorial</h3>
+                  <span class="t-micro">warm editorial system · token &amp; type spec [portfolio view]</span>
+                  <h3 class="t-h2" style="margin-top:4px;">PetCare Design System Architecture</h3>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                  <button type="button" class="chip-toggle t-micro" id="ds-light-btn" aria-pressed="true">light mode</button>
-                  <button type="button" class="chip-toggle t-micro" id="ds-dark-btn" aria-pressed="false">dark mode</button>
-                  <a class="chip-toggle t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer">full design system ↗</a>
+                  <button type="button" class="chip-toggle t-micro" id="ds-light-btn" aria-pressed="true">light polarity</button>
+                  <button type="button" class="chip-toggle t-micro" id="ds-dark-btn" aria-pressed="false">dark polarity</button>
+                  <a class="btn-primary btn-sm t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer"><span>open app showcase ↗</span></a>
                 </div>
               </div>
 
-              <div id="petcare-ds-swatches" class="ds-swatch-grid"></div>
+              <div id="petcare-ds-swatches" class="ds-spec-grid"></div>
 
-              <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:start;">
-                <div style="border:1.5px solid var(--ds-border);background:var(--ds-surface);padding:16px;">
-                  <span class="t-micro" style="color:var(--ds-muted);">display · instrument serif</span>
-                  <p style="font-family:'Instrument Serif',Georgia,serif;font-size:2.1rem;line-height:1.1;margin-top:8px;color:var(--ds-ink);">Care, together.</p>
-                  <span class="t-micro" style="display:block;margin-top:12px;color:var(--ds-muted);">ui &amp; body · plus jakarta sans</span>
-                  <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.9rem;line-height:1.45;margin-top:4px;color:var(--ds-muted);">Separate scheduled plans from caregiver reports, preserve doubt explicitly, and never imply a missed dose.</p>
+              <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+                <div style="border:1.5px solid var(--ink);padding:14px;background:var(--paper);">
+                  <p class="t-micro">typography pairing</p>
+                  <p class="t-small fw-600" style="margin-top:8px;">Instrument Serif [display headings] + Plus Jakarta Sans [UI &amp; state body]</p>
+                  <p class="t-micro t-editorial-prose" style="margin-top:6px;">editorial hierarchy calms multi-caregiver tension while strict monochrome labels avoid colour alarmism.</p>
                 </div>
 
-                <div style="border:1.5px solid var(--ds-border);background:var(--ds-surface);padding:16px;">
-                  <span class="t-micro" style="color:var(--ds-muted);">monochrome state pills [zero colour alarmism]</span>
-                  <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
-                    ${PETCARE_CASE_DATA.designSystem.statusPills.map(lbl => `<span class="ds-pill">${esc(lbl)}</span>`).join("")}
-                  </div>
+                <div style="border:1.5px solid var(--ink);padding:14px;background:var(--sodium);">
+                  <p class="t-micro">accessibility &amp; contrast verification</p>
+                  <ul class="t-micro t-editorial-prose" style="margin-top:8px;display:grid;gap:4px;">
+                    ${PETCARE_CASE_DATA.designSystem.accessibilityChecks.map(ac => `<li><strong>${esc(ac.metric)}</strong> · ${esc(ac.detail)}</li>`).join("")}
+                  </ul>
                 </div>
               </div>
             </div>
@@ -1702,15 +1701,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
     function renderDsSwatches(theme: "light" | "dark") {
       if (!dsBoard || !dsSwatches) return;
-      dsBoard.setAttribute("data-ds-theme", theme);
       dsLightBtn?.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
       dsDarkBtn?.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
       const list = theme === "light" ? PETCARE_CASE_DATA.designSystem.lightTokens : PETCARE_CASE_DATA.designSystem.darkTokens;
       dsSwatches.innerHTML = list.map(t => `
         <div class="ds-swatch-card">
           <div class="ds-swatch-chip" style="background:${t.hex};"></div>
-          <p class="t-micro fw-600" style="color:var(--ds-ink);">${esc(t.label)}</p>
-          <p class="t-micro tnum" style="color:var(--ds-muted);">${esc(t.token)} · ${esc(t.hex)}</p>
+          <p class="t-micro fw-600">${esc(t.label)}</p>
+          <p class="t-micro tnum" style="opacity:0.78;">${esc(t.token)} · ${esc(t.hex)}</p>
         </div>
       `).join("");
     }
@@ -1797,6 +1795,33 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
+              <p class="t-micro">test task protocol [T01–T08 · validation.md]</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">task</th>
+                    <th class="t-micro">initial state</th>
+                    <th class="t-micro">success condition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${PETCARE_CASE_DATA.testTasks.map(tk => `
+                    <tr>
+                      <td data-label="task" class="t-small fw-600 tnum">${esc(tk.id)}</td>
+                      <td data-label="initial state" class="t-small">${esc(tk.start)}</td>
+                      <td data-label="goal" class="t-small t-editorial-prose">${esc(tk.goal)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div style="border:2px solid var(--ink);padding:18px;background:var(--sodium);">
+              <p class="t-micro">expert review &amp; route alignment [stage 5]</p>
+              <p class="t-small t-editorial-prose" style="margin-top:8px;">${esc(PETCARE_CASE_DATA.expertReviewRepair)}</p>
+            </div>
+
+            <div>
               <p class="t-micro">usability defect ledger &amp; visual v3 resolution [U-01..U-06]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
                 <thead>
@@ -1827,7 +1852,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         pPanel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
-              <p class="t-micro">information architecture [flow 1 v2 · household shared record]</p>
+              <p class="t-micro">information architecture sitemap [4 product branches · onboarding, daily hub, record, sharing]</p>
               <div class="ia-flow-grid">
                 ${PETCARE_CASE_DATA.flowStages.map(st => `
                   <div class="ia-node">
@@ -1836,6 +1861,13 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   </div>
                 `).join("")}
               </div>
+            </div>
+
+            <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
+              <p class="t-micro">architectural integrity rules [reversible design decisions]</p>
+              <ul class="t-small t-editorial-prose" style="margin-top:8px;display:grid;gap:6px;">
+                ${PETCARE_CASE_DATA.reversibleDecisions.map(rd => `<li>· ${esc(rd)}</li>`).join("")}
+              </ul>
             </div>
 
             <div>

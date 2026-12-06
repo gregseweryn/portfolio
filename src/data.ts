@@ -743,6 +743,11 @@ export const PETCARE_CASE_DATA = {
       "Uncertainty reported",
       "Observation [Spit out]",
       "Data may be out of date"
+    ],
+    accessibilityChecks: [
+      { metric: "5.07:1 minimum", detail: "measured lowest contrast ratio across 5,628 solid-colour text segments" },
+      { metric: "48 × 48 px min", detail: "verified click/touch target floor across all primary controls" },
+      { metric: "monochrome pills", detail: "status labels rely on explicit phrasing rather than colour alone" }
     ]
   },
   discoveryCohorts: [
@@ -777,10 +782,26 @@ export const PETCARE_CASE_DATA = {
     { id: "U-06", severity: "Minor [Sev 2]", task: "T02 [P02]", finding: "0.9s pending delay lacked a loading spinner, causing double-tap worry.", fix: "Added inline button pending state ['Saving...'] while keeping double-submit disabled." }
   ],
   flowStages: [
-    { step: "01 · Today overview", detail: "Shows scheduled plan, independent report status, separate observation line, and last fetched timestamp." },
-    { step: "02 · Dose details", detail: "Displays pet, medication, dose amount, full timestamp provenance [event time vs added time], and action sheet." },
-    { step: "03 · Report / Exception / Correction", detail: "Low-friction preset time log, explicit Uncertainty/Spit-out/Vomited capture, and append-only mistake correction." },
-    { step: "04 · Sync, Offline & History", detail: "Stale cache warning with local draft preservation, conflict comparison check, shared timeline, and 7-day Vet Summary." }
+    { step: "01 · onboarding branch", detail: "00 splash -> 01 sign in -> 01b 6-digit verification code [clean light-first entry before care workspace]." },
+    { step: "02 · shared daily hub", detail: "today overview [morning/evening plan, author provenance, event vs added time, stale cache guard & bottom nav]." },
+    { step: "03 · dose actions & edge states", detail: "dose details -> report [preset / custom time] | exception [uncertain / spit out / vomited] | append-only correction | draft rescue." },
+    { step: "04 · household & sharing", detail: "add pet [dog/cat · empty plan], personal settings [light/dark], invites [pending/expired/revoked keeping history], 7-day vet summary." }
+  ],
+  testTasks: [
+    { id: "T01", start: "other caregiver entry, fresh cache", goal: "read who gave dose and recognize declarative report vs confirmed ingestion" },
+    { id: "T02", start: "evening plan without report", goal: "record administration directly from Today without duplicate-tapping during pending save" },
+    { id: "T03", start: "interrupted unsaved draft", goal: "resume draft and log medication given 10 min earlier [event time vs added time]" },
+    { id: "T04", start: "accidental administration report", goal: "correct mistaken entry with reason without turning it into a missed dose" },
+    { id: "T05", start: "past scheduled slot, no entry", goal: "interpret silence as missing data rather than skipped dose and record uncertainty" },
+    { id: "T06", start: "offline cached view + newer entry", goal: "spot 'data may be out of date', refresh shared record, avoid double dosing" },
+    { id: "T07", start: "future plan & older history", goal: "deferred beyond shared-record v2 core [documented as out-of-scope follow-up]" },
+    { id: "T08", start: "simulated save failure -> retry", goal: "preserve typed draft after failure notice and retry cleanly" }
+  ],
+  expertReviewRepair: "stage 5 expert review also caught a return-path discrepancy: 'back to today' preserved a newly saved report, while the bottom 'today' tab reset to a no-report state. both contextual routes were aligned across today, history, and light/dark toggles.",
+  reversibleDecisions: [
+    "require dose identity confirmation before logging to prevent hurried wrong-slot taps.",
+    "block silent offline writes: preserve local draft, force refresh, and check conflicts before retry.",
+    "store event time separately from logged timestamp and append corrections instead of overwriting history."
   ],
   stateVocabulary: [
     { dimension: "Plan", label: "Planned dose", meaning: "Scheduled entry, strictly independent of caregiver reports." },
