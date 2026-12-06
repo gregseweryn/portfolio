@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grzegorz Seweryn — Portfolio | UX Research &amp; Product Design</title>
+  <meta name="description" content="Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.">
+  <meta property="og:title" content="Grzegorz Seweryn — Portfolio | UX Research &amp; Product Design">
+  <meta property="og:description" content="Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body data-surface="sodium">
+  <a class="skip-link" href="#main">skip to content</a>
+
+  <header class="site-header" role="banner" data-surface="sodium" id="site-header">
+    <div class="grid header-grid">
+      <a class="logo-link" href="#/" aria-label="Grzegorz Seweryn, home page" id="header-logo-link"></a>
+      <nav class="main-nav" aria-label="Main navigation" id="header-nav"></nav>
+      <div class="header-actions-desktop">
+        <button type="button" class="btn-text t-micro u-anim" id="motion-toggle-desktop" aria-pressed="true">motion: on</button>
+        <a class="btn-primary btn-sm t-small" href="#/contact"><span>contact</span></a>
+      </div>
+      <div class="menu-btn-wrap">
+        <button type="button" class="menu-btn t-micro" id="menu-open-btn" aria-expanded="false" aria-controls="menu">menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="menu-overlay" id="menu" role="dialog" aria-modal="true" aria-label="Navigation menu" data-surface="sodium">
+    <div class="menu-overlay-top grid">
+      <span class="col-1-3 t-micro">menu</span>
+      <div class="menu-btn-wrap">
+        <button type="button" class="menu-btn t-micro" id="menu-close-btn">close</button>
+      </div>
+    </div>
+    <div class="grid">
+      <nav class="menu-overlay-links col-full" aria-label="Mobile navigation" id="menu-nav"></nav>
+      <div class="menu-overlay-footer col-full">
+        <button type="button" class="btn-text t-small u-anim" id="motion-toggle-mobile" aria-pressed="true">motion: on</button>
+        <a class="btn-primary t-small" href="#/contact" id="menu-contact-btn"><span>contact</span></a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-footer" role="contentinfo" data-surface="ink" id="site-footer"></footer>
+
+  <button type="button" class="top-btn t-micro u-anim" id="top-btn" data-surface="sodium">top</button>
+
+  <div id="tip" role="tooltip" class="t-micro"></div>
+  <canvas id="trail-canvas" aria-hidden="true"></canvas>
+  <canvas id="wipe-canvas" aria-hidden="true"></canvas>
+
+  <script type="module" src="./src/main.ts"></script>
+<!-- impeccable-live-start -->
+<script src="http://localhost:8400/live.js?token=c3cbdeee-67ca-42a1-b82a-eef46a4107bf"></script>
+<!-- impeccable-live-end -->
+</body>
+</html>

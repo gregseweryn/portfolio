@@ -1,0 +1,466 @@
+export type DisciplineId = "research" | "design";
+
+export interface Discipline {
+  id: DisciplineId;
+  label: string;
+  bg: string;
+  fg: string;
+  chipBg: string;
+  chipFg: string;
+  desc: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  client: string;
+  year: string;
+  discipline: DisciplineId;
+  role: string;
+  tools: string;
+  summary: string;
+  challenge: string;
+  solution: string;
+  outcome: string;
+  limits?: string;
+  url?: string;
+  secondaryUrl?: string;
+  secondaryLabel?: string;
+  image?: string;
+  accentPal: [string, string, string, string];
+  featured?: boolean;
+  custom?: boolean;
+}
+
+export interface ProcessStage {
+  id: string;
+  num: string;
+  title: string;
+  subtitle: string;
+  duration: string;
+  items: {
+    step: string;
+    title: string;
+    detail: string;
+    discipline: DisciplineId;
+    projectId: string;
+  }[];
+}
+
+export interface ServiceScope {
+  id: string;
+  name: string;
+  weeks: number;
+  priceLabel: string;
+  includes: string;
+  color: string;
+  maxUnits: number;
+}
+
+export interface StudioArea {
+  id: string;
+  label: string;
+  chip?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fill: string;
+  text: string;
+  title: string;
+  subtitle: string;
+  deliverables: string[];
+}
+
+export const TOKENS = {
+  sodium: "#F3ACF0",
+  ink: "#0A0A0A",
+  paper: "#FFFFFF",
+  blue: "#2370E8",
+  pink: "#D873B3",
+  green: "#2BA676",
+  lavender: "#A98BF7",
+  coral: "#FF5A5A",
+  mint: "#22C98A"
+} as const;
+
+export const PORTFOLIO_META = {
+  name: "GRZEGORZ SEWERYN",
+  shortName: "Grzegorz Seweryn",
+  role: "Junior UX Researcher & Product Designer",
+  city: "Kraków, Poland",
+  availability: "Open to Junior Roles · Kraków, Warsaw, or Remote",
+  email: "grzegorz.seweryn99@gmail.com",
+  linkedin: "https://www.linkedin.com/in/gseweryn/",
+  github: "https://github.com/gregseweryn",
+  edition: "portfolio · 2026",
+  surveyCount: 446,
+  interviewsCount: 10,
+  petcareScreens: 14
+};
+
+export const PORTRAIT_IMAGE = "./src/assets/images/grzegorz-portrait.jpg";
+
+export const NAV_ITEMS = [
+  { label: "work", href: "#/work" },
+  { label: "about", href: "#/about" },
+  { label: "contact", href: "#/contact" }
+];
+
+export const DISCIPLINES: Discipline[] = [
+  {
+    id: "research",
+    label: "ux research",
+    bg: "#D873B3",
+    fg: "#2370E8",
+    chipBg: "#D873B3",
+    chipFg: "#0A0A0A",
+    desc: "Survey instrument design, in-depth interviews (IDI), participant screening, and mixed-methods synthesis."
+  },
+  {
+    id: "design",
+    label: "ux & ui design",
+    bg: "#2370E8",
+    fg: "#2BA676",
+    chipBg: "#2BA676",
+    chipFg: "#0A0A0A",
+    desc: "Information architecture, explicit edge-state flows, Warm Editorial design systems, and interactive browser prototypes."
+  }
+];
+
+export const DEFAULT_PROJECTS: ProjectItem[] = [
+  {
+    id: "krakow-touristification",
+    title: "Kraków Touristification — Who Pays for a Tourist City",
+    client: "Jagiellonian University · MA Thesis (Research Only)",
+    year: "2026",
+    discipline: "research",
+    role: "Sole Researcher: Design, Fieldwork, Quantitative & Qualitative Analysis",
+    tools: "Convergent Mixed Methods, SPSS, Excel, Reflexive Thematic Analysis",
+    summary: "Convergent mixed-methods study of tourism growth across Old Town, Kazimierz, and Podgórze: 446 survey responses and 10 in-depth interviews.",
+    challenge: "In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, yet the last rigorous resident perception survey predated COVID-19. Permanent residents living inside the transformation had no recent empirical voice.",
+    solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 themes: 6 deductive, 5 inductive) before joint synthesis.",
+    outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership—not length of residence—anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
+    limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.",
+    image: "./krakow/krakow-cover.svg",
+    accentPal: ["#D873B3", "#2370E8", "#0A0A0A", "#FFFFFF"],
+    featured: true
+  },
+  {
+    id: "petcare",
+    title: "PetCare — Shared Pet-Care Record",
+    client: "Product & UI Design Concept (Design Only)",
+    year: "2026",
+    discipline: "design",
+    role: "Product Direction, UX/UI Design, Interactive Prototyping",
+    tools: "Figma, Warm Editorial System, Interactive HTML/JS Prototype",
+    summary: "A calm, shared medication and care record for households looking after a pet together, built around explicit uncertainty, separate report provenance, and a Warm Editorial design system.",
+    challenge: "When several people medicate a pet, a simple reminder answers only half the question. Caregivers need to see what happened, who recorded the dose, and when—without treating an unrecorded entry as an automatic missed dose.",
+    solution: "Designed a sunlit onboarding flow (Splash, Sign-in, 6-digit code) followed by a post-login Light & Dark interface in Instrument Serif and Plus Jakarta Sans. Separated scheduled plans from caregiver reports, surfaced event time vs logged time, added explicit uncertainty/observation states, and kept status pills strictly monochrome.",
+    outcome: "Delivered a complete 14-screen Figma system (Visual v3 · Warm Editorial), a case-study design system board, and a live clickable browser prototype covering Splash, Sign-in, Today, Dose details, Reporting, Observations, History, Settings, and Vet summary.",
+    limits: "Interactive prototype simulates shared state, offline queuing, and preset inputs locally without a live backend or a second round of participant testing on the Visual v3 redesign.",
+    url: "./petcare/prototype.html",
+    secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb?node-id=426-4528",
+    secondaryLabel: "inspect in figma ↗",
+    image: "./petcare/assets/iPhone%2015%20Pro.svg",
+    accentPal: ["#2BA676", "#A98BF7", "#0A0A0A", "#FFFFFF"],
+    featured: true
+  }
+];
+
+export const PROCESS_STAGES: ProcessStage[] = [
+  {
+    id: "p1",
+    num: "01",
+    title: "understand the problem first",
+    subtitle: "research, framing & empirical patterns",
+    duration: "stage 01 · discovery",
+    items: [
+      { step: "01.1", title: "in-depth interviews & surveys", detail: "listening for recurring friction before jumping to UI assumptions", discipline: "research", projectId: "krakow-touristification" },
+      { step: "01.2", title: "mixed-methods synthesis", detail: "combining N=446 survey gradients with 10 qualitative interviews", discipline: "research", projectId: "krakow-touristification" }
+    ]
+  },
+  {
+    id: "p2",
+    num: "02",
+    title: "connect findings to concrete ui",
+    subtitle: "architecture, flows & design systems",
+    duration: "stage 02 · synthesis & design",
+    items: [
+      { step: "02.1", title: "clearer flows & explicit states", detail: "translating caregiver mental models into unambiguous reporting states", discipline: "design", projectId: "petcare" },
+      { step: "02.2", title: "warm editorial system & prototype", detail: "building light-first onboarding, light/dark modes, and live HTML flow", discipline: "design", projectId: "petcare" }
+    ]
+  },
+  {
+    id: "p3",
+    num: "03",
+    title: "check what the result tells us",
+    subtitle: "measurement, testing & honest limits",
+    duration: "stage 03 · validation",
+    items: [
+      { step: "03.1", title: "empirical sample & scope limits", detail: "stating opportunity-sample boundaries and heuristic limits openly", discipline: "research", projectId: "krakow-touristification" },
+      { step: "03.2", title: "transparent caveats & next tests", detail: "separating participant evidence from interpretation and stating limits openly", discipline: "design", projectId: "petcare" }
+    ]
+  }
+];
+
+export const STUDIO_AREAS: StudioArea[] = [
+  {
+    id: "research-lab",
+    label: "Research",
+    x: 1, y: 1, w: 22, h: 14,
+    fill: "#D873B3", text: "#0A0A0A",
+    title: "Empirical UX & Social Research",
+    subtitle: "MA Sociology & Data Analysis · Jagiellonian University",
+    deliverables: ["In-depth interviews (IDI)", "Survey instrument design", "Participant recruitment & screening", "Usability testing & moderation"]
+  },
+  {
+    id: "design-stage",
+    label: "UX & UI Design",
+    x: 24, y: 1, w: 15, h: 9,
+    fill: "#2BA676", text: "#0A0A0A",
+    title: "Interface & Product Design",
+    subtitle: "BA Graphic Design & UX · WSE Tischner",
+    deliverables: ["Figma & interactive prototypes", "Information architecture & user flows", "UI components & design systems", "Wireframes & high-density layouts"]
+  },
+  {
+    id: "analysis-room",
+    label: "Analysis",
+    chip: "DATA",
+    x: 24, y: 11, w: 7, h: 4,
+    fill: "#A98BF7", text: "#0A0A0A",
+    title: "Analysis & Evaluation",
+    subtitle: "Quantitative + Qualitative Rigor",
+    deliverables: ["Qualitative coding & thematic analysis", "SPSS & Excel statistical modelling", "Heuristic evaluation", "KLM-GOMS task modelling"]
+  },
+  {
+    id: "a11y-room",
+    label: "a11y",
+    x: 32, y: 11, w: 7, h: 4,
+    fill: "#FF5A5A", text: "#0A0A0A",
+    title: "Accessibility & Standards",
+    subtitle: "WCAG 2.2 AA & Semantic Craft",
+    deliverables: ["Color contrast & readable hierarchy", "Keyboard navigation & focus states", "Reduced-motion support"]
+  },
+  {
+    id: "workflow-floor",
+    label: "Workflow, AI & Open-Source Tooling",
+    x: 1, y: 16, w: 38, h: 7,
+    fill: "#2370E8", text: "#FFFFFF",
+    title: "Modern Workflow & Continuous Learning",
+    subtitle: "Product Collaboration & Tool Exploration",
+    deliverables: ["Jira & Miro product collaboration", "AI-assisted research & design workflows", "MCP integrations", "Open-source tools & GitHub"]
+  },
+  {
+    id: "support-ops",
+    label: "Field Ops",
+    chip: "CX",
+    x: 30, y: 17, w: 8, h: 5,
+    fill: "#22C98A", text: "#0A0A0A",
+    title: "Customer Frontline Experience",
+    subtitle: "Lunching · Alior Bank · Warta",
+    deliverables: ["Triaging real user friction & Jira bug reports", "Banking & insurance data operations", "Translating support pain into UX fixes"]
+  }
+];
+
+export const SERVICE_SCOPES: ServiceScope[] = [
+  {
+    id: "research",
+    name: "UX Research & Discovery Sprint",
+    weeks: 3,
+    priceLabel: "junior role / project",
+    includes: "In-depth interviews (IDI), survey design, thematic synthesis, and actionable recommendations",
+    color: "#2370E8",
+    maxUnits: 2
+  },
+  {
+    id: "design",
+    name: "Product UI Audit & Redesign",
+    weeks: 4,
+    priceLabel: "junior role / project",
+    includes: "Heuristic evaluation, KLM-GOMS task modelling, Figma prototype, and edge-state coverage",
+    color: "#D873B3",
+    maxUnits: 2
+  },
+  {
+    id: "systems",
+    name: "Design System & Accessibility Pass",
+    weeks: 3,
+    priceLabel: "junior role / project",
+    includes: "Token architecture, IBM Carbon / component specs, light/dark parity, and WCAG 2.2 AA checks",
+    color: "#2BA676",
+    maxUnits: 2
+  }
+];
+
+export const FAQ_ITEMS = [
+  {
+    q: "What kind of role are you currently looking for?",
+    a: "I am looking for my first entry-level or junior role in UX Research or Product Design in Kraków, Warsaw, or remotely across Europe. I thrive in teams that value empirical methods, clear interface design, and honest research foundations."
+  },
+  {
+    q: "How do graphic design and sociology fit together in your work?",
+    a: "My BA in Graphic Design and UX gave me the craft to build visual hierarchy, design systems, and prototypes in Figma and code. My MA in Sociology at Jagiellonian University gave me questionnaire design, in-depth interviewing, qualitative coding, and SPSS statistical analysis. Together they let me move cleanly from evidence to concrete UI."
+  }
+];
+
+export const EXPERIENCE_LIST = [
+  { period: "MA · Jagiellonian University", role: "Sociology — Data Analysis & Social Research", place: "Kraków · Empirical methods, surveys (N = 446), IDI, SPSS" },
+  { period: "BA · WSE im. ks. Józefa Tischnera", role: "Graphic Design & UX", place: "Kraków · Typography, interface design, prototyping" }
+];
+
+export const HERO_CYCLE = [
+  { desktop: "SEWERYN", mobile: ["SEW", "ERYN"], caption: "grzegorz seweryn — click or move cursor" },
+  { desktop: "RESEARCH", mobile: ["RES", "EARCH"], caption: "empirical mixed-methods research & synthesis" },
+  { desktop: "DESIGN", mobile: ["DES", "IGN"], caption: "interface architecture, systems & evidence-led ui" }
+];
+
+export const COPY = {
+  siteTitleSuffix: " — Grzegorz Seweryn",
+  homeTitle: "Grzegorz Seweryn — UX Researcher & Product Designer",
+  heroH1: "Grzegorz Seweryn — Junior UX Researcher and Product Designer based in Kraków, Poland.",
+  heroAddress: ["Grzegorz Seweryn", "UX Research & Product Design", "Kraków, Poland · Remote"],
+  heroDate: "open to junior roles · 2026",
+  heroSplit: [
+    { left: "", right: "junior ux researcher and product designer" },
+    { left: "with formal training in visual design", right: "and social research at jagiellonian university" },
+    { left: "GRZEGORZ SEWERYN", right: "" },
+    { left: "combining empirical methods", right: "with clear interface design and design systems" },
+    { left: "helping product teams", right: "make decisions based on real evidence" }
+  ],
+  heroFinal: "with methodology and limits included.",
+  aboutLead: "My favourite moment in a project is when research makes it clear what is worth changing.",
+  aboutP1: "My education combined two areas that usually develop separately: a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera gave me the tools to construct interfaces, typography, and component systems, while an MA in Sociology and Data Analysis at Jagiellonian University taught me empirical research, questionnaire construction, in-depth interviews, and statistical analysis.",
+  aboutP2: "This portfolio focuses on two end-to-end pillars: empirical mixed-methods research in my MA thesis (Kraków Touristification, N = 446) and calm, edge-state-driven product design in PetCare.",
+  disciplinesLead: "Two core focus areas. Select either area to filter case studies.",
+  featuredLead: "Two focused studies: empirical urban research and shared pet-care product design.",
+  processLead: "Understand the problem first, connect findings to concrete UI, and check what the result actually tells us.",
+  posterLeftHead: ["2026", "GRZEGORZ", "SEWERYN", "Kraków, PL", "UX & Research"],
+  posterRightHead: [
+    "BA Graphic Design & UX · MA Sociology (UJ)",
+    "446 survey responses · 10 in-depth interviews",
+    "14 PetCare screens · Warm Editorial system",
+    "Open to junior roles: Kraków, Warsaw, remote",
+    "grzegorz.seweryn99@gmail.com"
+  ],
+  colophon: "Set in Inter Tight (Google Fonts) and a custom 7×9 vector bitmap grid. Interactive motion built in native Canvas 2D and SVG with zero external animation dependencies and full reduced-motion support.",
+  honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records."
+};
+
+export const KRAKOW_THESIS_DATA = {
+  metrics: [
+    { label: "survey corpus", value: "N = 446", note: "Old Town, Kazimierz & Podgórze" },
+    { label: "in-depth interviews", value: "10 IDIs", note: "45–70 min · 11 themes" },
+    { label: "cost index α", value: "0.92", note: "highest agreement on rents (88.1%)" },
+    { label: "ols fit", value: "R² = 0.80", note: "N = 428 · costs β = -0.52" }
+  ],
+  costItems: [
+    { code: "C4", label: "Tourism drives up rents", n: 444, mean: 4.39, agreePct: 88.1, disagreePct: 1.4 },
+    { code: "C3", label: "Tourism drives up the price of everyday services", n: 439, mean: 4.15, agreePct: 76.8, disagreePct: 4.3 },
+    { code: "C5", label: "Everyday shops are displaced by tourist businesses", n: 440, mean: 3.81, agreePct: 65.7, disagreePct: 14.5 },
+    { code: "C7", label: "The district is over-exploited by tourism", n: 441, mean: 3.59, agreePct: 56.7, disagreePct: 18.6 },
+    { code: "C6", label: "Getting around day to day has become harder", n: 436, mean: 3.56, agreePct: 57.6, disagreePct: 17.2 },
+    { code: "C8", label: "The district is turning into an attraction, not a place to live", n: 442, mean: 3.52, agreePct: 54.5, disagreePct: 23.5 },
+    { code: "C2", label: "Public space is no longer freely accessible", n: 440, mean: 3.49, agreePct: 53.0, disagreePct: 23.0 },
+    { code: "C1", label: "Tourist noise disrupts sleep or rest", n: 441, mean: 3.19, agreePct: 39.2, disagreePct: 29.5 },
+    { code: "C9", label: "A sense of being a stranger in my own neighbourhood", n: 440, mean: 3.08, agreePct: 39.1, disagreePct: 32.5 }
+  ],
+  registers: [
+    { code: "C4", label: "Tourism drives up rents", register: "city-wide", means: [4.43, 4.45, 4.30], epsilonSq: 0.003, p: 0.193 },
+    { code: "E2", label: "Short-term rental is a serious problem in my area", register: "city-wide", means: [4.01, 3.99, 3.76], epsilonSq: 0.010, p: 0.044 },
+    { code: "F1", label: "The city manages tourism growth effectively", register: "city-wide", means: [1.99, 2.11, 2.24], epsilonSq: 0.003, p: 0.189 },
+    { code: "C8", label: "The district is turning into an attraction, not a place to live", register: "graded", means: [3.93, 3.79, 2.79], epsilonSq: 0.148, p: 0.001 },
+    { code: "C1", label: "Tourist noise disrupts sleep or rest", register: "graded", means: [3.31, 3.77, 2.47], epsilonSq: 0.177, p: 0.001 }
+  ],
+  olsTerms: [
+    { term: "Perceived costs", estimate: -0.520, ciLow: -0.582, ciHigh: -0.445, p: 0.0, sig: true },
+    { term: "Perceived benefits", estimate: 0.462, ciLow: 0.401, ciHigh: 0.523, p: 0.0, sig: true },
+    { term: "District: Podgórze", estimate: -0.119, ciLow: -0.235, ciHigh: -0.003, p: 0.0436, sig: true },
+    { term: "Owns their home", estimate: 0.048, ciLow: -0.051, ciHigh: 0.147, p: 0.3381, sig: false },
+    { term: "District: Kazimierz", estimate: -0.042, ciLow: -0.142, ciHigh: 0.059, p: 0.4159, sig: false },
+    { term: "Years in the district", estimate: -0.017, ciLow: -0.070, ciHigh: 0.035, p: 0.5165, sig: false },
+    { term: "Age", estimate: 0.008, ciLow: -0.051, ciHigh: 0.067, p: 0.8016, sig: false },
+    { term: "Gender: woman", estimate: 0.003, ciLow: -0.086, ciHigh: 0.092, p: 0.9502, sig: false },
+    { term: "Works in tourism", estimate: 0.001, ciLow: -0.149, ciHigh: 0.151, p: 0.9903, sig: false }
+  ],
+  logitTerms: [
+    { term: "Perceived costs", estimate: 5.538, ciLow: 2.784, ciHigh: 11.015, p: 0.0, sig: true },
+    { term: "District: Podgórze", estimate: 2.425, ciLow: 1.087, ciHigh: 5.411, p: 0.0305, sig: true },
+    { term: "Years in the district", estimate: 1.450, ciLow: 1.001, ciHigh: 2.102, p: 0.0496, sig: true },
+    { term: "Works in tourism", estimate: 1.350, ciLow: 0.583, ciHigh: 3.128, p: 0.4838, sig: false },
+    { term: "Age", estimate: 1.292, ciLow: 0.860, ciHigh: 1.939, p: 0.2170, sig: false },
+    { term: "Gender: woman", estimate: 1.283, ciLow: 0.683, ciHigh: 2.410, p: 0.4376, sig: false },
+    { term: "District: Kazimierz", estimate: 1.089, ciLow: 0.532, ciHigh: 2.228, p: 0.8157, sig: false },
+    { term: "Perceived benefits", estimate: 0.543, ciLow: 0.340, ciHigh: 0.868, p: 0.0107, sig: true },
+    { term: "Owns their home", estimate: 0.441, ciLow: 0.201, ciHigh: 0.970, p: 0.0417, sig: true }
+  ],
+  clusters: [
+    { name: "In conflict", n: 251, sharePct: 57.3, costs: 4.26, benefits: 2.32, consideringMovePct: 27.1 },
+    { name: "Reconciled", n: 187, sharePct: 42.7, costs: 2.82, benefits: 3.63, consideringMovePct: 1.6 }
+  ],
+  respondents: [
+    { name: "Hanna", district: "Old Town", note: "6y, owner, decided to leave" },
+    { name: "Stefania", district: "Old Town", note: "lifelong, 70+, owner" },
+    { name: "Marian", district: "Old Town", note: "5th gen, restaurateur" },
+    { name: "Dorota", district: "Kazimierz", note: "8y, owner, considering" },
+    { name: "Kinga", district: "Kazimierz", note: "4y, student, renter" },
+    { name: "Adam", district: "Kazimierz", note: "20y, architect, owner" },
+    { name: "Natalia", district: "Podgórze", note: "15y, teacher, councillor" },
+    { name: "Paweł", district: "Podgórze", note: "7y, hospitality, renter" },
+    { name: "Bartek", district: "Podgórze", note: "12y, IT, owner" },
+    { name: "Damian", district: "Central", note: "mobile boundary case" }
+  ],
+  themes: [
+    { code: "T1", label: "A building without neighbours", origin: "deductive", intensity: [2, 2, 2, 2, 1, 2, 1, 1, 1, 1] },
+    { code: "T2", label: "A night that isn't ours", origin: "deductive", intensity: [2, 2, 1, 2, 1, 2, 1, 0, 0, 0] },
+    { code: "T3", label: "The infrastructure of everyday life", origin: "deductive", intensity: [2, 2, 1, 1, 2, 1, 1, 1, 2, 2] },
+    { code: "T4", label: "From home to stage set", origin: "deductive", intensity: [2, 2, 1, 2, 0, 2, 1, 1, 1, 0] },
+    { code: "T5", label: "Benefits, and who gets them", origin: "deductive", intensity: [0, 0, 2, 1, 2, 1, 1, 2, 1, 1] },
+    { code: "T6", label: "Authority without trust", origin: "deductive", intensity: [1, 2, 1, 1, 0, 2, 2, 1, 1, 1] },
+    { code: "T6a", label: "Regulate short-term rental (9/10 unprompted)", origin: "deductive", intensity: [1, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
+    { code: "T7", label: "Adaptive strategies", origin: "inductive", intensity: [2, 2, 1, 1, 1, 1, 0, 0, 0, 0] },
+    { code: "T8", label: "The horizon of leaving", origin: "inductive", intensity: [2, 0, 0, 1, 1, 1, 0, 1, 1, 0] },
+    { code: "T9", label: "I'm not against tourists", origin: "inductive", intensity: [1, 2, 1, 1, 1, 1, 1, 1, 0, 1] },
+    { code: "T10", label: "Gradient and anticipation", origin: "inductive", intensity: [0, 0, 0, 1, 0, 1, 2, 1, 2, 0] }
+  ],
+  quotes: [
+    {
+      category: "Everyday Retail Displacement · Podgórze",
+      pl: "“To dosłownie boli, jak idziesz po chleb i widzisz, że już nie ma sklepu z chlebem.”",
+      en: "“It genuinely hurts when you go out for bread and find the bread shop is not there any more.”",
+      author: "Bartek · Podgórze, 12 years resident"
+    },
+    {
+      category: "Loss of Domesticity · Kazimierz",
+      pl: "“Kazimierz jest sceną, mieszkańcy są statystami, turyści są publicznością.”",
+      en: "“Kazimierz is a stage. The residents are the extras, the tourists are the audience.”",
+      author: "Adam · Kazimierz, architect, 20 years resident"
+    },
+    {
+      category: "Distrust of Municipality · Old Town",
+      pl: "“Władze miasta sprzedały moją dzielnicę turystom.”",
+      en: "“The city authorities sold my district to the tourists.”",
+      author: "Stefania · Old Town, lifelong resident"
+    },
+    {
+      category: "System vs Visitors · Old Town",
+      pl: "“To nie jest wina turystów (...) To jest wina tych, którzy zezwolili.”",
+      en: "“It is not the tourists' fault... It is the fault of the people who allowed it.”",
+      author: "Stefania · Old Town"
+    }
+  ],
+  jointDisplay: [
+    { dimension: "Housing & short-term rental", quant: "C4 rents 4.39 (88.1% agree), uniform across districts (p = 0.193)", qual: "T1 – a building without neighbours", status: "full", note: "Interviews explain the mechanism behind the survey consensus" },
+    { dimension: "Noise & night economy", quant: "C1 graded: Kazimierz 3.77 / Old Town 3.31 / Podgórze 2.47 (ε² = 0.177)", qual: "T2 – a night that isn't ours", status: "full", note: "Identical spatial gradient in both strands" },
+    { dimension: "Everyday infrastructure", quant: "C3 services 4.15 (76.8%); C5 shops displaced 3.81 (65.7%)", qual: "T3 – the infrastructure of everyday life", status: "full", note: "Direct convergence on daily living costs" },
+    { dimension: "Domesticity & identity", quant: "C8 attraction, not home: 3.93 / 3.79 / 2.79 (ε² = 0.148)", qual: "T4 – from home to stage set", status: "full", note: "Qualitative metaphors name what the scale measures" },
+    { dimension: "Benefits", quant: "Benefit index 2.87; highest D4 jobs 3.41 (48.7%)", qual: "T5 – benefits are positional", status: "partial", note: "Survey shows how much; interviews show who benefits and why" },
+    { dimension: "Institutions & agency", quant: "F1 trust 1.99–2.24 (p = 0.189); only 8.5% trust city management", qual: "T6 – 9 of 10 call for STR regulation unprompted", status: "full", note: "Shared institutional distrust across all districts" },
+    { dimension: "Intention to leave", quant: "Logit: costs OR 5.54, tenure OR 1.45, ownership OR 0.44", qual: "T8 – anchored interviewees are owner-pensioners & rooted families", status: "tension", note: "Divergence resolved: property ownership, not tenure, anchors residents" },
+    { dimension: "Internal differentiation", quant: "Typology k = 2: In conflict 57.3% / Reconciled 42.7%", qual: "Interview portraits map onto both poles", status: "full", note: "Polarised attitudes argue against a single linear Irridex stage" }
+  ],
+  instruments: [
+    { title: "Instrument 01 · Screening Battery", caption: "Verifying permanent residency, tenure duration, and central district assignment.", src: "./krakow/questionnaire-opening.png" },
+    { title: "Instrument 02 · Cost Block C", caption: "5-point Likert items measuring spatial, economic, and social hypertrophy.", src: "./krakow/questionnaire-cost-block.png" }
+  ]
+};

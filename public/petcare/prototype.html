@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetCare: Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-stage: #E6E8EC;
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1EEE7;
+      --bg-sage: #EAF0EB;
+      --bg-butter: #F6E89E;
+      --ink: #181715;
+      --ink-muted: #5C5850;
+      --border: rgba(24, 23, 21, 0.08);
+      --border-strong: rgba(24, 23, 21, 0.16);
+      --action-bg: #181715;
+      --action-fg: #FFFFFF;
+      --shadow-sm: 0 2px 8px -1px rgba(24,23,21,0.06), 0 1px 2px rgba(24,23,21,0.03);
+      --shadow-card: 0 6px 18px -4px rgba(24,23,21,0.07), 0 20px 42px -16px rgba(24,23,21,0.13);
+      --shadow-btn: 0 8px 20px -6px rgba(24,23,21,0.26), 0 2px 4px rgba(24,23,21,0.08);
+      --shadow-phone: 0 32px 72px -18px rgba(24,23,21,0.24), 0 0 0 1px rgba(24,23,21,0.07);
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .phone.dark {
+      --bg-canvas: #131311;
+      --bg-surface: #1C1B18;
+      --bg-subtle: #24231F;
+      --bg-sage: #1D2620;
+      --bg-butter: #3A3319;
+      --ink: #F5F3EE;
+      --ink-muted: #A8A398;
+      --border: rgba(245, 243, 238, 0.10);
+      --border-strong: rgba(245, 243, 238, 0.22);
+      --action-bg: #F5F3EE;
+      --action-fg: #131311;
+      --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.4);
+      --shadow-card: 0 6px 18px -4px rgba(0,0,0,0.45), 0 20px 42px -16px rgba(0,0,0,0.65);
+      --shadow-btn: 0 8px 20px -6px rgba(0,0,0,0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input { font-family: inherit; color: inherit; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-stage);
+      color: #181715;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      gap: 48px;
+      flex-wrap: wrap;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Side panel (outside phone) */
+    .panel {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .panel h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 42px;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+    }
+    .panel p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #5C5850;
+    }
+    .panel-group {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(24,23,21,0.08);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 16px -4px rgba(24,23,21,0.06);
+    }
+    .panel-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #5C5850;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sim-btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(24,23,21,0.14);
+      background: #FFFFFF;
+      color: #181715;
+      cursor: pointer;
+    }
+    .sim-btn.active {
+      background: #181715;
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    /* Phone Shell */
+    .phone {
+      width: 393px;
+      height: 852px;
+      border-radius: 44px;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      box-shadow: var(--shadow-phone);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    }
+    .phone > * { position: relative; z-index: 1; }
+
+    .statusbar {
+      height: 44px;
+      padding: 14px 26px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .statusbar span:last-child { font-size: 12px; color: var(--ink-muted); }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 22px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+      animation: fadeUp 0.2s ease;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Splash */
+    .splash-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 100px 32px 84px;
+    }
+    .splash-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    .splash-title {
+      font-family: var(--font-serif);
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .splash-img {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2.2px solid rgba(24,23,21,0.14);
+      border-top-color: #181715;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Welcome */
+    .welcome-wrap {
+      flex: 1;
+      padding: 14px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    .welcome-art {
+      width: 100%;
+      height: 300px;
+      object-fit: contain;
+      display: block;
+    }
+    .serif-h1 {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    .sub-copy {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Inputs & Buttons */
+    .field-input {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      padding: 0 16px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--ink); }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 999px;
+      border: none;
+      background: var(--action-bg);
+      color: var(--action-fg);
+      box-shadow: var(--shadow-btn);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .comp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .comp-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .figa-pic {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      object-fit: cover;
+      box-shadow: var(--shadow-sm);
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+    .circle-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mono-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ink);
+      opacity: 0.75;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card.sage {
+      background: var(--bg-sage);
+      border-color: transparent;
+    }
+    .glass-badge {
+      align-self: flex-start;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(246,232,158,0.72) 100%);
+      border: 1px solid rgba(209, 184, 82, 0.45);
+      box-shadow: 0 2px 8px rgba(24,23,21,0.08);
+      color: #181715;
+    }
+    .phone.dark .glass-badge {
+      background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(58,51,25,0.75) 100%);
+      border-color: rgba(245, 226, 122, 0.35);
+      color: #F5E27A;
+    }
+    .unc-box {
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .unc-box strong { display: block; font-size: 13.5px; }
+    .unc-box span { display: block; font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Timeline */
+    .tl-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .tl-time {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding-top: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .tl-card.sage { background: var(--bg-sage); border-color: transparent; }
+    .tl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tl-meta { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+    /* Bottom note */
+    .bottom-note {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .bottom-note strong { display: block; font-size: 12.5px; }
+    .bottom-note-text span { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .note-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--bg-butter);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .note-mark svg { display: block; }
+
+    /* Subnav & Segmented */
+    .sub-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .seg-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .seg-btn {
+      height: 42px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--action-bg);
+      color: var(--action-fg);
+    }
+
+    .choice-card {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      color: var(--ink);
+    }
+    .choice-card.selected {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--ink);
+    }
+    .choice-card strong { display: block; font-size: 15px; }
+    .choice-card span { display: block; font-size: 12.5px; color: var(--ink-muted); margin-top: 3px; }
+
+    /* Floating Dock */
+    .dock-wrap {
+      position: absolute;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .dock {
+      pointer-events: auto;
+      display: inline-flex;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+    }
+    .dock button {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .dock button.active {
+      background: var(--action-bg);
+      color: var(--action-fg);
+    }
+
+    .toast {
+      position: absolute;
+      top: 56px;
+      left: 22px;
+      right: 22px;
+      background: var(--action-bg);
+      color: var(--action-fg);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+      z-index: 20;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <aside class="panel">
+    <div>
+      <h1>PetCare Prototype</h1>
+      <p>Interactive browser prototype. Click through the full flow from Splash and Sign-in to Today, Dose reporting, Observations, History, Settings, and Vet Summary.</p>
+    </div>
+
+    <div class="panel-group">
+      <span class="panel-label">Jump to screen</span>
+      <div class="chip-row">
+        <button class="sim-btn" onclick="go('splash')">Splash</button>
+        <button class="sim-btn" onclick="go('welcome')">Sign in</button>
+        <button class="sim-btn" onclick="go('code')">6-digit code</button>
+        <button class="sim-btn" onclick="go('today')">Today</button>
+        <button class="sim-btn" onclick="go('details')">Dose details</button>
+        <button class="sim-btn" onclick="go('report')">Report</button>
+        <button class="sim-btn" onclick="go('observation')">Observation</button>
+        <button class="sim-btn" onclick="go('history')">History</button>
+        <button class="sim-btn" onclick="go('settings')">Settings</button>
+        <button class="sim-btn" onclick="go('vet')">Vet summary</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <span class="panel-label">Simulation controls</span>
+      <div class="chip-row">
+        <button class="sim-btn" onclick="goBack()">‹ Back 1 screen</button>
+        <button class="sim-btn" id="btn-offline" onclick="toggleOffline()">Offline mode: Off</button>
+        <button class="sim-btn" onclick="resetDemo()">Reset demo</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="phone" id="phone"></main>
+
+  <script>
+    const state = {
+      screen: 'splash',
+      navStack: [],
+      theme: 'light', // pre-login stays light
+      offline: false,
+      doseStatus: 'unrecorded', // 'unrecorded' | 'reported' | 'observation' | 'pending'
+      doseTime: '18:16',
+      obsChoice: 'Not sure if given',
+      toast: null,
+      history: [
+        { title: 'Recovery tablets', meta: 'Sam reported given at 08:03 (added 08:05)' },
+        { title: 'Digestive support (25 Oct)', meta: 'Sam updated time from 19:45 to 20:10. Original kept.' },
+        { title: 'Recovery tablets (25 Oct)', meta: 'Alex noted: spit out half tablet (added 08:22)' }
+      ]
+    };
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { state.toast = null; render(); }, 2200);
+    }
+
+    function go(screen, pushHistory = true) {
+      if (pushHistory && state.screen && state.screen !== screen) {
+        state.navStack.push(state.screen);
+      }
+      state.screen = screen;
+      if (screen === 'splash' || screen === 'welcome' || screen === 'code') {
+        state.theme = 'light'; // Pre-login always light
+      }
+      render();
+      if (screen === 'splash') {
+        setTimeout(() => { if (state.screen === 'splash') go('welcome'); }, 1400);
+      }
+    }
+
+    function goBack() {
+      if (state.navStack.length > 0) {
+        const prev = state.navStack.pop();
+        go(prev, false);
+      } else {
+        go('today', false);
+      }
+    }
+
+    function setTheme(mode) {
+      state.theme = mode;
+      render();
+    }
+
+    function toggleOffline() {
+      state.offline = !state.offline;
+      document.getElementById('btn-offline').textContent = `Offline mode: ${state.offline ? 'On' : 'Off'}`;
+      document.getElementById('btn-offline').classList.toggle('active', state.offline);
+      render();
+    }
+
+    function resetDemo() {
+      state.doseStatus = 'unrecorded';
+      state.offline = false;
+      state.theme = 'light';
+      state.navStack = [];
+      state.history = [
+        { title: 'Recovery tablets', meta: 'Sam reported given at 08:03 (added 08:05)' },
+        { title: 'Digestive support (25 Oct)', meta: 'Sam updated time from 19:45 to 20:10. Original kept.' },
+        { title: 'Recovery tablets (25 Oct)', meta: 'Alex noted: spit out half tablet (added 08:22)' }
+      ];
+      document.getElementById('btn-offline').textContent = 'Offline mode: Off';
+      document.getElementById('btn-offline').classList.remove('active');
+      go('splash', false);
+    }
+
+    function saveReport() {
+      state.doseStatus = state.offline ? 'pending' : 'reported';
+      state.history.unshift({
+        title: 'Recovery tablets',
+        meta: `Alex reported given at ${state.doseTime} (added 18:17)`
+      });
+      go('today');
+      showToast(state.offline ? 'Saved locally on this phone' : 'Report saved to shared record');
+    }
+
+    function saveObservation() {
+      state.doseStatus = 'observation';
+      state.history.unshift({
+        title: 'Recovery tablets',
+        meta: `Alex noted: ${state.obsChoice.toLowerCase()} (added 18:17)`
+      });
+      go('today');
+      showToast('Observation recorded');
+    }
+
+    function dock(active) {
+      return `
+        <div class="dock-wrap">
+          <div class="dock">
+            <button class="${active === 'today' ? 'active' : ''}" onclick="go('today')">Today</button>
+            <button class="${active === 'history' ? 'active' : ''}" onclick="go('history')">History</button>
+          </div>
+        </div>`;
+    }
+
+    function noteHtml(title, sub) {
+      return `
+        <div class="bottom-note">
+          <div class="bottom-note-text"><strong>${title}</strong><span>${sub}</span></div>
+          <span class="note-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 20.5C7 17.2 4 13.5 4 9.2C4 6.3 6.2 4 9 4C10.6 4 11.4 4.8 12 5.7C12.6 4.8 13.4 4 15 4C17.8 4 20 6.3 20 9.2C20 13.5 17 17.2 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+        </div>`;
+    }
+
+    function render() {
+      const phone = document.getElementById('phone');
+      const useDark = state.theme === 'dark' && !['splash', 'welcome', 'code'].includes(state.screen);
+      phone.className = `phone ${useDark ? 'dark' : ''}`;
+
+      const toastHtml = state.toast ? `<div class="toast">${state.toast}</div>` : '';
+      const gearSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+      if (state.screen === 'splash') {
+        phone.innerHTML = `
+          <div class="splash-wrap" onclick="go('welcome')" style="cursor:pointer;">
+            <div></div>
+            <div class="splash-center">
+              <div class="splash-title">PetCare</div>
+              <img class="splash-img" src="assets/welcome-art.png" alt="PetCare illustration" />
+            </div>
+            <div class="spinner" aria-label="Loading"></div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'welcome') {
+        phone.innerHTML = `
+          <div class="statusbar"><span>18:15</span><span>PetCare</span></div>
+          <div class="welcome-wrap">
+            <div class="wordmark">PetCare</div>
+            <img class="welcome-art" src="assets/welcome-art.png" alt="Two caregivers framing a resting terrier" />
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <h2 class="serif-h1">Care, together.</h2>
+                <p class="sub-copy">A shared medication record for the people looking after your pet.</p>
+              </div>
+              <input class="field-input" type="email" value="alex@home.example" aria-label="Email" />
+              <button class="btn-primary" onclick="go('code')">Send 6-digit code</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'code') {
+        phone.innerHTML = `
+          <div class="statusbar"><span>18:15</span><span>PetCare</span></div>
+          <div class="screen" style="padding-bottom:32px;">
+            <button class="back-btn" style="align-self:flex-start;" onclick="go('welcome')">‹ Back</button>
+            <div class="wordmark">PetCare</div>
+            <div>
+              <h2 class="serif-h1">Check your email</h2>
+              <p class="sub-copy">Enter the 6-digit code sent to alex@home.example to open Figa's shared record.</p>
+            </div>
+            <input class="field-input" type="text" value="482 910" aria-label="6-digit code" style="font-size:20px; letter-spacing:0.06em;" />
+            <button class="btn-primary" onclick="go('today')">Verify and continue</button>
+            <button class="btn-secondary" onclick="showToast('New code sent')">Send a new code</button>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'today') {
+        let focalHtml = '';
+        if (state.doseStatus === 'unrecorded') {
+          focalHtml = `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="glass-badge">18:00 Next dose</span>
+                <span style="font-size:12px; font-weight:600; color:var(--ink-muted);">1 tablet</span>
+              </div>
+              <div style="font-size:25px; font-weight:700; letter-spacing:-0.02em;">Recovery tablets</div>
+              <div class="unc-box">
+                <strong>No report recorded</strong>
+                <span>No entry does not mean a missed dose.</span>
+              </div>
+              <button class="btn-primary" onclick="go('details')">View 18:00 dose</button>
+            </div>`;
+        } else if (state.doseStatus === 'reported' || state.doseStatus === 'pending') {
+          const isPend = state.doseStatus === 'pending';
+          focalHtml = `
+            <div class="card sage">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-pill">${isPend ? '18:00 Pending sync' : '18:00 Reported as given'}</span>
+                <span style="font-size:12px; font-weight:700;">Alex</span>
+              </div>
+              <div style="font-size:25px; font-weight:700; letter-spacing:-0.02em;">Recovery tablets</div>
+              <div class="tl-meta" style="font-size:13px;">Reported given at ${state.doseTime} (added 18:17). ${isPend ? 'Saved on this phone.' : 'Visible to Sam.'}</div>
+              <button class="btn-secondary" onclick="go('details')">View or correct entry</button>
+            </div>`;
+        } else {
+          focalHtml = `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-pill">18:00 Observation</span>
+                <span style="font-size:12px; font-weight:700;">Alex</span>
+              </div>
+              <div style="font-size:25px; font-weight:700; letter-spacing:-0.02em;">Recovery tablets</div>
+              <div class="unc-box">
+                <strong>${state.obsChoice}</strong>
+                <span>Recorded at 18:17. Ingestion not confirmed.</span>
+              </div>
+              <button class="btn-secondary" onclick="go('details')">View or update observation</button>
+            </div>`;
+        }
+
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="comp-head">
+              <div class="comp-left">
+                <img class="figa-pic" src="assets/figa.png" alt="Figa" />
+                <div>
+                  <div style="font-family:var(--font-serif); font-size:40px; line-height:0.94; letter-spacing:-0.02em;">Figa</div>
+                  <div style="font-size:12.5px; color:var(--ink-muted); margin-top:4px;">Alex &amp; Sam, Care together</div>
+                </div>
+              </div>
+              <div class="head-actions">
+                <button class="circle-btn" title="Alex" onclick="go('settings')"><img src="assets/alex-avatar.jpg" alt="Alex" /></button>
+                <button class="circle-btn" title="Settings" onclick="go('settings')">${gearSvg}</button>
+              </div>
+            </div>
+
+            <div class="meta-strip">
+              <span style="font-size:13.5px; font-weight:600;">Monday, 26 Oct</span>
+              <span class="mono-pill"><span class="dot"></span> ${state.offline ? 'Offline (1 pending)' : 'Synced 18:16'}</span>
+            </div>
+
+            ${focalHtml}
+
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.04em; color:var(--ink-muted);">DAY SCHEDULE</div>
+
+            <div class="tl-row">
+              <div class="tl-time">08:00</div>
+              <div class="tl-card sage" onclick="go('history')">
+                <div class="tl-top"><strong>Recovery tablets</strong><span class="mono-pill" style="padding:3px 9px;">Reported</span></div>
+                <div class="tl-meta">Sam reported at 08:03</div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">20:00</div>
+              <div class="tl-card" onclick="go('details')">
+                <div class="tl-top"><strong>Digestive support</strong><span class="mono-pill" style="padding:3px 9px;">Scheduled</span></div>
+                <div class="tl-meta">Planned for later today</div>
+              </div>
+            </div>
+
+            ${noteHtml('Care note', 'Morning walk 07:30, appetite normal (Sam)')}
+          </div>
+          ${dock('today')}`;
+        return;
+      }
+
+      if (state.screen === 'details') {
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="sub-nav">
+              <button class="back-btn" onclick="goBack()">‹ Today</button>
+            </div>
+            <div>
+              <h2 class="serif-h1">Recovery tablets</h2>
+              <p class="sub-copy">Last refreshed 26 Oct, 18:16</p>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="tl-card"><span style="font-size:11.5px; font-weight:700; color:var(--ink-muted);">SCHEDULED</span><strong>18:00, 26 Oct</strong></div>
+              <div class="tl-card"><span style="font-size:11.5px; font-weight:700; color:var(--ink-muted);">PLANNED AMOUNT</span><strong>1 tablet</strong></div>
+            </div>
+            <div class="card" style="gap:12px;">
+              <div class="unc-box">
+                <strong>No report recorded</strong>
+                <span>No entry does not tell us whether the medication was given.</span>
+              </div>
+              <button class="btn-primary" onclick="go('report')">Report medication</button>
+              <button class="btn-secondary" onclick="go('observation')">Record uncertainty or observation</button>
+            </div>
+            <button class="tl-card" style="flex-direction:row; justify-content:space-between; align-items:center;" onclick="go('history')">
+              <strong>View shared history</strong><span>›</span>
+            </button>
+            ${noteHtml('Shared with Sam', 'Both caregivers see updates and corrections.')}
+          </div>
+          ${dock('today')}`;
+        return;
+      }
+
+      if (state.screen === 'report') {
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="sub-nav">
+              <button class="back-btn" onclick="goBack()">‹ Dose details</button>
+            </div>
+            <div>
+              <h2 class="serif-h1">Report medication</h2>
+              <p class="sub-copy">Recovery tablets, 18:00, 1 tablet</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13.5px; font-weight:600;">Reporting as</span>
+              <span class="mono-pill">Alex (Caregiver)</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <label style="font-size:13px; font-weight:700;">Given at</label>
+              <input class="field-input" type="text" value="26 Oct, ${state.doseTime}" onchange="state.doseTime=this.value.split(',').pop().trim()" />
+              <p class="sub-copy" style="margin-top:0; font-size:12.5px;">Time added is recorded separately when saved.</p>
+            </div>
+            <button class="btn-primary" onclick="saveReport()">Save report</button>
+            <button class="btn-secondary" onclick="go('today'); showToast('Draft kept on this device')">Pause &amp; keep draft</button>
+            ${noteHtml('Audit-safe record', 'Original entries stay preserved in history.')}
+          </div>
+          ${dock('today')}`;
+        return;
+      }
+
+      if (state.screen === 'observation') {
+        const opts = [
+          { t: 'Not sure if given', s: 'Keep the entry open without assuming it was missed.' },
+          { t: 'Spit out or vomited', s: 'Record what happened without confirming a full dose.' },
+          { t: 'Partial dose given', s: 'Note that only part of the tablet was taken.' }
+        ];
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="sub-nav">
+              <button class="back-btn" onclick="goBack()">‹ Dose details</button>
+            </div>
+            <div>
+              <h2 class="serif-h1">Record observation</h2>
+              <p class="sub-copy">Recovery tablets, 18:00, 1 tablet</p>
+            </div>
+            ${opts.map(o => `
+              <button class="choice-card ${state.obsChoice === o.t ? 'selected' : ''}" onclick="state.obsChoice='${o.t}'; render();">
+                <strong>${o.t}</strong><span>${o.s}</span>
+              </button>
+            `).join('')}
+            <button class="btn-primary" onclick="saveObservation()">Continue</button>
+            ${noteHtml('Explicit uncertainty', 'Observations never count as confirmed ingestion.')}
+          </div>
+          ${dock('today')}`;
+        return;
+      }
+
+      if (state.screen === 'history') {
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="sub-nav">
+              <button class="back-btn" onclick="goBack()">‹ Back</button>
+            </div>
+            <div>
+              <h2 class="serif-h1">Shared history</h2>
+              <p class="sub-copy">Every report and correction stays visible to Alex &amp; Sam.</p>
+            </div>
+            ${state.history.map(h => `
+              <div class="tl-card">
+                <div class="tl-top"><strong>${h.title}</strong></div>
+                <div class="tl-meta">${h.meta}</div>
+              </div>
+            `).join('')}
+            <button class="btn-secondary" onclick="go('vet')">Open 7-day Vet summary</button>
+          </div>
+          ${dock('history')}`;
+        return;
+      }
+
+      if (state.screen === 'settings') {
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="sub-nav">
+              <button class="back-btn" onclick="goBack()">‹ Today</button>
+            </div>
+            <h2 class="serif-h1">Settings</h2>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <span style="font-size:12px; font-weight:700; color:var(--ink-muted);">APPEARANCE</span>
+              <div class="seg-wrap">
+                <button class="seg-btn" onclick="setTheme('light')">System</button>
+                <button class="seg-btn ${state.theme === 'light' ? 'active' : ''}" onclick="setTheme('light')">Light</button>
+                <button class="seg-btn ${state.theme === 'dark' ? 'active' : ''}" onclick="setTheme('dark')">Dark</button>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <span style="font-size:12px; font-weight:700; color:var(--ink-muted);">SHARED CARE</span>
+              <div class="tl-card"><strong>Signed in as Alex</strong><span class="tl-meta">alex@home.example</span></div>
+              <div class="tl-card"><strong>Co-caregiver: Sam</strong><span class="tl-meta">Shared access to Figa's schedule</span></div>
+              <div class="tl-card"><strong>Pet profile: Figa</strong><span class="tl-meta">Recovery plan, 3 scheduled doses</span></div>
+            </div>
+            <button class="btn-secondary" onclick="go('welcome')">Sign out</button>
+          </div>
+          ${dock('today')}`;
+        return;
+      }
+
+      if (state.screen === 'vet') {
+        phone.innerHTML = `
+          ${toastHtml}
+          <div class="statusbar"><span>18:16</span><span>PetCare</span></div>
+          <div class="screen">
+            <div class="sub-nav">
+              <button class="back-btn" onclick="goBack()">‹ History</button>
+            </div>
+            <div>
+              <h2 class="serif-h1">Vet summary</h2>
+              <p class="sub-copy">7-day caregiver record for Figa (20 to 26 Oct).</p>
+            </div>
+            <div class="card">
+              <div><strong>Recovery tablets</strong><p class="sub-copy" style="margin-top:2px;">13 reported, 1 observation (spit out)</p></div>
+              <div><strong>Digestive support</strong><p class="sub-copy" style="margin-top:2px;">6 reported, 1 scheduled today</p></div>
+              <div><strong>Caregivers</strong><p class="sub-copy" style="margin-top:2px;">Alex &amp; Sam (shared log)</p></div>
+            </div>
+            <button class="btn-primary" onclick="showToast('Vet summary PDF prepared')">Export PDF for vet</button>
+            ${noteHtml('Read-only export', 'Reflects caregiver reports, not clinical verification.')}
+          </div>
+          ${dock('history')}`;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

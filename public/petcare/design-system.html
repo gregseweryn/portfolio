@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetCare: Visual Language &amp; Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-stage: #E6E8EC;
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1EEE7;
+      --bg-sage: #EAF0EB;
+      --bg-butter: #F6E89E;
+      --ink: #181715;
+      --ink-muted: #5C5850;
+      --border: rgba(24, 23, 21, 0.08);
+      --border-strong: rgba(24, 23, 21, 0.16);
+      --shadow-sm: 0 2px 8px -1px rgba(24,23,21,0.05), 0 1px 2px rgba(24,23,21,0.03);
+      --shadow-card: 0 6px 18px -4px rgba(24,23,21,0.06), 0 24px 48px -18px rgba(24,23,21,0.12);
+      --shadow-btn: 0 8px 20px -6px rgba(24,23,21,0.26);
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-stage: #0B0B0A;
+      --bg-canvas: #131311;
+      --bg-surface: #1C1B18;
+      --bg-subtle: #24231F;
+      --bg-sage: #1D2620;
+      --bg-butter: #3A3319;
+      --ink: #F5F3EE;
+      --ink-muted: #A8A398;
+      --border: rgba(245, 243, 238, 0.10);
+      --border-strong: rgba(245, 243, 238, 0.22);
+      --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.4);
+      --shadow-card: 0 8px 24px -4px rgba(0,0,0,0.5), 0 24px 52px -18px rgba(0,0,0,0.65);
+      --shadow-btn: 0 8px 20px -6px rgba(0,0,0,0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-stage);
+      color: var(--ink);
+      padding: 48px 32px 96px;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .board {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      border-radius: 36px;
+      padding: 56px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle paper grain */
+    .board::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.32;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    }
+    .board > * { position: relative; z-index: 1; }
+
+    /* Header */
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .hero-head h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 64px;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      max-width: 720px;
+    }
+
+    .hero-head p {
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 580px;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      gap: 4px;
+    }
+    .theme-btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .theme-btn.active {
+      background: var(--ink);
+      color: var(--bg-canvas);
+    }
+
+    /* Sections */
+    .section {
+      padding-top: 48px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 36px;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    /* 1. Brand & Principles Bento */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 20px;
+    }
+    .art-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .art-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: var(--bg-canvas);
+      border-radius: 20px;
+    }
+    [data-theme="dark"] .art-preview { background: #EDEAE2; }
+    .art-preview img {
+      height: 210px;
+      width: auto;
+      object-fit: contain;
+    }
+    .tile-caption strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .tile-caption span {
+      display: block;
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .principle-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .principle-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .principle-card p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* 2. Color Story */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    .swatch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .swatch-fill {
+      height: 128px;
+      border-radius: 16px;
+      border: 1px solid rgba(24,23,21,0.06);
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .swatch-info strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .swatch-info span {
+      display: block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    /* 3. Typography Pairing */
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .type-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .type-sample-serif {
+      font-family: var(--font-serif);
+      font-size: 72px;
+      line-height: 0.94;
+      letter-spacing: -0.025em;
+    }
+    .type-sample-sans {
+      font-family: var(--font-sans);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .type-scale {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .scale-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+    }
+    .scale-row span { color: var(--ink-muted); }
+
+    /* 4. Signature Components */
+    .comp-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.85fr;
+      gap: 20px;
+    }
+    .comp-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .comp-stage {
+      background: var(--bg-canvas);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Specimen UI elements */
+    .glass-badge {
+      align-self: flex-start;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(246,232,158,0.72) 100%);
+      border: 1px solid rgba(209, 184, 82, 0.45);
+      box-shadow: 0 2px 8px rgba(24,23,21,0.08);
+      color: #181715;
+      backdrop-filter: blur(10px);
+    }
+    [data-theme="dark"] .glass-badge {
+      background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(58,51,25,0.75) 100%);
+      border-color: rgba(245, 226, 122, 0.35);
+      color: #F5E27A;
+    }
+
+    .unc-box {
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .unc-box strong { display: block; font-size: 13.5px; }
+    .unc-box span { display: block; font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    .mono-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .mini-row {
+      background: var(--bg-sage);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mini-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mini-row-top strong { font-size: 14px; }
+    .mini-row small { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+    .avatar-pair {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .av-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      object-fit: cover;
+      box-shadow: var(--shadow-sm);
+    }
+    .av-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      object-fit: cover;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+    .dock-demo {
+      align-self: flex-start;
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+      gap: 4px;
+    }
+    .dock-demo span {
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .dock-demo span.on {
+      background: var(--ink);
+      color: var(--bg-canvas);
+    }
+
+    @media (max-width: 1080px) {
+      .brand-grid, .type-grid, .comp-grid { grid-template-columns: 1fr; }
+      .palette-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header class="hero-head">
+      <div>
+        <div class="wordmark">PetCare</div>
+        <h1>A calm visual language for shared pet care.</h1>
+        <p>Designed around real caregiver moments: early mornings, uncertain doses, and two people coordinating without clinical coldness or visual noise.</p>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Theme preview">
+        <button class="theme-btn active" id="t-light" onclick="setTheme('light')">Light</button>
+        <button class="theme-btn" id="t-dark" onclick="setTheme('dark')">Dark</button>
+      </div>
+    </header>
+
+    <!-- 1. BRAND & PRINCIPLES -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Identity &amp; Design Principles</h2>
+        <p>Every visual decision protects clarity under stress while keeping the warmth of a home routine.</p>
+      </div>
+      <div class="brand-grid">
+        <div class="art-tile">
+          <div class="art-preview">
+            <img src="assets/welcome-art.png" alt="Editorial illustration of two caregivers framing a sleeping dog" />
+          </div>
+          <div class="tile-caption">
+            <strong>Editorial warmth over clinical authority</strong>
+            <span>Fine ink linework and sunbeam accents replace medical crosses, pills, and bright hospital greens.</span>
+          </div>
+        </div>
+        <div class="principles-grid">
+          <div class="principle-card">
+            <h3>Explicit uncertainty</h3>
+            <p>An empty entry never implies a missed dose. Uncertainty is treated as a first-class, neutral state rather than an error.</p>
+          </div>
+          <div class="principle-card">
+            <h3>Separate provenance</h3>
+            <p>When a dose was given and when it was logged stay visually distinct, so late entries never rewrite reality.</p>
+          </div>
+          <div class="principle-card">
+            <h3>Monochrome status discipline</h3>
+            <p>Calm hairline pills and subtle surface shifts replace rainbow status badges, keeping attention on the next action.</p>
+          </div>
+          <div class="principle-card">
+            <h3>Light first, Dark by choice</h3>
+            <p>Onboarding stays sunlit and approachable. After sign-in, caregivers can switch to a low-glare Dark mode for night checks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COLOR STORY -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Color Story</h2>
+        <p>Five intentional tones drawn from warm paper, charcoal ink, morning light, and botanical calm.</p>
+      </div>
+      <div class="palette-grid">
+        <div class="swatch-card">
+          <div class="swatch-fill" style="background:#F7F5F0; color:#181715;">#F7F5F0</div>
+          <div class="swatch-info">
+            <strong>Warm Alabaster</strong>
+            <span>Primary paper canvas. Softens screen glare during early-morning checks.</span>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-fill" style="background:#181715; color:#F5F3EE;">#181715</div>
+          <div class="swatch-info">
+            <strong>Charcoal Ink</strong>
+            <span>High-contrast typography and primary actions with effortless readability.</span>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-fill" style="background:#F6E89E; color:#181715;">#F6E89E</div>
+          <div class="swatch-info">
+            <strong>Butter Sunbeam</strong>
+            <span>Companion warmth from Figa's portrait and next-dose glass highlight.</span>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-fill" style="background:#EAF0EB; color:#2B5237;">#EAF0EB</div>
+          <div class="swatch-info">
+            <strong>Botanical Sage</strong>
+            <span>Quiet settled surface for reported doses, without clinical green checkmarks.</span>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-fill" style="background:#131311; color:#F5F3EE;">#131311</div>
+          <div class="swatch-info">
+            <strong>Obsidian Night</strong>
+            <span>Optional post-login dark surface for late-evening medication checks.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TYPOGRAPHY PAIRING -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Typography Pairing</h2>
+        <p>An editorial serif voice for the pet and screen titles, paired with a crisp geometric sans for schedules and times.</p>
+      </div>
+      <div class="type-grid">
+        <div class="type-card">
+          <div>
+            <div class="type-sample-serif">Care, together.</div>
+          </div>
+          <div class="type-scale">
+            <div class="scale-row"><strong>Instrument Serif</strong><span>Display &amp; Pet Name</span></div>
+            <div class="scale-row"><strong>40–48 px</strong><span>Screen titles &amp; Figa header</span></div>
+            <div class="scale-row"><strong>26–32 px</strong><span>PetCare wordmark</span></div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div>
+            <div class="type-sample-sans">08:00 &nbsp; 18:00 &nbsp; 20:00</div>
+          </div>
+          <div class="type-scale">
+            <div class="scale-row"><strong>Plus Jakarta Sans</strong><span>UI, Actions &amp; Timestamps</span></div>
+            <div class="scale-row"><strong>Tabular numerals</strong><span>Aligned schedule &amp; log times</span></div>
+            <div class="scale-row"><strong>14–16 px body</strong><span>WCAG AA contrast &amp; 48 px targets</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SIGNATURE COMPONENTS -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Signature Components</h2>
+        <p>Tactile cards, glass highlights, and human portraits that make shared care feel personal.</p>
+      </div>
+      <div class="comp-grid">
+        <div class="comp-tile">
+          <div class="comp-stage">
+            <span class="glass-badge">18:00 Next dose</span>
+            <strong style="font-size:21px; letter-spacing:-0.02em;">Recovery tablets</strong>
+            <div class="unc-box">
+              <strong>No report recorded</strong>
+              <span>No entry does not mean a missed dose.</span>
+            </div>
+          </div>
+          <div class="tile-caption">
+            <strong>Focal Dose Card &amp; Glass Highlight</strong>
+            <span>Frosted butter highlight draws the eye to the upcoming dose while keeping uncertainty calm.</span>
+          </div>
+        </div>
+
+        <div class="comp-tile">
+          <div class="comp-stage">
+            <div class="mini-row">
+              <div class="mini-row-top">
+                <strong>Recovery tablets</strong>
+                <span class="mono-pill">Reported</span>
+              </div>
+              <small>Sam reported at 08:03 (added 08:05)</small>
+            </div>
+            <div class="mini-row" style="background: var(--bg-surface); border: 1px solid var(--border);">
+              <div class="mini-row-top">
+                <strong>Digestive support</strong>
+                <span class="mono-pill">Scheduled</span>
+              </div>
+              <small>Planned for later today</small>
+            </div>
+          </div>
+          <div class="tile-caption">
+            <strong>Monochrome Schedule Rows</strong>
+            <span>Clear distinction between a settled caregiver report and an upcoming scheduled dose.</span>
+          </div>
+        </div>
+
+        <div class="comp-tile">
+          <div class="comp-stage" style="gap: 18px;">
+            <div class="avatar-pair">
+              <img class="av-img" src="assets/figa.png" alt="Figa" />
+              <img class="av-circle" src="assets/alex-avatar.jpg" alt="Alex" />
+              <span class="mono-pill">Alex &amp; Sam</span>
+            </div>
+            <div class="dock-demo">
+              <span class="on">Today</span>
+              <span>History</span>
+            </div>
+          </div>
+          <div class="tile-caption">
+            <strong>Human Presence &amp; Floating Dock</strong>
+            <span>Real portraits anchor who is caring for whom, paired with a compact two-tab pill dock.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function setTheme(mode) {
+      document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+      document.getElementById('t-light').classList.toggle('active', mode === 'light');
+      document.getElementById('t-dark').classList.toggle('active', mode === 'dark');
+    }
+  </script>
+</body>
+</html>
