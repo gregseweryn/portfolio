@@ -1141,10 +1141,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
       ${p.id === "krakow-touristification" ? `
         <div class="grid" style="margin-top:64px;border-top:2px solid var(--ink);padding-top:40px;">
-          <p class="col-1-3 t-micro">empirical dossier</p>
+          <p class="col-1-3 t-micro">ux personas &amp; synthesis</p>
           <div class="col-5-12">
-            <h2 class="t-h2">Interactive research evidence &amp; tables.</h2>
-            <p class="t-body" style="margin-top:12px;">Switch between quantitative tables, regression models, the 10-interview qualitative matrix, and joint synthesis.</p>
+            <h2 class="t-h2">Resident archetypes &amp; UX opportunities.</h2>
+            <p class="t-body t-editorial-prose" style="margin-top:12px;">synthesized directly from k-means clusters [n = 446] and 10 in-depth interviews. translating sociological patterns into concrete civic and product opportunities.</p>
           </div>
 
           <div class="col-full" style="margin-top:24px;border:2px solid var(--ink);padding:20px;background:var(--paper);">
@@ -1152,7 +1152,76 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <p class="t-lead t-editorial-prose" style="margin-top:8px;">residents agree most on housing and price pressure [88.1% rents, uniform across districts], while noise and cultural displacement follow a clear spatial gradient. property ownership, not length of residence, anchors residents from leaving.</p>
           </div>
 
-          <div class="col-full" style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+          <div class="col-full persona-grid" style="margin-top:20px;">
+            ${KRAKOW_THESIS_DATA.personas.map(per => {
+              const rows = per.avatar.rows;
+              const pal = per.avatar.pal;
+              const rects = rows.map((row, ry) =>
+                Array.from(row).map((ch, rx) => {
+                  const idx = Number(ch);
+                  return `<rect x="${rx}" y="${ry}" width="1.02" height="1.02" fill="${pal[idx] || pal[0]}"/>`;
+                }).join("")
+              ).join("");
+              return `
+                <article class="persona-card">
+                  <div style="display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:12px;">
+                    <svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel portrait of ${esc(per.name)}" style="flex-shrink:0;border:2px solid var(--ink);background:${pal[0]};">${rects}</svg>
+                    <div style="min-width:0;">
+                      <span class="t-micro">${esc(per.code)}</span>
+                      <h3 class="t-h2" style="margin-top:2px;">${esc(per.name)}</h3>
+                      <span class="t-micro" style="display:inline-block;margin-top:6px;padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);">${esc(per.cluster)}</span>
+                    </div>
+                  </div>
+                  <p class="t-small t-editorial-prose">${esc(per.context)}</p>
+                  <div>
+                    <p class="t-micro">goals</p>
+                    <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
+                      ${per.goals.map(g => `<li>· ${esc(g)}</li>`).join("")}
+                    </ul>
+                  </div>
+                  <div>
+                    <p class="t-micro">frustrations</p>
+                    <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
+                      ${per.frustrations.map(f => `<li>· ${esc(f)}</li>`).join("")}
+                    </ul>
+                  </div>
+                  <blockquote style="margin:0;margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);" class="t-micro t-editorial-prose">${esc(per.quote)}</blockquote>
+                </article>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="col-full" style="margin-top:28px;">
+            <p class="t-micro">from empirical findings to ux &amp; service opportunities [hmw synthesis]</p>
+            <table class="data-table responsive-table" style="margin-top:12px;">
+              <thead>
+                <tr>
+                  <th class="t-micro">empirical finding</th>
+                  <th class="t-micro">how might we</th>
+                  <th class="t-micro">service / product direction</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${KRAKOW_THESIS_DATA.uxOpportunities.map(op => `
+                  <tr>
+                    <td data-label="finding" class="t-small fw-600">${esc(op.finding)}</td>
+                    <td data-label="how might we" class="t-small t-editorial-prose">${esc(op.hmw)}</td>
+                    <td data-label="direction" class="t-small t-editorial-prose">${esc(op.direction)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:56px;border-top:2px solid var(--ink);padding-top:40px;">
+          <p class="col-1-3 t-micro">empirical dossier</p>
+          <div class="col-5-12">
+            <h2 class="t-h2">Interactive research evidence &amp; tables.</h2>
+            <p class="t-body t-editorial-prose" style="margin-top:12px;">explore the underlying quantitative tables, regression models, 10-interview coding matrix, and convergent joint display.</p>
+          </div>
+
+          <div class="col-full" style="margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
             ${KRAKOW_THESIS_DATA.metrics.map(m => `
               <div style="border:2px solid var(--ink);padding:16px;background:var(--sodium);">
                 <p class="t-micro">${esc(m.label)}</p>
@@ -1167,7 +1236,6 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <button type="button" class="chip-toggle t-small" data-tab="models" aria-pressed="false">02 · models &amp; typology</button>
             <button type="button" class="chip-toggle t-small" data-tab="qual" aria-pressed="false">03 · qualitative matrix</button>
             <button type="button" class="chip-toggle t-small" data-tab="joint" aria-pressed="false">04 · joint display &amp; instruments</button>
-            <button type="button" class="chip-toggle t-small" data-tab="ux" aria-pressed="false">05 · personas &amp; ux synthesis</button>
           </div>
 
           <div class="col-full" id="thesis-dossier-panel" style="margin-top:24px;"></div>
@@ -1427,7 +1495,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             renderDossier();
           });
         });
-      } else if (activeTab === "joint") {
+      } else {
         panel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
@@ -1477,70 +1545,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             openLightbox(btn.dataset.src!, btn.dataset.cap!);
           });
         });
-      } else {
-        panel.innerHTML = `
-          <div style="display:grid;gap:36px;">
-            <div>
-              <p class="t-micro">research-grounded resident archetypes [synthesized from k-means clusters + 10 idis]</p>
-              <div class="persona-grid" style="margin-top:12px;">
-                ${KRAKOW_THESIS_DATA.personas.map(per => `
-                  <article class="persona-card">
-                    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--ink);padding-bottom:8px;">
-                      <span class="t-micro">${esc(per.code)}</span>
-                      <span class="t-micro" style="padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);">${esc(per.cluster)}</span>
-                    </div>
-                    <h3 class="t-h2">${esc(per.name)}</h3>
-                    <p class="t-small t-editorial-prose">${esc(per.context)}</p>
-                    <div>
-                      <p class="t-micro">goals</p>
-                      <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
-                        ${per.goals.map(g => `<li>· ${esc(g)}</li>`).join("")}
-                      </ul>
-                    </div>
-                    <div>
-                      <p class="t-micro">frustrations</p>
-                      <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
-                        ${per.frustrations.map(f => `<li>· ${esc(f)}</li>`).join("")}
-                      </ul>
-                    </div>
-                    <blockquote style="margin:0;margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);" class="t-micro t-editorial-prose">${esc(per.quote)}</blockquote>
-                  </article>
-                `).join("")}
-              </div>
-            </div>
-
-            <div>
-              <p class="t-micro">from empirical findings to ux &amp; service opportunities [hmw synthesis]</p>
-              <table class="data-table responsive-table" style="margin-top:12px;">
-                <thead>
-                  <tr>
-                    <th class="t-micro">empirical finding</th>
-                    <th class="t-micro">how might we</th>
-                    <th class="t-micro">service / product direction</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${KRAKOW_THESIS_DATA.uxOpportunities.map(op => `
-                    <tr>
-                      <td data-label="finding" class="t-small fw-600">${esc(op.finding)}</td>
-                      <td data-label="how might we" class="t-small t-editorial-prose">${esc(op.hmw)}</td>
-                      <td data-label="direction" class="t-small t-editorial-prose">${esc(op.direction)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
       }
 
-      const tabOrder = ["quant", "models", "qual", "joint", "ux"];
+      const tabOrder = ["quant", "models", "qual", "joint"];
       const tabLabels: Record<string, string> = {
         quant: "01 · survey & registers",
         models: "02 · models & typology",
         qual: "03 · qualitative matrix",
-        joint: "04 · joint display",
-        ux: "05 · personas & ux"
+        joint: "04 · joint display"
       };
       const curIdx = tabOrder.indexOf(activeTab);
       const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];

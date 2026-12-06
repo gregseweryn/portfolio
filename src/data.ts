@@ -474,6 +474,27 @@ export const KRAKOW_THESIS_DATA = {
       code: "archetype 01",
       name: "hanna / dorota",
       cluster: "in conflict [57.3%]",
+      avatar: {
+        pal: ["#D94E8F", "#B8F2D6", "#0A0A0A", "#FFFFFF"],
+        rows: [
+          "0000000000000000",
+          "0000022222200000",
+          "0000222222220000",
+          "0002221111222000",
+          "0002211111122000",
+          "0002112212212000",
+          "0002113212312000",
+          "0002111111112000",
+          "0002111221112000",
+          "0002211111122000",
+          "0002221221222000",
+          "0000221111220000",
+          "0000001111000000",
+          "0000221111220000",
+          "0002222222222000",
+          "0022222222222200"
+        ]
+      },
       context: "central tenant or owner [6-8y in old town / kazimierz]. lives inside dense short-term rental turnover [T1 = 2] and night-economy noise [kazimierz C1 mean 3.77].",
       goals: [
         "predictable quiet hours and intact neighbour ties",
@@ -489,6 +510,27 @@ export const KRAKOW_THESIS_DATA = {
       code: "archetype 02",
       name: "stefania",
       cluster: "anchored owner [logit OR = 0.44]",
+      avatar: {
+        pal: ["#B8F2D6", "#1456D1", "#0A0A0A", "#FFFFFF"],
+        rows: [
+          "0000003333000000",
+          "0000033333300000",
+          "0000333333330000",
+          "0000331111330000",
+          "0000311111130000",
+          "0000122112210000",
+          "0000123223210000",
+          "0000122112210000",
+          "0000111111110000",
+          "0000011221100000",
+          "0000001111000000",
+          "0000022112200000",
+          "0000222332220000",
+          "0002222222222000",
+          "0022222222222200",
+          "0022222222222200"
+        ]
+      },
       context: "lifelong homeowner in old town [70+]. bears heavy daily disruption [T7 adaptive coping] yet refuses to leave because property ownership anchors her.",
       goals: [
         "clear municipal regulation of short-term rentals [T6a: 9/10 demand]",
@@ -504,6 +546,27 @@ export const KRAKOW_THESIS_DATA = {
       code: "archetype 03",
       name: "paweł / marian",
       cluster: "reconciled [42.7%]",
+      avatar: {
+        pal: ["#0F8B5F", "#6EE7B7", "#0A0A0A", "#FFFFFF"],
+        rows: [
+          "0000000000000000",
+          "0000022222200000",
+          "0000222222220000",
+          "0000221111220000",
+          "0000211111120000",
+          "0000112112110000",
+          "0000113113110000",
+          "0000111111110000",
+          "0000112222110000",
+          "0000011111100000",
+          "0000002222000000",
+          "0000001111000000",
+          "0000221331220000",
+          "0002222332222000",
+          "0022222222222200",
+          "0222222222222220"
+        ]
+      },
       context: "podgórze or hospitality-linked resident [D4 jobs mean 3.41, 48.7% agree]. sees real economic upside [cluster benefits 3.63] and rarely considers leaving [1.6%].",
       goals: [
         "sustain local hospitality livelihoods without losing neighbourhood identity",
