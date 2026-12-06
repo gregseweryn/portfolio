@@ -1,3 +1,9 @@
+import portraitImg from "./assets/images/grzegorz-portrait.jpg";
+import krakowCoverImg from "./assets/images/krakow-cover.svg";
+import petcareMockupImg from "./assets/images/petcare-iphone-mockup.svg";
+import questionnaireOpeningImg from "./assets/images/questionnaire-opening.png";
+import questionnaireCostImg from "./assets/images/questionnaire-cost-block.png";
+
 export type DisciplineId = "research" | "design";
 
 export interface Discipline {
@@ -99,7 +105,7 @@ export const PORTFOLIO_META = {
   petcareScreens: 14
 };
 
-export const PORTRAIT_IMAGE = "./src/assets/images/grzegorz-portrait.jpg";
+export const PORTRAIT_IMAGE = portraitImg;
 
 export const NAV_ITEMS = [
   { label: "work", href: "#/work" },
@@ -142,7 +148,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 themes: 6 deductive, 5 inductive) before joint synthesis.",
     outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership—not length of residence—anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
     limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.",
-    image: "./krakow/krakow-cover.svg",
+    image: krakowCoverImg,
     accentPal: ["#D873B3", "#2370E8", "#0A0A0A", "#FFFFFF"],
     featured: true
   },
@@ -162,7 +168,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     url: "./petcare/prototype.html",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb?node-id=426-4528",
     secondaryLabel: "inspect in figma ↗",
-    image: "./petcare/assets/iPhone%2015%20Pro.svg",
+    image: petcareMockupImg,
     accentPal: ["#2BA676", "#A98BF7", "#0A0A0A", "#FFFFFF"],
     featured: true
   }
@@ -460,7 +466,7 @@ export const KRAKOW_THESIS_DATA = {
     { dimension: "Internal differentiation", quant: "Typology k = 2: In conflict 57.3% / Reconciled 42.7%", qual: "Interview portraits map onto both poles", status: "full", note: "Polarised attitudes argue against a single linear Irridex stage" }
   ],
   instruments: [
-    { title: "Instrument 01 · Screening Battery", caption: "Verifying permanent residency, tenure duration, and central district assignment.", src: "./krakow/questionnaire-opening.png" },
-    { title: "Instrument 02 · Cost Block C", caption: "5-point Likert items measuring spatial, economic, and social hypertrophy.", src: "./krakow/questionnaire-cost-block.png" }
+    { title: "Instrument 01 · Screening Battery", caption: "Verifying permanent residency, tenure duration, and central district assignment.", src: questionnaireOpeningImg },
+    { title: "Instrument 02 · Cost Block C", caption: "5-point Likert items measuring spatial, economic, and social hypertrophy.", src: questionnaireCostImg }
   ]
 };
