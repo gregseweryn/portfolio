@@ -171,8 +171,8 @@ const htmlInputs = discoverHtmlInputs(rootDir);
 const importmapTable = parseImportmaps(htmlInputs);
 
 export default defineConfig({
-  appType: 'mpa',
-  base: './',
+  appType: 'spa',
+  base: '/',
   plugins: [aisSyncStaticAndImportmapPlugin(importmapTable)],
   optimizeDeps: {
     noDiscovery: true,

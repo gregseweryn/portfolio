@@ -1,3 +1,24 @@
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource/instrument-serif/latin-ext-400.css";
+@import "@fontsource/instrument-serif/latin-ext-400-italic.css";
+@import "@fontsource/inter-tight/latin-400.css";
+@import "@fontsource/inter-tight/latin-500.css";
+@import "@fontsource/inter-tight/latin-600.css";
+@import "@fontsource/inter-tight/latin-700.css";
+@import "@fontsource/inter-tight/latin-ext-400.css";
+@import "@fontsource/inter-tight/latin-ext-500.css";
+@import "@fontsource/inter-tight/latin-ext-600.css";
+@import "@fontsource/inter-tight/latin-ext-700.css";
+@import "@fontsource/plus-jakarta-sans/latin-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-700.css";
+
 :root {
   --sodium: #B8F2D6;
   --ink: #0A0A0A;
@@ -146,6 +167,11 @@ button {
 }
 
 :focus:not(:focus-visible) {
+  outline: none;
+}
+
+h1[tabindex="-1"]:focus:not(:focus-visible),
+main[tabindex="-1"]:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -612,7 +638,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 }
 
 @media (pointer: coarse) {
-  .chip-toggle, .btn-text, .nav-link, .menu-btn {
+  .chip-toggle, .btn-text, .nav-link, .menu-btn, .footer-block a {
     min-height: 44px;
     min-width: 44px;
   }
@@ -818,7 +844,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 
 .reveal-text.is-shown {
   opacity: 1;
-  animation: revealTextClip 320ms steps(8) both;
+  animation: revealTextClip 200ms steps(6) both;
 }
 
 .reveal-block.is-pending {
@@ -829,7 +855,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 .reveal-block.is-shown {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 240ms steps(4), transform 240ms steps(4);
+  transition: opacity 160ms steps(4), transform 160ms steps(4);
 }
 
 /* L1 Hero */
@@ -903,7 +929,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 .hero-canvas {
   display: block;
   width: 100%;
-  aspect-ratio: 31 / 16;
+  aspect-ratio: 39 / 9;
   cursor: pointer;
 }
 
@@ -1605,6 +1631,34 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
   margin-top: var(--s4);
 }
 
+.data-table caption,
+.data-table-caption {
+  caption-side: top;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  border: 1px solid var(--ink);
+}
+
 .data-table th {
   text-align: left;
   padding: 12px 8px;
@@ -1717,6 +1771,17 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 .textarea-input {
   resize: vertical;
   min-height: 80px;
+}
+
+.text-input.is-invalid, .textarea-input.is-invalid {
+  border: 2px solid #9F1239;
+  background-color: #FFF1F2;
+}
+
+.field-error {
+  color: #9F1239;
+  font-weight: 600;
+  min-height: 16px;
 }
 
 [data-surface="ink"] .text-input,
@@ -2164,6 +2229,13 @@ dialog.raster-dialog::backdrop {
   }
 }
 
+.footer-block a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding-block: 3px;
+}
+
 .footer-block-head {
   margin-bottom: var(--s2);
 }
@@ -2213,10 +2285,9 @@ dialog.raster-dialog::backdrop {
   margin-bottom: var(--s5);
 }
 
-/* Artistic Editorial Lowercase & Justified Prose */
+/* Justified Editorial Prose */
 .t-editorial-prose {
   text-align: justify;
-  text-transform: lowercase;
   hyphens: auto;
 }
 

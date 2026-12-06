@@ -253,7 +253,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
                 <div class="studio-project-row">
                   <div>
                     <div class="t-micro tnum">${String(idx + 1).padStart(2, "0")} · ${esc(p.year)} · ${esc(disc?.label || p.discipline)}</div>
-                    <div class="t-small fw-600" style="margin-top:4px;"><a class="u-anim" href="#/work/${esc(p.id)}">${esc(p.title)}</a></div>
+                    <div class="t-small fw-600" style="margin-top:4px;"><a class="u-anim" href="/work/${esc(p.id)}">${esc(p.title)}</a></div>
                     <div class="t-micro" style="opacity:0.75;margin-top:2px;">${esc(p.client)}</div>
                   </div>
                   <div class="studio-project-actions">
@@ -268,7 +268,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
           </div>
 
           <div style="margin-top:24px;">
-            <a class="btn-text t-small u-anim" href="#/work">view work gallery →</a>
+            <a class="btn-text t-small u-anim" href="/work">view work gallery →</a>
           </div>
         </div>
       </div>

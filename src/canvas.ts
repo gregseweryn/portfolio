@@ -390,15 +390,19 @@ export function initHeroCanvas(
   let pointerX = -9999;
   let pointerY = -9999;
 
+  const isTouchHero = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  const formatHeroCaption = (raw: string) =>
+    isTouchHero ? raw.replace("[click or move cursor]", "[tap to cycle]") : raw;
+
   const FIXED_COLS_DESKTOP = 55;
-  const FIXED_COLS_MOBILE = 31;
+  const FIXED_COLS_MOBILE = 65;
 
   function getTargetLayout(idx: number) {
     const item = HERO_CYCLE[idx];
     const lines = isMobile ? item.mobile : [item.desktop];
     const layout = layoutGlyphLines(lines, 2, true);
     const totalCols = Math.max(isMobile ? FIXED_COLS_MOBILE : FIXED_COLS_DESKTOP, layout.cols + 2);
-    const totalRows = Math.max(isMobile ? 20 : 9, layout.rows);
+    const totalRows = Math.max(isMobile ? 11 : 9, layout.rows);
     const ox = Math.max(0, Math.floor((totalCols - layout.cols) / 2));
     const oy = Math.max(0, Math.floor((totalRows - layout.rows) / 2));
     const centered = layout.cells.map(c => ({ x: c.x + ox, y: c.y + oy }));
@@ -481,7 +485,7 @@ export function initHeroCanvas(
     }
     particles = newParticles;
     morphStart = performance.now();
-    captionEl!.textContent = HERO_CYCLE[idx].caption;
+    captionEl!.textContent = formatHeroCaption(HERO_CYCLE[idx].caption);
   }
 
   function drawHeroMicroSquares(now: number, animated: boolean) {
@@ -523,7 +527,7 @@ export function initHeroCanvas(
       const y1 = Math.round((yOff + (c.y + 1) * cellH) * dpr) / dpr;
       ctx!.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
-    captionEl!.textContent = HERO_CYCLE[0].caption;
+    captionEl!.textContent = formatHeroCaption(HERO_CYCLE[0].caption);
   }
 
   function step(now: number) {
@@ -759,7 +763,7 @@ export function initMediaCanvas(
 ): MediaCanvasController {
   const ctx = canvas.getContext("2d");
   const offscreen = document.createElement("canvas");
-  const offCtx = offscreen.getContext("2d");
+  const offCtx = offscreen.getContext("2d", { willReadFrequently: true });
   let img: HTMLImageElement | null = null;
   let imgLoaded = false;
   let targetGrid = opts.initialGrid ?? 0;

@@ -1,6 +1,6 @@
 import portraitImg from "./assets/images/grzegorz-portrait.jpg";
 import krakowCoverImg from "./assets/images/krakow-cover.svg";
-import petcareMockupImg from "./assets/images/petcare-iphone-mockup.png";
+import petcareMockupImg from "./assets/images/petcare-iphone-mockup.webp";
 import questionnaireOpeningImg from "./assets/images/questionnaire-opening.png";
 import questionnaireCostImg from "./assets/images/questionnaire-cost-block.png";
 
@@ -108,16 +108,16 @@ export const PORTFOLIO_META = {
   github: "https://github.com/gregseweryn",
   edition: "portfolio · 2026",
   surveyCount: 446,
-  interviewsCount: 10,
+  interviewsCount: 14,
   petcareScreens: 14
 };
 
 export const PORTRAIT_IMAGE = portraitImg;
 
 export const NAV_ITEMS = [
-  { label: "work", href: "#/work" },
-  { label: "about", href: "#/about" },
-  { label: "contact", href: "#/contact" }
+  { label: "work", href: "/work" },
+  { label: "about", href: "/about" },
+  { label: "contact", href: "/contact" }
 ];
 
 export type DisciplineId = "research" | "design";
@@ -228,7 +228,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     proofMetrics: ["N = 446 survey", "10 IDIs", "11 themes", "R² = 0.80"],
     summary: "Convergent mixed-methods study of tourism growth across Old Town, Kazimierz, and Podgórze: 446 survey responses and 10 in-depth interviews.",
     challenge: "In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, yet the last rigorous resident perception survey predated COVID-19. Permanent residents living inside the transformation had no recent empirical voice.",
-    solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 coded themes: 6 deductive [+ T6a policy sub-theme], 4 inductive) before joint synthesis.",
+    solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 coded rows: 7 deductive [6 hypertrophy themes + policy sub-theme T6a], 4 inductive) before joint synthesis.",
     outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership [not length of residence] anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
     limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.",
     image: krakowCoverImg,
@@ -249,7 +249,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and built Visual v3 [Warm Editorial Light & Dark] with live browser prototype.",
     outcome: "Turned empirical friction into 14 Visual v3 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
     limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on Visual v3.",
-    url: "./petcare/prototype.html",
+    url: "/petcare/prototype.html",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb/PetCare?node-id=269-4528",
     secondaryLabel: "inspect in figma ↗",
     researchBoardUrl: "https://www.figma.com/board/J4DQBh1Y1qsfWurfPOn6MR/Research-for-PetCare-App?node-id=0-1&t=Dn7f7aNNtw3TEdZB-1",
@@ -389,16 +389,16 @@ export const EXPERIENCE_LIST = [
 ];
 
 export const HERO_CYCLE = [
-  { desktop: "SEWERYN", mobile: ["SEW", "ERYN"], caption: "grzegorz seweryn [click or move cursor]" },
-  { desktop: "RESEARCH", mobile: ["RES", "EARCH"], caption: "empirical mixed-methods research & synthesis" },
-  { desktop: "DESIGN", mobile: ["DES", "IGN"], caption: "interface architecture, systems & evidence-led ui" }
+  { desktop: "SEWERYN", mobile: ["SEWERYN"], caption: "grzegorz seweryn [click or move cursor]" },
+  { desktop: "RESEARCH", mobile: ["RESEARCH"], caption: "empirical mixed-methods research & synthesis" },
+  { desktop: "DESIGN", mobile: ["DESIGN"], caption: "interface architecture, systems & evidence-led ui" }
 ];
 
 export const COPY = {
   siteTitleSuffix: " · Grzegorz Seweryn",
   homeTitle: "Grzegorz Seweryn · Junior UX Researcher & Product Designer",
   heroH1: "Grzegorz Seweryn [Junior UX Researcher and Product Designer based in Kraków, Poland].",
-  heroAddress: ["Grzegorz Seweryn", "Junior UX Researcher & Product Designer", "Seeking First Role · Kraków / Remote"],
+  heroAddress: ["Grzegorz Seweryn", "Junior UX Researcher & Product Designer", "Kraków, Warsaw, or Remote"],
   heroDate: "open to first ux role · 2026",
   heroSplit: [
     { left: "", right: "junior ux researcher and product designer" },
@@ -414,7 +414,7 @@ export const COPY = {
   disciplinesLead: "Four core capabilities across research, interface design, design systems, and accessibility.",
   featuredLead: "Two focused studies: empirical urban research and shared pet-care product design.",
   processLead: "Understand the problem first, connect findings to concrete UI, and check what the result actually tells us.",
-  honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records."
+  honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records. Zero cookies or analytics."
 };
 
 export const KRAKOW_THESIS_DATA = {
@@ -671,18 +671,18 @@ export const KRAKOW_THESIS_DATA = {
 };
 
 export const PETCARE_CASE_DATA = {
-  keyTakeaway: "shared pet-care stress is rarely caused by forgetting a timer. it happens when a second caregiver looks at a pet and cannot tell whether a dose was given, by whom, or if the pill was spat out. round 1 usability testing [n = 5] also caught a severity 4 bug [U-01] where aggregating an observation time under a 'reported' label risked double dosing, directly shaping visual v3.",
+  keyTakeaway: "Shared pet-care stress is rarely caused by forgetting a timer. It happens when a second caregiver looks at a pet and cannot tell whether a dose was given, by whom, or if the pill was spat out. Round 1 usability testing [N = 5] also caught a severity 4 bug [U-01] where aggregating an observation time under a 'Reported' label risked double dosing, directly shaping Visual v3.",
   metrics: [
-    { label: "discovery research", value: "4 IDIs", note: "marta, paweł, karolina & aneta [E01–E08]" },
+    { label: "discovery research", value: "4 IDIs", note: "Marta, Paweł, Karolina & Aneta [E01–E08]" },
     { label: "usability testing", value: "5 sessions", note: "moderated think-aloud [35–45 min each]" },
     { label: "task completion", value: "26 / 35", note: "unassisted · 8 assisted · 1 incomplete" },
     { label: "visual v3 delivery", value: "14 screens", note: "light & dark + clickable HTML prototype" }
   ],
-  personaNote: "methodological caveat [research-audit.md]: these three cards model recurring household role modes observed across discovery [IDI-01..04] and testing [P01..P05]. inside real homes these behaviours can overlap rather than acting as rigid demographic stereotypes.",
+  personaNote: "Methodological caveat [research-audit.md]: these three role archetypes synthesise recurring caregiver behaviours across discovery [IDI-01..04] and testing [P01..P05], rather than representing isolated demographic stereotypes.",
   personas: [
     {
       code: "role 01",
-      name: "marta / P01 / P03",
+      name: "Marta / P01 / P03",
       cluster: "care coordinator",
       avatar: {
         pal: ["#6EE7B7", "#1456D1", "#0A0A0A", "#FFFFFF"],
@@ -705,20 +705,20 @@ export const PETCARE_CASE_DATA = {
           "0022222222222200"
         ]
       },
-      context: "works partly from home and holds the vet printouts [figa / bruno]. carries the mental load of post-op or chronic multi-dose schedules alongside a partner on shifting hours.",
+      context: "Works partly from home and holds the vet printouts [Figa / Bruno]. Carries the mental load of post-op or chronic multi-dose schedules alongside a partner on shifting hours.",
       goals: [
-        "see author, exact dose time, and sync freshness before leaving or giving the next pill",
-        "bring a concise 7-day dose & vomiting summary to the vet instead of guessing"
+        "See author, exact dose time, and sync freshness before leaving or giving the next pill",
+        "Bring a concise 7-day dose and vomiting summary to the vet instead of guessing"
       ],
       frustrations: [
-        "afraid an accidental click marks a dose as missed or double-logged [tested in T04]",
-        "reacts sharply when UI mixes observation times with 'reported' labels [U-01]"
+        "Afraid an accidental click marks a dose as missed or double-logged [tested in T04]",
+        "Reacts sharply when UI mixes observation times with 'Reported' labels [U-01]"
       ],
-      quote: "“i need the status first: was it done, by whom, and when [without texting my partner at work].” [marta · IDI-01 / P01]"
+      quote: "“You just have to remember to text.” [Marta · IDI-01, verbatim E01]"
     },
     {
       code: "role 02",
-      name: "paweł / P02 / P04",
+      name: "Paweł / P02 / P04",
       cluster: "occasional helper",
       avatar: {
         pal: ["#B8F2D6", "#0F8B5F", "#0A0A0A", "#FFFFFF"],
@@ -741,20 +741,20 @@ export const PETCARE_CASE_DATA = {
           "0022222222222200"
         ]
       },
-      context: "steps in during partner's shifts or weekends [cat leon / mela]. prefers phone calls, magnets, and 3-second actions; drops apps that demand logins or tech jargon.",
+      context: "Steps in during a partner's shifts or weekends [synthesising Paweł IDI-02, P02/P04, and helper friction described by Aneta in IDI-04]. Drops tools that require multi-step setup or jargon.",
       goals: [
-        "confirm a given dose in under 5 seconds using quick time presets",
-        "spot immediately if data on this phone is stale before acting"
+        "Confirm a given dose in seconds using quick time presets without five onboarding steps [E04]",
+        "Spot immediately if data on this phone is stale before acting"
       ],
       frustrations: [
-        "blocked by wording like 'no acknowledgement was received' [U-03, P04 failed T08]",
-        "misses low-contrast grey offline warnings when scanning fast [U-04]"
+        "Blocked by technical wording like 'No acknowledgement was received' [U-03, P04 failed T08]",
+        "Misses low-contrast grey offline warnings when scanning quickly [U-04]"
       ],
-      quote: "“if there are five fields to fill and logins to configure, my husband just will not use it.” [aneta · IDI-04]"
+      quote: "“I need the status more: was it done, by whom, and when.” [Paweł · IDI-02, verbatim E02]"
     },
     {
       code: "role 03",
-      name: "karolina / P05",
+      name: "Karolina / P05",
       cluster: "backup & co-living",
       avatar: {
         pal: ["#D94E8F", "#B8F2D6", "#0A0A0A", "#FFFFFF"],
@@ -777,16 +777,16 @@ export const PETCARE_CASE_DATA = {
           "0022222222222200"
         ]
       },
-      context: "sister or flatmate covering temporary recovery or owner absence [baxter post-op]. enters the household record without full backstory and fears making mistakes.",
+      context: "Sister or flatmate covering post-op recovery or owner absence [Baxter post-op]. Enters the shared household record without full backstory and fears making mistakes.",
       goals: [
-        "know at a glance whether an empty slot means 'wait' or 'ask' instead of 'missed'",
-        "record exceptions [spit out / vomited / uncertain] cleanly for the primary owner"
+        "Know at a glance whether an empty slot means 'wait' or 'ask' instead of 'missed'",
+        "Record exceptions [spit out / vomited / uncertain] cleanly for the primary owner"
       ],
       frustrations: [
-        "ambiguous paper dashes [did a line mean 'given' or 'to give'? · E03]",
-        "getting trapped in a detail view without an obvious path back to Today [U-02]"
+        "Ambiguous paper dashes made it unclear if a dose was already given [E03]",
+        "Getting trapped in a detail view without an obvious path back to Today [U-02]"
       ],
-      quote: "“i didn't know whether that dash on the paper meant it was given, or that i still had to give it.” [karolina · IDI-03]"
+      quote: "“I didn't know if the dash meant given, or that I should give it.” [Karolina · IDI-03, verbatim E03]"
     }
   ],
   designSystem: {

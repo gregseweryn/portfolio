@@ -146,7 +146,7 @@ function initChrome(): void {
 
   const menuNav = document.getElementById("menu-nav")!;
   menuNav.innerHTML = [
-    { label: "home", href: "#/" },
+    { label: "home", href: "/" },
     ...NAV_ITEMS
   ].map(n => `<a class="t-h1" href="${esc(n.href)}">${esc(n.label)}</a>`).join("");
 
@@ -179,7 +179,7 @@ function initChrome(): void {
       <div class="footer-block">
         <p class="t-micro footer-block-head">pages</p>
         <ul class="footer-nav-list">
-          <li><a class="btn-text t-small u-anim" href="#/">home</a></li>
+          <li><a class="btn-text t-small u-anim" href="/">home</a></li>
           ${NAV_ITEMS.map(n => `<li><a class="btn-text t-small u-anim" href="${esc(n.href)}">${esc(n.label)}</a></li>`).join("")}
         </ul>
       </div>
@@ -211,13 +211,35 @@ function initChrome(): void {
   document.getElementById("motion-toggle-mobile")!.addEventListener("click", () => setMotionState(!state.motionOn));
   setMotionState(state.motionOn);
 
+  document.querySelector(".skip-link")?.addEventListener("click", e => {
+    e.preventDefault();
+    const mainEl = document.getElementById("main");
+    if (mainEl) {
+      mainEl.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto" });
+      mainEl.focus({ preventScroll: true });
+    }
+  });
+
   const menuEl = document.getElementById("menu")!;
   const openBtn = document.getElementById("menu-open-btn")!;
   const closeBtn = document.getElementById("menu-close-btn")!;
+  const bgNodes = [
+    document.querySelector<HTMLElement>(".skip-link"),
+    ...["site-header", "main", "site-footer", "top-btn"].map(id => document.getElementById(id))
+  ].filter((el): el is HTMLElement => Boolean(el));
+
+  function setBackgroundInert(isInert: boolean) {
+    bgNodes.forEach(el => {
+      (el as HTMLElement & { inert: boolean }).inert = isInert;
+      if (isInert) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }
 
   function closeMenu(returnFocus: boolean) {
     menuEl.classList.remove("is-open");
     document.documentElement.classList.remove("menu-open");
+    setBackgroundInert(false);
     openBtn.setAttribute("aria-expanded", "false");
     if (returnFocus) openBtn.focus();
   }
@@ -226,6 +248,7 @@ function initChrome(): void {
     playWipe(() => state.motionOn, () => {
       menuEl.classList.add("is-open");
       document.documentElement.classList.add("menu-open");
+      setBackgroundInert(true);
       openBtn.setAttribute("aria-expanded", "true");
       closeBtn.focus();
     });
@@ -236,8 +259,8 @@ function initChrome(): void {
   menuEl.addEventListener("click", e => {
     if ((e.target as Element).closest("a")) closeMenu(false);
   });
-  menuEl.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && menuEl.classList.contains("is-open")) {
       e.preventDefault();
       closeMenu(true);
     }
@@ -322,7 +345,7 @@ function setupObservers(): void {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           const el = entry.target;
-          const delay = Math.min(batch, 7) * 40;
+          const delay = Math.min(batch, 3) * 25;
           batch++;
           window.setTimeout(() => {
             el.classList.remove("is-pending");
@@ -331,20 +354,29 @@ function setupObservers(): void {
           revealIO!.unobserve(el);
         }
       }
-    }, { threshold: 0.12 });
-    revealEls.forEach(el => revealIO!.observe(el));
+    }, { threshold: 0.04, rootMargin: "0px 0px 80px 0px" });
+    revealEls.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.96 && r.bottom > 0) {
+        el.classList.remove("is-pending");
+        el.classList.add("is-shown");
+      } else {
+        revealIO!.observe(el);
+      }
+    });
   }
 }
 
 // Reusable Project Card Markup
 function projectCardMarkup(p: ProjectItem): string {
   const disc = disciplineById(p.discipline);
+  const titleId = `card-title-${esc(p.id)}`;
   const metricsHtml = p.proofMetrics && p.proofMetrics.length > 0
     ? `<ul class="project-card-metrics" aria-label="Key evidence">${p.proofMetrics.map(m => `<li class="project-metric-chip t-micro tnum">${esc(m)}</li>`).join("")}</ul>`
     : "";
   return `
     <article class="project-card reveal-block" data-pid="${esc(p.id)}">
-      <a class="project-card-link" href="#/work/${esc(p.id)}">
+      <a class="project-card-link" href="/work/${esc(p.id)}" aria-labelledby="${titleId}">
         <div class="project-media-frame">
           <canvas class="project-media-canvas" data-pcanvas="${esc(p.id)}" role="img" aria-label="Preview of ${esc(p.title)}"></canvas>
         </div>
@@ -356,7 +388,7 @@ function projectCardMarkup(p: ProjectItem): string {
           <span aria-hidden="true">·</span>
           <span>${esc(p.client.toLowerCase())}</span>
         </div>
-        <h3 class="t-lead project-card-title">${esc(p.title)}</h3>
+        <h3 class="t-lead project-card-title" id="${titleId}">${esc(p.title)}</h3>
         <p class="t-small project-card-summary">${esc(p.summary)}</p>
         ${metricsHtml}
       </a>
@@ -387,6 +419,11 @@ function mountProjectCanvases(container: HTMLElement, list: ProjectItem[]): void
 function renderHome(main: HTMLElement): void {
   document.title = COPY.homeTitle;
 
+  const isTouchHero = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  const heroInitCap = isTouchHero
+    ? HERO_CYCLE[0].caption.replace("[click or move cursor]", "[tap to cycle]")
+    : HERO_CYCLE[0].caption;
+
   main.innerHTML = `
     <section class="hero-sec" id="hero" data-surface="sodium">
       <h1 class="visually-hidden">${esc(COPY.heroH1)}</h1>
@@ -403,7 +440,7 @@ function renderHome(main: HTMLElement): void {
       <figure class="hero-display-wrap">
         <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
         <div class="grid hero-sub-row" style="padding-inline:0;">
-          <figcaption class="hero-caption t-micro" id="hero-cycle-caption">${esc(HERO_CYCLE[0].caption)}</figcaption>
+          <figcaption class="hero-caption t-micro" id="hero-cycle-caption">${esc(heroInitCap)}</figcaption>
         </div>
       </figure>
 
@@ -427,7 +464,7 @@ function renderHome(main: HTMLElement): void {
         <h2 class="col-5-12 t-h2 reveal-text">${esc(COPY.featuredLead)}</h2>
         <div class="col-full projects-grid" id="home-projects-grid"></div>
         <div class="col-full section-actions-bar">
-          <a class="btn-primary t-small" href="#/work"><span>view both studies · ${state.projects.length}</span></a>
+          <a class="btn-primary t-small" href="/work"><span>view both studies · ${state.projects.length}</span></a>
         </div>
       </div>
     </section>
@@ -455,8 +492,8 @@ function renderHome(main: HTMLElement): void {
         <div class="about-para-2">
           <p class="t-body t-editorial-prose reveal-text">${esc(COPY.aboutP2)}</p>
           <div class="about-links-row">
-            <a class="btn-text t-micro u-anim" href="#/about">experience, tools &amp; education →</a>
-            <a class="btn-text t-micro u-anim" href="#/contact">get in touch →</a>
+            <a class="btn-text t-micro u-anim" href="/about">experience, tools &amp; education →</a>
+            <a class="btn-text t-micro u-anim" href="/contact">get in touch →</a>
           </div>
         </div>
       </div>
@@ -474,6 +511,7 @@ function renderHome(main: HTMLElement): void {
         <div class="col-full">
           <p class="t-micro">local time · kraków cet/cest</p>
           <div id="clock-wrap"></div>
+          <p class="visually-hidden">Local time in Kraków: <time id="clock-sr-time"></time></p>
         </div>
       </div>
     </section>
@@ -496,7 +534,7 @@ function renderHome(main: HTMLElement): void {
         </div>
         <h2 class="col-5-12 t-h2 reveal-text">Seeking my first role in UX Research or Product Design [full-time, junior, or internship].</h2>
         <div class="col-full passes-cta-row">
-          <a class="btn-primary t-small" href="#/contact"><span>get in touch</span></a>
+          <a class="btn-primary t-small" href="/contact"><span>get in touch</span></a>
           <a class="btn-text t-small u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
         </div>
       </div>
@@ -693,8 +731,8 @@ function initStatsAndClock(): void {
 
   statsWrap.innerHTML = statsData.map((s, idx) => `
     <div class="stat-item" data-sidx="${idx}">
-      <div class="stat-glyph">${svgBitmapText(fmtVal(s.val), 10, TOKENS.sodium, { className: "stat-svg", ariaHidden: true, bold: true })}</div>
-      <p class="t-small t-sodium stat-label">${esc(s.label)}</p>
+      <div class="stat-glyph" aria-hidden="true">${svgBitmapText(fmtVal(s.val), 10, TOKENS.sodium, { className: "stat-svg", ariaHidden: true, bold: true })}</div>
+      <p class="t-small t-sodium stat-label"><span class="visually-hidden">${esc(fmtVal(s.val))} </span>${esc(s.label)}</p>
     </div>
   `).join("");
 
@@ -768,7 +806,7 @@ function initStatsAndClock(): void {
     ];
 
     clockWrap.innerHTML = `
-      <div class="countdown-row">
+      <div class="countdown-row" aria-hidden="true">
         ${parts.map((pt, i) => `
           <div class="cd-pair">
             <div class="cd-group">
@@ -780,6 +818,12 @@ function initStatsAndClock(): void {
         `).join("")}
       </div>
     `;
+    const srTime = document.getElementById("clock-sr-time");
+    const curMin = `${hh}:${mm}`;
+    if (srTime && srTime.getAttribute("datetime") !== curMin) {
+      srTime.setAttribute("datetime", curMin);
+      srTime.textContent = `${curMin} CET/CEST`;
+    }
     const msToNext = 1000 - (Date.now() % 1000) + 12;
     clockTimer = window.setTimeout(renderClock, msToNext);
   }
@@ -1058,7 +1102,7 @@ function initProcessSection(): void {
         ${stage.items.map(it => {
           const disc = disciplineById(it.discipline);
           return `
-            <a class="day-session-row" href="#/work/${esc(it.projectId)}" data-disc="${esc(it.discipline)}">
+            <a class="day-session-row" href="/work/${esc(it.projectId)}" data-disc="${esc(it.discipline)}">
               <div class="t-micro tnum">${esc(it.step)}</div>
               <div class="t-small day-session-title">${esc(it.title)}</div>
               <div class="t-micro day-session-meta">
@@ -1321,15 +1365,15 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             ${p.url ? `<a class="btn-primary t-small" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>` : ""}
             ${p.secondaryUrl ? `<a class="btn-text t-small u-anim" href="${esc(p.secondaryUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.secondaryLabel || "inspect in figma ↗")}</a>` : ""}
             ${p.researchBoardUrl ? `<a class="btn-text t-small u-anim" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.researchBoardLabel || "figjam research board ↗")}</a>` : ""}
-            <a class="btn-text t-small u-anim" href="#/contact">discuss this study</a>
+            <a class="btn-text t-small u-anim" href="/contact">discuss this study</a>
           </div>
 
           <div class="speaker-prev-next">
             ${state.projects.length <= 2
-              ? `<a class="btn-text t-small u-anim" href="#/work">← all studies</a>
-                 <a class="btn-text t-small u-anim" href="#/work/${esc(nextP.id)}">next study · ${esc(nextP.title.toLowerCase())} →</a>`
-              : `<a class="btn-text t-small u-anim" href="#/work/${esc(prevP.id)}">← prev · ${esc(prevP.title.toLowerCase())}</a>
-                 <a class="btn-text t-small u-anim" href="#/work/${esc(nextP.id)}">next · ${esc(nextP.title.toLowerCase())} →</a>`
+              ? `<a class="btn-text t-small u-anim" href="/work">← all studies</a>
+                 <a class="btn-text t-small u-anim" href="/work/${esc(nextP.id)}">next study · ${esc(nextP.title.toLowerCase())} →</a>`
+              : `<a class="btn-text t-small u-anim" href="/work/${esc(prevP.id)}">← prev · ${esc(prevP.title.toLowerCase())}</a>
+                 <a class="btn-text t-small u-anim" href="/work/${esc(nextP.id)}">next · ${esc(nextP.title.toLowerCase())} →</a>`
             }
           </div>
         </div>
@@ -1353,13 +1397,13 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full" style="margin-top:28px;">
-            <p class="t-micro">from empirical findings to ux &amp; service opportunities [hmw synthesis]</p>
             <table class="data-table responsive-table" style="margin-top:12px;">
+              <caption class="t-micro data-table-caption">from empirical findings to ux &amp; service opportunities [hmw synthesis]</caption>
               <thead>
                 <tr>
-                  <th class="t-micro">empirical finding</th>
-                  <th class="t-micro">how might we</th>
-                  <th class="t-micro">service / product direction</th>
+                  <th scope="col" class="t-micro">empirical finding</th>
+                  <th scope="col" class="t-micro">how might we</th>
+                  <th scope="col" class="t-micro">service / product direction</th>
                 </tr>
               </thead>
               <tbody>
@@ -1443,7 +1487,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                   <button type="button" class="chip-toggle t-micro" id="ds-light-btn" aria-pressed="true">light polarity</button>
                   <button type="button" class="chip-toggle t-micro" id="ds-dark-btn" aria-pressed="false">dark polarity</button>
-                  <a class="btn-primary btn-sm t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer"><span>open app showcase ↗</span></a>
+                  <a class="btn-primary btn-sm t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer"><span>open app showcase ↗</span></a>
                 </div>
               </div>
 
@@ -1569,15 +1613,15 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         panel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
-              <p class="t-micro">table 4.3 · cost block c (n = 436–444 · 1–5 likert scale)</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">table 4.3 · cost block c (n = 436–444 · 1–5 likert scale)</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">code</th>
-                    <th class="t-micro">statement</th>
-                    <th class="t-micro">mean</th>
-                    <th class="t-micro">agree %</th>
-                    <th class="t-micro">consensus bar</th>
+                    <th scope="col" class="t-micro">code</th>
+                    <th scope="col" class="t-micro">statement</th>
+                    <th scope="col" class="t-micro">mean</th>
+                    <th scope="col" class="t-micro">agree %</th>
+                    <th scope="col" class="t-micro">consensus bar</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1599,15 +1643,15 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">table 4.4 · benefit block d (n = 428–437 · 1–5 likert scale)</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">table 4.4 · benefit block d (n = 428–437 · 1–5 likert scale)</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">code</th>
-                    <th class="t-micro">statement</th>
-                    <th class="t-micro">mean</th>
-                    <th class="t-micro">agree %</th>
-                    <th class="t-micro">consensus bar</th>
+                    <th scope="col" class="t-micro">code</th>
+                    <th scope="col" class="t-micro">statement</th>
+                    <th scope="col" class="t-micro">mean</th>
+                    <th scope="col" class="t-micro">agree %</th>
+                    <th scope="col" class="t-micro">consensus bar</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1629,17 +1673,23 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">table 4.7 · two registers: city-wide consensus vs graded district effects (kruskal-wallis)</p>
+              <p class="t-micro">table 4.7 · two registers: city-wide consensus vs graded district effects (kruskal-wallis · items with small effect ε² &lt;= 0.010 grouped as city-wide even if p &lt; 0.05; graded when ε² &gt;= 0.14)</p>
+              <div class="legend-row t-micro" aria-label="District color legend">
+                <span class="legend-chip"><span class="legend-swatch" style="background:var(--ink);"></span>Old Town</span>
+                <span class="legend-chip"><span class="legend-swatch" style="background:var(--blue);"></span>Kazimierz</span>
+                <span class="legend-chip"><span class="legend-swatch" style="background:var(--green);"></span>Podgórze</span>
+              </div>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="visually-hidden">Table 4.7: City-wide consensus vs graded district effects across Old Town, Kazimierz, and Podgórze</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">item</th>
-                    <th class="t-micro">register</th>
-                    <th class="t-micro">old town</th>
-                    <th class="t-micro">kazimierz</th>
-                    <th class="t-micro">podgórze</th>
-                    <th class="t-micro">district gradient (1–5)</th>
-                    <th class="t-micro">ε² / p</th>
+                    <th scope="col" class="t-micro">item</th>
+                    <th scope="col" class="t-micro">register</th>
+                    <th scope="col" class="t-micro">old town</th>
+                    <th scope="col" class="t-micro">kazimierz</th>
+                    <th scope="col" class="t-micro">podgórze</th>
+                    <th scope="col" class="t-micro">district gradient (1–5)</th>
+                    <th scope="col" class="t-micro">ε² / p</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1678,13 +1728,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                 </div>
               </div>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="visually-hidden">${modelView === "ols" ? "Table 4.8: OLS attitude model (n = 428, R² = 0.801)" : "Table 4.9: Logit move-out intention (n = 430, 68 events, pseudo-R² = 0.275)"}</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">predictor</th>
-                    <th class="t-micro">${modelView === "ols" ? "std β" : "odds ratio"}</th>
-                    <th class="t-micro">95% ci</th>
-                    <th class="t-micro">p-value</th>
-                    <th class="t-micro">status</th>
+                    <th scope="col" class="t-micro">predictor</th>
+                    <th scope="col" class="t-micro">${modelView === "ols" ? "std β" : "odds ratio"}</th>
+                    <th scope="col" class="t-micro">95% ci</th>
+                    <th scope="col" class="t-micro">p-value</th>
+                    <th scope="col" class="t-micro">status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1743,11 +1794,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               </div>
               <div style="overflow-x:auto;margin-top:12px;">
                 <table class="data-table">
+                  <caption class="visually-hidden">Chapter V qualitative coding matrix: 10 interviews across 11 themes</caption>
                   <thead>
                     <tr>
-                      <th class="t-micro">theme</th>
-                      <th class="t-micro">origin</th>
-                      ${KRAKOW_THESIS_DATA.respondents.map(r => `<th class="t-micro" title="${esc(r.district)} [${esc(r.note)}]">${esc(r.name)}</th>`).join("")}
+                      <th scope="col" class="t-micro">theme</th>
+                      <th scope="col" class="t-micro">origin</th>
+                      ${KRAKOW_THESIS_DATA.respondents.map(r => `<th scope="col" class="t-micro" title="${esc(r.district)} [${esc(r.note)}]">${esc(r.name)}</th>`).join("")}
                     </tr>
                   </thead>
                   <tbody>
@@ -1788,14 +1840,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         panel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
-              <p class="t-micro">table 6.1 · convergent joint display (survey n = 446 + 10 interviews)</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">table 6.1 · convergent joint display (survey n = 446 + 10 interviews)</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">dimension</th>
-                    <th class="t-micro">quantitative</th>
-                    <th class="t-micro">qualitative</th>
-                    <th class="t-micro">status</th>
+                    <th scope="col" class="t-micro">dimension</th>
+                    <th scope="col" class="t-micro">quantitative</th>
+                    <th scope="col" class="t-micro">qualitative</th>
+                    <th scope="col" class="t-micro">status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1907,14 +1959,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">evidence chain [research-audit.md · E01–E08 verbatim trace to product decisions]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">evidence chain [research-audit.md · E01–E08 verbatim trace to product decisions]</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">id / participant</th>
-                    <th class="t-micro">verbatim statement</th>
-                    <th class="t-micro">interpretation</th>
-                    <th class="t-micro">product decision</th>
+                    <th scope="col" class="t-micro">id / participant</th>
+                    <th scope="col" class="t-micro">verbatim statement</th>
+                    <th scope="col" class="t-micro">interpretation</th>
+                    <th scope="col" class="t-micro">product decision</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1935,15 +1987,15 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         pPanel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
-              <p class="t-micro">round 1 think-aloud cohort [n = 5 participants · tasks T01–T06, T08 · 26/35 unassisted]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">round 1 think-aloud cohort [n = 5 participants · tasks T01–T06, T08 · 26/35 unassisted]</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">id</th>
-                    <th class="t-micro">caregiver profile</th>
-                    <th class="t-micro">pet &amp; context</th>
-                    <th class="t-micro">digital fluency</th>
-                    <th class="t-micro">session note</th>
+                    <th scope="col" class="t-micro">id</th>
+                    <th scope="col" class="t-micro">caregiver profile</th>
+                    <th scope="col" class="t-micro">pet &amp; context</th>
+                    <th scope="col" class="t-micro">digital fluency</th>
+                    <th scope="col" class="t-micro">session note</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1961,14 +2013,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">test task protocol [T01–T06, T08 tested = 35 trials · T07 deferred beyond v2]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">test task protocol [T01–T06, T08 tested = 35 trials · T07 deferred beyond v2]</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">task</th>
-                    <th class="t-micro">scope</th>
-                    <th class="t-micro">initial state</th>
-                    <th class="t-micro">success condition</th>
+                    <th scope="col" class="t-micro">task</th>
+                    <th scope="col" class="t-micro">scope</th>
+                    <th scope="col" class="t-micro">initial state</th>
+                    <th scope="col" class="t-micro">success condition</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1990,15 +2042,15 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">usability defect ledger &amp; visual v3 resolution [U-01..U-06]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">usability defect ledger &amp; visual v3 resolution [U-01..U-06]</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">id</th>
-                    <th class="t-micro">severity</th>
-                    <th class="t-micro">task</th>
-                    <th class="t-micro">session observation</th>
-                    <th class="t-micro">visual v3 fix</th>
+                    <th scope="col" class="t-micro">id</th>
+                    <th scope="col" class="t-micro">severity</th>
+                    <th scope="col" class="t-micro">task</th>
+                    <th scope="col" class="t-micro">session observation</th>
+                    <th scope="col" class="t-micro">visual v3 fix</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2039,13 +2091,13 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             </div>
 
             <div>
-              <p class="t-micro">8-dimension explicit state vocabulary [no implicit inferences]</p>
               <table class="data-table responsive-table" style="margin-top:12px;">
+                <caption class="t-micro data-table-caption">8-dimension explicit state vocabulary [no implicit inferences]</caption>
                 <thead>
                   <tr>
-                    <th class="t-micro">dimension</th>
-                    <th class="t-micro">ui label</th>
-                    <th class="t-micro">semantic rule</th>
+                    <th scope="col" class="t-micro">dimension</th>
+                    <th scope="col" class="t-micro">ui label</th>
+                    <th scope="col" class="t-micro">semantic rule</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2082,8 +2134,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                 <p class="t-lead" style="margin-top:4px;">Test every state in the browser prototype or inspect all 14 Figma screens.</p>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                <a class="btn-primary t-small" href="./petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
-                <a class="chip-toggle t-micro" href="./petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
+                <a class="btn-primary t-small" href="/petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
+                <a class="chip-toggle t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
                 <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">figma visual v3 ↗</a>
                 ${p.researchBoardUrl ? `<a class="chip-toggle t-micro" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">figjam research ↗</a>` : ""}
               </div>
@@ -2130,7 +2182,7 @@ function renderAbout(main: HTMLElement): void {
             <canvas class="detail-canvas is-square" id="about-portrait" role="img" aria-label="Portrait of Grzegorz Seweryn"></canvas>
             <div class="scrubber-wrap">
               <div class="scrubber-head">
-                <label class="t-micro" for="about-res">portrait resolution</label>
+                <label class="t-micro" for="about-res">portrait resolution · slide to reveal</label>
                 <output class="t-micro tnum" id="about-res-out" for="about-res">32 × 32</output>
               </div>
               <input class="scrubber-input" type="range" id="about-res" min="0" max="4" step="1" value="2">
@@ -2142,10 +2194,10 @@ function renderAbout(main: HTMLElement): void {
           <p class="t-micro">about</p>
           <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Grzegorz Seweryn</h1>
           <p class="t-lead" style="margin-top:16px;">${esc(PORTFOLIO_META.role)} · ${esc(PORTFOLIO_META.city)}</p>
-          <p class="t-body t-editorial-prose" style="margin-top:24px;">i am grzegorz, based in kraków, looking for my first role in ux research or product design. i enjoy the bridge between discovery and interface craft: listening to people, finding structure in evidence, and translating findings into concrete product improvements.</p>
-          <p class="t-body t-editorial-prose" style="margin-top:16px;">i started with a ba in graphic design and ux at wse im. ks. józefa tischnera, then pursued an ma in sociology at jagiellonian university focusing on data analysis and social research.</p>
-          <p class="t-body t-editorial-prose" style="margin-top:16px;">before focusing on ux projects, i worked in customer support at lunching and alior bank, and in insurance data operations at warta. at lunching i handled daily user difficulties and passed recurring interface issues and application bugs to the product team via jira [customer support rather than a formal ux role, yet it trained me to spot where digital flows break down].</p>
-          <p class="t-body t-editorial-prose" style="margin-top:16px;">i also enjoy exploring tools that sharpen my workflow: ai-assisted research and design, mcp integrations, and open-source github projects [choosing what is genuinely useful, checking outputs critically, and deciding what belongs in the project].</p>
+          <p class="t-body t-editorial-prose" style="margin-top:24px;">I am Grzegorz, based in Kraków, looking for my first role in UX Research or Product Design. I enjoy the bridge between discovery and interface craft: listening to people, finding structure in evidence, and translating findings into concrete product improvements.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">I started with a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera, then pursued an MA in Sociology at Jagiellonian University focusing on data analysis and social research.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">Before focusing on UX projects, I worked in customer support at Lunching and Alior Bank, and in insurance data operations at Warta. At Lunching I handled daily user difficulties and passed recurring interface issues and application bugs to the product team via Jira [customer support rather than a formal UX role, yet it trained me to spot where digital flows break down].</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">I also enjoy exploring tools that sharpen my workflow: AI-assisted research and design, MCP integrations, and open-source GitHub projects [choosing what is genuinely useful, checking outputs critically, and deciding what belongs in the project].</p>
 
           <div class="about-bg-grid" style="margin-top:44px;">
             <div>
@@ -2213,10 +2265,11 @@ function renderAbout(main: HTMLElement): void {
           `).join("")}
         </div>
         <div class="col-full passes-cta-row" style="margin-top:40px;">
-          <a class="btn-primary t-small" href="#/work"><span>explore both case studies</span></a>
+          <a class="btn-primary t-small" href="/work"><span>explore both case studies</span></a>
           <a class="btn-text t-small u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
-          <a class="btn-text t-small u-anim" href="#/contact">get in touch →</a>
+          <a class="btn-text t-small u-anim" href="/contact">get in touch →</a>
         </div>
+        <p class="col-full t-micro" style="margin-top:20px;opacity:0.78;">Privacy: self-hosted fonts, zero third-party cookies, trackers, or external analytics.</p>
       </div>
     </section>
   `;
@@ -2250,7 +2303,7 @@ function renderContact(main: HTMLElement): void {
         <p class="col-1-3 t-micro">contact</p>
         <div class="col-5-12">
           <h1 class="t-h1" tabindex="-1">Looking for my first UX role.</h1>
-          <p class="t-body" style="margin-top:16px;">Open to entry-level and junior UX Research or Product Design positions in Kraków, Warsaw, or remotely. Write directly to <a class="u-anim fw-600" href="mailto:${esc(PORTFOLIO_META.email)}">${esc(PORTFOLIO_META.email)}</a> or send a brief below.</p>
+          <p class="t-body" style="margin-top:16px;">Open to entry-level and junior UX Research or Product Design positions in Kraków, Warsaw, or Remote. Write directly to <a class="u-anim fw-600" href="mailto:${esc(PORTFOLIO_META.email)}">${esc(PORTFOLIO_META.email)}</a> or prepare an email draft below.</p>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
             <button type="button" class="chip-toggle t-micro" id="copy-email-btn">copy email</button>
             <a class="chip-toggle t-micro" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
@@ -2263,27 +2316,25 @@ function renderContact(main: HTMLElement): void {
       <div class="grid" style="margin-top:48px;">
         <p class="col-1-3 t-micro">send a message</p>
         <form class="col-5-12 contact-form-grid" id="contact-brief-form" style="margin-top:0;" novalidate>
-          <div class="field-group">
-            <label class="t-micro" for="cf-name">name / team *</label>
-            <input class="text-input" id="cf-name" type="text" required placeholder="Alex Novak · Product Team">
-          </div>
-          <div class="field-group">
-            <label class="t-micro" for="cf-email">email address *</label>
-            <input class="text-input" id="cf-email" type="email" required placeholder="alex@company.com">
+          <div class="field-group contact-form-full">
+            <label class="t-micro" for="cf-name">your name / team *</label>
+            <input class="text-input" id="cf-name" type="text" required autocomplete="name" aria-describedby="cf-name-err" placeholder="Alex Novak · Product Team">
+            <span class="field-error t-micro" id="cf-name-err" aria-live="polite"></span>
           </div>
           <div class="field-group contact-form-full">
             <label class="t-micro" for="cf-msg">role, project, or message *</label>
-            <textarea class="textarea-input" id="cf-msg" rows="4" required placeholder="Tell me about the role, team, or research problem..."></textarea>
+            <textarea class="textarea-input" id="cf-msg" rows="4" required aria-describedby="cf-msg-err cf-helper" placeholder="Tell me about the role, team, or research problem..."></textarea>
+            <span class="field-error t-micro" id="cf-msg-err" aria-live="polite"></span>
+            <span class="t-micro" id="cf-helper" style="opacity:0.75;">Prepares a pre-filled draft in your email client so you send directly from your inbox.</span>
           </div>
           <div class="contact-form-full" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
-            <button type="submit" class="btn-primary t-small"><span>prepare message</span></button>
-            <span class="t-micro" id="cf-error" aria-live="polite" style="font-weight:600;"></span>
+            <button type="submit" class="btn-primary t-small"><span>prepare email draft</span></button>
           </div>
         </form>
       </div>
 
       <dialog class="raster-dialog" id="contact-dialog" aria-labelledby="contact-dlg-title">
-        <p class="t-micro">message ready</p>
+        <p class="t-micro">draft ready</p>
         <h2 class="t-h2" id="contact-dlg-title" style="margin-top:8px;">Ready to send.</h2>
         <p class="t-body" id="contact-dlg-body" style="margin-top:16px;"></p>
         <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;">
@@ -2309,24 +2360,60 @@ function renderContact(main: HTMLElement): void {
   document.getElementById("contact-dlg-close")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
+  const nameInput = document.getElementById("cf-name") as HTMLInputElement;
+  const msgInput = document.getElementById("cf-msg") as HTMLTextAreaElement;
+  const nameErr = document.getElementById("cf-name-err")!;
+  const msgErr = document.getElementById("cf-msg-err")!;
+
+  const setFieldError = (field: HTMLElement, errNode: HTMLElement, msg: string) => {
+    if (msg) {
+      field.setAttribute("aria-invalid", "true");
+      field.classList.add("is-invalid");
+      errNode.textContent = msg;
+    } else {
+      field.removeAttribute("aria-invalid");
+      field.classList.remove("is-invalid");
+      errNode.textContent = "";
+    }
+  };
+
+  nameInput.addEventListener("input", () => {
+    if (nameInput.value.trim()) setFieldError(nameInput, nameErr, "");
+  });
+  msgInput.addEventListener("input", () => {
+    if (msgInput.value.trim()) setFieldError(msgInput, msgErr, "");
+  });
+
   document.getElementById("contact-brief-form")!.addEventListener("submit", e => {
     e.preventDefault();
-    const name = (document.getElementById("cf-name") as HTMLInputElement).value.trim();
-    const email = (document.getElementById("cf-email") as HTMLInputElement).value.trim();
-    const msg = (document.getElementById("cf-msg") as HTMLTextAreaElement).value.trim();
-    const errEl = document.getElementById("cf-error")!;
+    const name = nameInput.value.trim();
+    const msg = msgInput.value.trim();
 
-    if (!name || !email || !msg) {
-      errEl.textContent = "please fill in all required fields.";
+    let firstInvalid: HTMLElement | null = null;
+    if (!name) {
+      setFieldError(nameInput, nameErr, "Please enter your name or team.");
+      firstInvalid = nameInput;
+    } else {
+      setFieldError(nameInput, nameErr, "");
+    }
+
+    if (!msg) {
+      setFieldError(msgInput, msgErr, "Please write a brief message or role summary.");
+      if (!firstInvalid) firstInvalid = msgInput;
+    } else {
+      setFieldError(msgInput, msgErr, "");
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
       return;
     }
-    errEl.textContent = "";
 
     const bodyText = `Thank you, ${name}. Your message for Grzegorz Seweryn is formatted and ready to open in your email client.`;
     document.getElementById("contact-dlg-body")!.textContent = bodyText;
 
     const mailSubject = encodeURIComponent(`UX Role / Inquiry [${name}]`);
-    const mailBody = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
+    const mailBody = encodeURIComponent(`From: ${name}\n\n${msg}`);
     document.getElementById("contact-mailto-link")!.setAttribute("href", `mailto:${PORTFOLIO_META.email}?subject=${mailSubject}&body=${mailBody}`);
     dialog.showModal();
   });
@@ -2334,7 +2421,7 @@ function renderContact(main: HTMLElement): void {
 
 // ROUTE 6: 404
 function renderNotFound(main: HTMLElement): void {
-  document.title = "not found" + COPY.siteTitleSuffix;
+  document.title = "404 · Page Not Found" + COPY.siteTitleSuffix;
   const ch = window.innerWidth >= 768 ? 16 : 8;
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">
@@ -2342,8 +2429,9 @@ function renderNotFound(main: HTMLElement): void {
         <div class="col-full">
           ${svgBitmapText("404", ch, TOKENS.ink, { className: "notfound-bitmap", ariaHidden: true, bold: true })}
           <h1 class="t-h1" tabindex="-1">Page not found.</h1>
-          <div style="margin-top:32px;">
-            <a class="btn-text t-lead u-anim" href="#/">back to overview →</a>
+          <p class="t-body" style="margin-top:14px;max-width:48ch;">This page does not exist or may have moved when clean URLs were introduced.</p>
+          <div style="margin-top:28px;">
+            <a class="btn-text t-lead u-anim" href="/">back to overview →</a>
           </div>
         </div>
       </div>
@@ -2351,30 +2439,97 @@ function renderNotFound(main: HTMLElement): void {
   `;
 }
 
-// Hash Router (supports both new English routes and legacy Polish hashes gracefully)
+// History API Router (supports clean URLs + automatic legacy hash /#/... redirects)
+const SITE_ORIGIN = "https://grzegorzseweryn.pl";
+
 interface RouteMatch {
   view: "home" | "work" | "study" | "about" | "contact" | "404";
   param?: string;
   key: string;
+  canonicalPath: string;
 }
 
-function parseRoute(hash: string): RouteMatch {
-  const clean = (hash || "#/").replace(/^#/, "");
-  if (clean === "" || clean === "/") return { view: "home", key: "home" };
+function normalizePathname(raw: string): string {
+  const path = (raw || "/").split(/[?#]/)[0];
+  if (path === "/" || path === "") return "/";
+  return "/" + path.replace(/^\/+|\/+$/g, "");
+}
+
+function legacyHashToPath(hash: string): string | null {
+  if (!hash || !hash.startsWith("#/")) return null;
+  const clean = normalizePathname(hash.slice(1));
+  if (clean === "/projekty") return "/work";
+  if (clean.startsWith("/projekty/")) return "/work/" + clean.slice("/projekty/".length);
+  if (clean === "/o-mnie") return "/about";
+  if (clean === "/kontakt") return "/contact";
+  return clean;
+}
+
+function parseRoute(pathname: string): RouteMatch {
+  const clean = normalizePathname(pathname);
+  if (clean === "/") return { view: "home", key: "home", canonicalPath: "/" };
   const parts = clean.split("/").filter(Boolean);
-  if ((parts[0] === "work" || parts[0] === "projekty") && parts.length === 1) return { view: "work", key: "work" };
-  if ((parts[0] === "work" || parts[0] === "projekty") && parts.length === 2) return { view: "study", param: decodeURIComponent(parts[1]), key: "study:" + parts[1] };
-  if ((parts[0] === "about" || parts[0] === "o-mnie") && parts.length === 1) return { view: "about", key: "about" };
-  if ((parts[0] === "contact" || parts[0] === "kontakt") && parts.length === 1) return { view: "contact", key: "contact" };
-  return { view: "404", key: "404" };
+  if ((parts[0] === "work" || parts[0] === "projekty") && parts.length === 1) {
+    return { view: "work", key: "work", canonicalPath: "/work" };
+  }
+  if ((parts[0] === "work" || parts[0] === "projekty") && parts.length === 2) {
+    const id = decodeURIComponent(parts[1]);
+    return { view: "study", param: id, key: "study:" + id, canonicalPath: `/work/${encodeURIComponent(id)}` };
+  }
+  if ((parts[0] === "about" || parts[0] === "o-mnie") && parts.length === 1) {
+    return { view: "about", key: "about", canonicalPath: "/about" };
+  }
+  if ((parts[0] === "contact" || parts[0] === "kontakt") && parts.length === 1) {
+    return { view: "contact", key: "contact", canonicalPath: "/contact" };
+  }
+  return { view: "404", key: "404:" + clean, canonicalPath: clean };
+}
+
+function syncHeadMeta(route: RouteMatch): void {
+  const isMissingStudy = route.view === "study" && !state.projects.some(p => p.id === route.param);
+  const isNotFound = route.view === "404" || isMissingStudy;
+  const canonicalHref = SITE_ORIGIN + route.canonicalPath;
+
+  let linkEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (isNotFound) {
+    if (linkEl) linkEl.remove();
+  } else {
+    if (!linkEl) {
+      linkEl = document.createElement("link");
+      linkEl.rel = "canonical";
+      document.head.appendChild(linkEl);
+    }
+    linkEl.href = canonicalHref;
+  }
+
+  const setMeta = (selector: string, content: string) => {
+    const el = document.querySelector<HTMLMetaElement>(selector);
+    if (el) el.content = content;
+  };
+  setMeta('meta[property="og:url"]', canonicalHref);
+  setMeta('meta[property="og:title"]', document.title);
+  setMeta('meta[name="twitter:title"]', document.title);
+
+  let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (isNotFound) {
+    if (!robotsMeta) {
+      robotsMeta = document.createElement("meta");
+      robotsMeta.name = "robots";
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.content = "noindex";
+  } else if (robotsMeta) {
+    robotsMeta.remove();
+  }
 }
 
 function updateActiveNav(route: RouteMatch): void {
   const mapHref: Record<string, string> = {
-    work: "#/work",
-    study: "#/work",
-    about: "#/about",
-    contact: "#/contact"
+    home: "/",
+    work: "/work",
+    study: "/work",
+    about: "/about",
+    contact: "/contact"
   };
   const target = mapHref[route.view] || "";
   document.querySelectorAll("#header-nav a, #menu-nav a").forEach(a => {
@@ -2401,6 +2556,7 @@ function mountRoute(route: RouteMatch, skipWipe: boolean): void {
     else if (route.view === "contact") renderContact(main);
     else renderNotFound(main);
 
+    syncHeadMeta(route);
     updateActiveNav(route);
     setupObservers();
     window.scrollTo(0, 0);
@@ -2415,18 +2571,70 @@ function mountRoute(route: RouteMatch, skipWipe: boolean): void {
   else playWipe(() => state.motionOn, doSwap);
 }
 
+function navigateTo(rawPath: string): void {
+  const targetPath = normalizePathname(rawPath);
+  const next = parseRoute(targetPath);
+  if (normalizePathname(window.location.pathname) !== targetPath) {
+    window.history.pushState(null, "", targetPath);
+  }
+  if (next.key === currentRouteKey) return;
+  currentRouteKey = next.key;
+  mountRoute(next, false);
+}
+
 function init(): void {
   initChrome();
   initTrail(() => state.motionOn);
-  const initial = parseRoute(window.location.hash);
+
+  const migratedPath = legacyHashToPath(window.location.hash);
+  if (migratedPath) {
+    window.history.replaceState(null, "", migratedPath);
+  }
+
+  const initial = parseRoute(window.location.pathname);
   currentRouteKey = initial.key;
   mountRoute(initial, true);
 
-  window.addEventListener("hashchange", () => {
-    const next = parseRoute(window.location.hash);
+  document.addEventListener("click", e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const target = e.target as Element | null;
+    const anchor = target ? target.closest("a") : null;
+    if (!anchor) return;
+    if (anchor.target && anchor.target !== "_self") return;
+    if (anchor.hasAttribute("download")) return;
+    const rawHref = anchor.getAttribute("href") || "";
+    if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return;
+    let url: URL;
+    try {
+      url = new URL(rawHref, window.location.origin);
+    } catch {
+      return;
+    }
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname.startsWith("/petcare/") || /\.(html|svg|png|jpg|jpeg|webp|xml|txt|pdf|ico|json|webmanifest)$/i.test(url.pathname)) {
+      return;
+    }
+    e.preventDefault();
+    navigateTo(url.pathname);
+  });
+
+  window.addEventListener("popstate", () => {
+    const next = parseRoute(window.location.pathname);
     if (next.key === currentRouteKey) return;
     currentRouteKey = next.key;
     mountRoute(next, false);
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#main") return;
+    const fromHash = legacyHashToPath(window.location.hash);
+    if (fromHash) {
+      window.history.replaceState(null, "", fromHash);
+      const next = parseRoute(fromHash);
+      if (next.key === currentRouteKey) return;
+      currentRouteKey = next.key;
+      mountRoute(next, false);
+    }
   });
 }
 
