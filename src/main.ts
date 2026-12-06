@@ -1704,7 +1704,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-quant" data-tab="quant" aria-selected="true" tabindex="0">01 · survey &amp; registers</button>
             <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-models" data-tab="models" aria-selected="false" tabindex="-1">02 · models &amp; typology</button>
             <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-qual" data-tab="qual" aria-selected="false" tabindex="-1">03 · qualitative matrix</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-joint" data-tab="joint" aria-selected="false" tabindex="-1">04 · joint display &amp; instruments</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-joint" data-tab="joint" aria-selected="false" tabindex="-1">04 · joint display</button>
           </div>
 
           <div class="col-full dossier-panel-host" id="thesis-dossier-panel" role="tabpanel" aria-labelledby="thesis-tab-quant"></div>
