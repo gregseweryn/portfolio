@@ -1,6 +1,6 @@
 import portraitImg from "./assets/images/grzegorz-portrait.jpg";
 import krakowCoverImg from "./assets/images/krakow-cover.svg";
-import petcareMockupImg from "./assets/images/petcare-iphone-mockup.svg";
+import petcareMockupImg from "./assets/images/petcare-iphone-mockup.png";
 import questionnaireOpeningImg from "./assets/images/questionnaire-opening.png";
 import questionnaireCostImg from "./assets/images/questionnaire-cost-block.png";
 
