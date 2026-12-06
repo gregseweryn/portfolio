@@ -397,10 +397,11 @@ export function initHeroCanvas(
     const item = HERO_CYCLE[idx];
     const lines = isMobile ? item.mobile : [item.desktop];
     const layout = layoutGlyphLines(lines, 2, true);
-    const totalCols = isMobile ? FIXED_COLS_MOBILE : FIXED_COLS_DESKTOP;
-    const totalRows = isMobile ? 20 : 9;
+    const totalCols = Math.max(isMobile ? FIXED_COLS_MOBILE : FIXED_COLS_DESKTOP, layout.cols + 2);
+    const totalRows = Math.max(isMobile ? 20 : 9, layout.rows);
     const ox = Math.max(0, Math.floor((totalCols - layout.cols) / 2));
-    const centered = layout.cells.map(c => ({ x: c.x + ox, y: c.y }));
+    const oy = Math.max(0, Math.floor((totalRows - layout.rows) / 2));
+    const centered = layout.cells.map(c => ({ x: c.x + ox, y: c.y + oy }));
     return { totalCols, totalRows, cells: centered };
   }
 
@@ -424,24 +425,37 @@ export function initHeroCanvas(
     const oldParticles = particles;
 
     if (assembleFromRandom || oldParticles.length === 0) {
+      // Opening pixel-editorial formation: architectural & grid clusters sweep into the hero wordmark
       for (let i = 0; i < targetCells.length; i++) {
         const tc = targetCells[i];
+        const cluster = i % 3;
+        const startX = assembleFromRandom
+          ? (cluster === 0
+              ? (i % 7) * 2.2
+              : cluster === 1
+                ? t.totalCols - 2 - (i % 6) * 2.2
+                : t.totalCols * 0.5 + (rng() - 0.5) * 18)
+          : tc.x;
+        const startY = assembleFromRandom
+          ? (cluster === 2 ? -2 - rng() * 4 : (i % t.totalRows))
+          : tc.y;
+        const isSparkle = assembleFromRandom && rng() < 0.42;
         newParticles.push({
-          sx: assembleFromRandom ? rng() * t.totalCols : tc.x,
-          sy: assembleFromRandom ? rng() * t.totalRows : tc.y,
+          sx: startX,
+          sy: startY,
           tx: tc.x,
           ty: tc.y,
-          x: tc.x,
-          y: tc.y,
+          x: startX,
+          y: startY,
           vx: 0,
           vy: 0,
-          delay: assembleFromRandom ? rng() * 380 : 0,
-          color: TOKENS.ink,
-          sparkle: false
+          delay: assembleFromRandom ? (tc.x / t.totalCols) * 480 + rng() * 180 : 0,
+          color: isSparkle ? TRACK_COLORS[i % TRACK_COLORS.length] : TOKENS.ink,
+          sparkle: isSparkle
         });
       }
       isAssembling = assembleFromRandom;
-      morphDuration = 1150;
+      morphDuration = 1350;
     } else {
       const count = Math.max(oldParticles.length, targetCells.length);
       for (let i = 0; i < count; i++) {
@@ -552,12 +566,12 @@ export function initHeroCanvas(
         p.y = baseY + (p.y - baseY) + p.vy;
       }
 
-      const col = p.sparkle && elapsed < 420 ? p.color : TOKENS.ink;
+      const col = p.sparkle && elapsed < 680 ? p.color : TOKENS.ink;
       if (!buckets.has(col)) buckets.set(col, []);
       buckets.get(col)!.push(p);
     }
 
-    if (allSettled && elapsed >= 420) {
+    if (allSettled && elapsed >= 680) {
       ctx!.fillStyle = TOKENS.ink;
       const rowMap = new Map<number, number[]>();
       for (let i = 0; i < particles.length; i++) {
@@ -801,12 +815,12 @@ export function initMediaCanvas(
     const strength = Math.max(0.18, Math.min(0.78, 1 - (gridCols - 8) / 72));
     const imgData = offCtx.getImageData(0, 0, gw, gh);
     const d = imgData.data;
-    // Brand palette stops: dark ink -> electric blue -> lavender -> sodium yellow
+    // Brand palette stops: ink -> cobalt blue -> emerald green -> mint
     const stops: [number, number, number][] = [
       [10, 10, 10],     // ink
-      [35, 112, 232],   // blue
-      [169, 139, 247],  // lavender
-      [255, 224, 0]     // sodium
+      [20, 86, 209],    // blue
+      [110, 231, 183],  // mint
+      [184, 242, 214]   // sodium mint
     ];
     for (let i = 0; i < d.length; i += 4) {
       if (d[i + 3] < 16) continue;

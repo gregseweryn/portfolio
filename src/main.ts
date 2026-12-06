@@ -4,7 +4,6 @@ import {
   DISCIPLINES,
   DisciplineId,
   EXPERIENCE_LIST,
-  FAQ_ITEMS,
   HERO_CYCLE,
   KRAKOW_THESIS_DATA,
   NAV_ITEMS,
@@ -475,7 +474,6 @@ function renderHome(main: HTMLElement): void {
         <div class="col-full passes-cta-row">
           <a class="btn-primary t-small" href="#/contact"><span>get in touch</span></a>
           <a class="btn-text t-small u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
-          <a class="btn-text t-small u-anim" href="#/about">read faq</a>
         </div>
       </div>
     </section>
@@ -660,8 +658,8 @@ function initDisciplinePanels(): void {
   };
 
   const PANEL_STYLES: Record<DisciplineId, { colA: string; colB: string; band: string; weave: (x: number, y: number, p: number) => number }> = {
-    research: { colA: "#F3ACF0", colB: "#FF5A36", band: "#F3ACF0", weave: weavePlus },
-    design: { colA: "#18B47E", colB: "#2370E8", band: "#18B47E", weave: weaveCross }
+    research: { colA: "#D94E8F", colB: "#1456D1", band: "#D94E8F", weave: weavePlus },
+    design: { colA: "#6EE7B7", colB: "#0F8B5F", band: "#6EE7B7", weave: weaveCross }
   };
 
   grid.innerHTML = DISCIPLINES.map(d => {
@@ -1149,7 +1147,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <p class="t-body" style="margin-top:12px;">Switch between quantitative tables, regression models, the 10-interview qualitative matrix, and joint synthesis.</p>
           </div>
 
-          <div class="col-full" style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+          <div class="col-full" style="margin-top:24px;border:2px solid var(--ink);padding:20px;background:var(--paper);">
+            <p class="t-micro">key takeaway · for product &amp; research teams</p>
+            <p class="t-lead" style="margin-top:8px;">Residents agree most on housing and price pressure (88.1% rents, uniform across districts), while noise and cultural displacement follow a clear spatial gradient — and property ownership, not length of residence, anchors residents from leaving.</p>
+          </div>
+
+          <div class="col-full" style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
             ${KRAKOW_THESIS_DATA.metrics.map(m => `
               <div style="border:2px solid var(--ink);padding:16px;background:var(--sodium);">
                 <p class="t-micro">${esc(m.label)}</p>
@@ -1258,7 +1261,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                       <td data-label="agree %" class="t-small fw-600 tnum">${item.agreePct.toFixed(1)}%</td>
                       <td data-label="consensus bar">
                         <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
-                          <div style="width:${item.agreePct}%;height:100%;background:${item.agreePct >= 65 ? "#D873B3" : "#2370E8"};"></div>
+                          <div style="width:${item.agreePct}%;height:100%;background:${item.agreePct >= 65 ? "var(--pink)" : "var(--blue)"};"></div>
                         </div>
                       </td>
                     </tr>
@@ -1277,6 +1280,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                     <th class="t-micro">old town</th>
                     <th class="t-micro">kazimierz</th>
                     <th class="t-micro">podgórze</th>
+                    <th class="t-micro">district gradient (1–5)</th>
                     <th class="t-micro">ε² / p</th>
                   </tr>
                 </thead>
@@ -1284,10 +1288,17 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   ${KRAKOW_THESIS_DATA.registers.map(r => `
                     <tr>
                       <td data-label="item" class="t-small"><strong>${esc(r.code)}</strong> · ${esc(r.label)}</td>
-                      <td data-label="register" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${r.register === "city-wide" ? "var(--sodium)" : "#D873B3"};">${esc(r.register)}</span></td>
+                      <td data-label="register" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${r.register === "city-wide" ? "var(--sodium)" : "var(--pink)"};color:var(--ink);">${esc(r.register)}</span></td>
                       <td data-label="old town" class="t-small tnum">${r.means[0].toFixed(2)}</td>
                       <td data-label="kazimierz" class="t-small tnum">${r.means[1].toFixed(2)}</td>
                       <td data-label="podgórze" class="t-small tnum">${r.means[2].toFixed(2)}</td>
+                      <td data-label="district gradient">
+                        <div style="display:grid;gap:3px;min-width:120px;">
+                          <div style="height:6px;width:${(r.means[0] / 5) * 100}%;background:var(--ink);" title="Old Town: ${r.means[0].toFixed(2)}"></div>
+                          <div style="height:6px;width:${(r.means[1] / 5) * 100}%;background:var(--blue);" title="Kazimierz: ${r.means[1].toFixed(2)}"></div>
+                          <div style="height:6px;width:${(r.means[2] / 5) * 100}%;background:var(--green);" title="Podgórze: ${r.means[2].toFixed(2)}"></div>
+                        </div>
+                      </td>
                       <td data-label="ε² / p" class="t-micro tnum">ε²=${r.epsilonSq.toFixed(3)} · p=${r.p < 0.002 ? "&lt;0.001" : r.p.toFixed(3)}</td>
                     </tr>
                   `).join("")}
@@ -1325,7 +1336,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                       <td data-label="estimate" class="t-small tnum">${t.estimate.toFixed(3)}</td>
                       <td data-label="95% ci" class="t-micro tnum">[${t.ciLow.toFixed(3)}, ${t.ciHigh.toFixed(3)}]</td>
                       <td data-label="p-value" class="t-micro tnum">${t.p === 0 ? "&lt;0.001" : t.p.toFixed(4)}</td>
-                      <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${t.sig ? "#2BA676" : "var(--paper)"};color:${t.sig ? "#fff" : "var(--ink)"};">${t.sig ? "significant" : "null"}</span></td>
+                      <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${t.sig ? "var(--green)" : "var(--paper)"};color:${t.sig ? "#fff" : "var(--ink)"};">${t.sig ? "significant" : "null"}</span></td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -1336,7 +1347,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               <p class="t-micro">table 4.10 · k-means typology poles (k = 2 · cost/benefit correlation r = -0.73)</p>
               <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
                 ${KRAKOW_THESIS_DATA.clusters.map((c, ci) => `
-                  <div style="border:2px solid var(--ink);padding:20px;background:${ci === 0 ? "#D873B3" : "#2BA676"};color:#0A0A0A;">
+                  <div style="border:2px solid var(--ink);padding:20px;background:${ci === 0 ? "var(--pink)" : "var(--sodium)"};color:#0A0A0A;">
                     <p class="t-micro">cluster 0${ci + 1}</p>
                     <h3 class="t-h2" style="margin-top:6px;">${esc(c.name)} · ${c.sharePct}%</h3>
                     <p class="t-small tnum" style="margin-top:10px;">n = ${c.n} · mean costs ${c.costs.toFixed(2)} · mean benefits ${c.benefits.toFixed(2)}</p>
@@ -1355,17 +1366,22 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         });
       } else if (activeTab === "qual") {
         const filteredThemes = KRAKOW_THESIS_DATA.themes.filter(t => themeOrigin === "all" || t.origin === themeOrigin);
-        const intColor = (v: number) => v === 2 ? "#0A0A0A" : v === 1 ? "#2370E8" : "#F8F8F6";
+        const intColor = (v: number) => v === 2 ? "#0A0A0A" : v === 1 ? "var(--blue)" : "var(--paper)";
         panel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                <p class="t-micro">chapter v · coding matrix (10 interviews × 11 themes · 0=absent, 1=present, 2=central)</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <p class="t-micro">chapter v · coding matrix (10 interviews × 11 themes)</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <button type="button" class="chip-toggle t-micro" data-origin="all" aria-pressed="${themeOrigin === "all" ? "true" : "false"}">all (11)</button>
                   <button type="button" class="chip-toggle t-micro" data-origin="deductive" aria-pressed="${themeOrigin === "deductive" ? "true" : "false"}">deductive (7)</button>
                   <button type="button" class="chip-toggle t-micro" data-origin="inductive" aria-pressed="${themeOrigin === "inductive" ? "true" : "false"}">inductive (4)</button>
                 </div>
+              </div>
+              <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;" class="t-micro">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--paper);display:inline-block;"></span>0 = absent</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--blue);display:inline-block;"></span>1 = present</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:1.5px solid var(--ink);background:var(--ink);display:inline-block;"></span>2 = central</span>
               </div>
               <div style="overflow-x:auto;margin-top:12px;">
                 <table class="data-table">
@@ -1430,7 +1446,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                       <td data-label="dimension" class="t-small fw-600">${esc(row.dimension)}</td>
                       <td data-label="quantitative" class="t-small">${esc(row.quant)}</td>
                       <td data-label="qualitative" class="t-small">${esc(row.qual)}<div class="t-micro" style="margin-top:4px;opacity:0.8;">${esc(row.note)}</div></td>
-                      <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${row.status === "tension" ? "var(--sodium)" : row.status === "partial" ? "#A98BF7" : "#2BA676"};color:#0A0A0A;">${esc(row.status)}</span></td>
+                      <td data-label="status" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${row.status === "tension" ? "var(--sodium)" : row.status === "partial" ? "var(--lavender)" : "var(--mint)"};color:#0A0A0A;">${esc(row.status)}</span></td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -1461,6 +1477,31 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           });
         });
       }
+
+      const tabOrder = ["quant", "models", "qual", "joint"];
+      const tabLabels: Record<string, string> = {
+        quant: "01 · survey & registers",
+        models: "02 · models & typology",
+        qual: "03 · qualitative matrix",
+        joint: "04 · joint display"
+      };
+      const curIdx = tabOrder.indexOf(activeTab);
+      const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];
+      const nextTab = tabOrder[(curIdx + 1) % tabOrder.length];
+      const navRow = document.createElement("div");
+      navRow.style.cssText = "margin-top:28px;padding-top:16px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;";
+      navRow.innerHTML = `
+        <button type="button" class="chip-toggle t-micro" data-jump="${prevTab}">← ${esc(tabLabels[prevTab])}</button>
+        <button type="button" class="chip-toggle t-micro" data-jump="${nextTab}">${esc(tabLabels[nextTab])} →</button>
+      `;
+      navRow.querySelectorAll<HTMLButtonElement>("[data-jump]").forEach(b => {
+        b.addEventListener("click", () => {
+          activeTab = b.dataset.jump!;
+          renderDossier();
+          document.getElementById("thesis-tabs")?.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto", block: "nearest" });
+        });
+      });
+      panel.appendChild(navRow);
     }
 
     tabBtns.forEach(btn => {
@@ -1489,9 +1530,9 @@ function renderAbout(main: HTMLElement): void {
             <div class="scrubber-wrap">
               <div class="scrubber-head">
                 <label class="t-micro" for="about-res">portrait resolution</label>
-                <output class="t-micro tnum" id="about-res-out" for="about-res">8 × 8</output>
+                <output class="t-micro tnum" id="about-res-out" for="about-res">32 × 32</output>
               </div>
-              <input class="scrubber-input" type="range" id="about-res" min="0" max="4" step="1" value="0">
+              <input class="scrubber-input" type="range" id="about-res" min="0" max="4" step="1" value="2">
             </div>
           </figure>
         </div>
@@ -1516,25 +1557,6 @@ function renderAbout(main: HTMLElement): void {
           </div>
         </div>
       </div>
-
-      <div class="grid faq-sec" id="faq">
-        <p class="col-1-3 t-micro">faq</p>
-        <div class="col-5-12">
-          <h2 class="t-h2">Frequently asked questions</h2>
-          <div class="faq-list">
-            ${FAQ_ITEMS.map(item => `
-              <details class="faq-item">
-                <summary class="faq-summary t-lead">
-                  <span>${esc(item.q)}</span>
-                  <span class="faq-icon-plus" aria-hidden="true">${svgPixelIcon("plus", 16)}</span>
-                  <span class="faq-icon-minus" aria-hidden="true">${svgPixelIcon("minus", 16)}</span>
-                </summary>
-                <p class="t-body faq-answer">${esc(item.a)}</p>
-              </details>
-            `).join("")}
-          </div>
-        </div>
-      </div>
     </section>
   `;
 
@@ -1542,7 +1564,7 @@ function renderAbout(main: HTMLElement): void {
     imageSrc: PORTRAIT_IMAGE,
     seedKey: "grzegorz-seweryn-portrait",
     palette: [TOKENS.sodium, TOKENS.ink, TOKENS.blue, TOKENS.paper],
-    initialGrid: 8,
+    initialGrid: 32,
     cropY: 0.88,
     pixelTint: true,
     isMotionOn: () => state.motionOn,

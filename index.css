@@ -1,13 +1,13 @@
 :root {
-  --sodium: #F3ACF0;
+  --sodium: #B8F2D6;
   --ink: #0A0A0A;
-  --paper: #FFFFFF;
-  --blue: #2370E8;
-  --pink: #D873B3;
-  --green: #2BA676;
-  --lavender: #A98BF7;
+  --paper: #F5FBF8;
+  --blue: #1456D1;
+  --pink: #D94E8F;
+  --green: #0F8B5F;
+  --lavender: #8B72EE;
   --coral: #FF5A5A;
-  --mint: #22C98A;
+  --mint: #6EE7B7;
 
   --s1: 4px;
   --s2: 8px;
@@ -1065,7 +1065,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 }
 
 #tracks-grid .track-fig {
-  grid-column: span 2;
+  grid-column: span 4;
   display: flex;
 }
 
@@ -1077,7 +1077,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 
 @media (min-width: 1024px) {
   #tracks-grid .track-fig {
-    grid-column: span 3;
+    grid-column: span 6;
   }
 }
 

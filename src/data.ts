@@ -79,15 +79,15 @@ export interface StudioArea {
 }
 
 export const TOKENS = {
-  sodium: "#F3ACF0",
+  sodium: "#B8F2D6",
   ink: "#0A0A0A",
-  paper: "#FFFFFF",
-  blue: "#2370E8",
-  pink: "#D873B3",
-  green: "#2BA676",
-  lavender: "#A98BF7",
+  paper: "#F5FBF8",
+  blue: "#1456D1",
+  pink: "#D94E8F",
+  green: "#0F8B5F",
+  lavender: "#8B72EE",
   coral: "#FF5A5A",
-  mint: "#22C98A"
+  mint: "#6EE7B7"
 } as const;
 
 export const PORTFOLIO_META = {
@@ -117,19 +117,19 @@ export const DISCIPLINES: Discipline[] = [
   {
     id: "research",
     label: "ux research",
-    bg: "#D873B3",
-    fg: "#2370E8",
-    chipBg: "#D873B3",
+    bg: "#D94E8F",
+    fg: "#1456D1",
+    chipBg: "#D94E8F",
     chipFg: "#0A0A0A",
     desc: "Survey instrument design, in-depth interviews (IDI), participant screening, and mixed-methods synthesis."
   },
   {
     id: "design",
     label: "ux & ui design",
-    bg: "#2370E8",
-    fg: "#2BA676",
-    chipBg: "#2BA676",
-    chipFg: "#0A0A0A",
+    bg: "#6EE7B7",
+    fg: "#1456D1",
+    chipBg: "#0F8B5F",
+    chipFg: "#FFFFFF",
     desc: "Information architecture, explicit edge-state flows, Warm Editorial design systems, and interactive browser prototypes."
   }
 ];
