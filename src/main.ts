@@ -2029,14 +2029,14 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
             <div>
               <table class="data-table responsive-table" style="margin-top:12px;">
-                <caption class="t-micro data-table-caption">usability defect ledger &amp; visual v3 resolution [U-01..U-06]</caption>
+                <caption class="t-micro data-table-caption">usability defect ledger &amp; design resolution [U-01..U-06]</caption>
                 <thead>
                   <tr>
                     <th scope="col" class="t-micro">id</th>
                     <th scope="col" class="t-micro">severity</th>
                     <th scope="col" class="t-micro">task</th>
                     <th scope="col" class="t-micro">session observation</th>
-                    <th scope="col" class="t-micro">visual v3 fix</th>
+                    <th scope="col" class="t-micro">ui resolution</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2122,7 +2122,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               <div style="display:flex;flex-wrap:wrap;gap:12px;">
                 <a class="btn-primary t-small" href="/petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
                 <a class="chip-toggle t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
-                <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">figma visual v3 ↗</a>
+                <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">inspect in figma ↗</a>
                 ${p.researchBoardUrl ? `<a class="chip-toggle t-micro" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">figjam research ↗</a>` : ""}
               </div>
             </div>

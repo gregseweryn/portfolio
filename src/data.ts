@@ -243,13 +243,13 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     year: "2026",
     discipline: "design",
     role: "Sole Researcher & Product Designer [Discovery IDI, Usability Testing, IA, Warm Editorial UI]",
-    tools: "4 IDIs, 5 Usability Tests, State Architecture, Figma [Visual v3], Interactive HTML/JS Prototype",
-    proofMetrics: ["4 IDIs", "5 usability tests [26/35]", "14 Visual v3 screens", "live prototype"],
+    tools: "4 IDIs, 5 Usability Tests, State Architecture, Figma, Interactive HTML/JS Prototype",
+    proofMetrics: ["4 IDIs", "5 usability tests [26/35]", "14 UI screens", "live prototype"],
     summary: "An end-to-end UX research and product design project for households managing pet medication together, moving from 4 discovery interviews and 5 moderated usability tests into an explicit state architecture and Warm Editorial design system.",
     challenge: "When several people medicate a pet, a simple reminder answers only half the question. Across 4 caregiver IDIs, the hardest moment was morning uncertainty [empty blister, silent WhatsApp, fear of double-dosing] without treating an unlogged entry as an automatic missed dose.",
-    solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and built Visual v3 [Warm Editorial Light & Dark] with live browser prototype.",
-    outcome: "Turned empirical friction into 14 Visual v3 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
-    limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on Visual v3.",
+    solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and designed the final UI [Warm Editorial Light & Dark] with a live browser prototype.",
+    outcome: "Turned empirical friction into 14 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
+    limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on the final UI.",
     url: "/petcare/prototype.html",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb/PetCare?node-id=269-4528",
     secondaryLabel: "inspect in figma ↗",
@@ -672,12 +672,12 @@ export const KRAKOW_THESIS_DATA = {
 };
 
 export const PETCARE_CASE_DATA = {
-  keyTakeaway: "Shared pet-care stress is rarely caused by forgetting a timer. It happens when a second caregiver looks at a pet and cannot tell whether a dose was given, by whom, or if the pill was spat out. Round 1 usability testing [N = 5] also caught a severity 4 bug [U-01] where aggregating an observation time under a 'Reported' label risked double dosing, directly shaping Visual v3.",
+  keyTakeaway: "Shared pet-care stress is rarely caused by forgetting a timer. It happens when a second caregiver looks at a pet and cannot tell whether a dose was given, by whom, or if the pill was spat out. Round 1 usability testing [N = 5] also caught a severity 4 bug [U-01] where aggregating an observation time under a 'Reported' label risked double dosing, directly shaping the final UI.",
   metrics: [
     { label: "discovery research", value: "4 IDIs", note: "Marta, Paweł, Karolina & Aneta [E01–E08]" },
     { label: "usability testing", value: "5 sessions", note: "moderated think-aloud [35–45 min each]" },
     { label: "task completion", value: "26 / 35", note: "unassisted · 8 assisted · 1 incomplete" },
-    { label: "visual v3 delivery", value: "14 screens", note: "light & dark + clickable HTML prototype" }
+    { label: "ui delivery", value: "14 screens", note: "light & dark + clickable HTML prototype" }
   ],
   personaNote: "Methodological caveat [research-audit.md]: these three role archetypes synthesise recurring caregiver behaviours across discovery [IDI-01..04] and testing [P01..P05], rather than representing isolated demographic stereotypes.",
   personas: [
@@ -847,8 +847,8 @@ export const PETCARE_CASE_DATA = {
     { id: "P05", profile: "Woman, 24 · Flatmate Helper", pet: "Dog Baxter [3y, antibiotic]", tech: "Very High, fluent EN", order: "Order A [confirmed T04 / T06]" }
   ],
   usabilityDefects: [
-    { id: "U-01", severity: "Critical [Sev 4]", task: "T05 [P01, P03]", finding: "Today view combined 'Administration reported' label with a later observation timestamp [18:18], falsely suggesting full ingestion.", fix: "Separated administration status line from observation/uncertainty line on Today & Dose details in Visual v3." },
-    { id: "U-02", severity: "Major [Sev 3]", task: "T01 [4/5 users]", finding: "Direct entry screens lacked a safe route back to Today; Back button exited into empty prototype space.", fix: "Added explicit bottom/header navigation and contextual 'Back to Today' paths across all 14 Visual v3 screens." },
+    { id: "U-01", severity: "Critical [Sev 4]", task: "T05 [P01, P03]", finding: "Today view combined 'Administration reported' label with a later observation timestamp [18:18], falsely suggesting full ingestion.", fix: "Separated administration status line from observation/uncertainty line on Today & Dose details." },
+    { id: "U-02", severity: "Major [Sev 3]", task: "T01 [4/5 users]", finding: "Direct entry screens lacked a safe route back to Today; Back button exited into empty prototype space.", fix: "Added explicit bottom/header navigation and contextual 'Back to Today' paths across all 14 screens." },
     { id: "U-03", severity: "Major [Sev 3]", task: "T02, T08 [P02, P04]", finding: "Formal phrases like 'No acknowledgement was received' blocked completion for P04.", fix: "Replaced technical jargon with plain language ['Couldn't confirm save. Check shared record or try again']." },
     { id: "U-04", severity: "Major [Sev 3]", task: "T06 [P02, P04, P05]", finding: "3/5 participants overlooked the low-contrast grey 'Data may be out of date' bar.", fix: "Elevated Offline/Stale notice into a high-contrast surface alert with direct Refresh action." },
     { id: "U-05", severity: "Minor [Sev 2]", task: "T03 [P03, P04]", finding: "Users looked for a custom time input before discovering quick presets ['10 mins ago'].", fix: "Retained fast presets alongside a custom time selector on Report/Exception sheets." },

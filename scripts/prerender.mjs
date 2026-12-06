@@ -29,7 +29,7 @@ const ROUTES = [
             <nav aria-label="Featured studies">
               <ul>
                 <li><a href="/work/krakow-touristification">Kraków Old Town Touristification · Mixed-Methods MA Study (2025–2026)</a></li>
-                <li><a href="/work/petcare">PetCare Medication Coordination · Discovery, Usability Testing &amp; Visual v3 (2025)</a></li>
+                <li><a href="/work/petcare">PetCare Medication Coordination · Discovery, Usability Testing &amp; UI Design (2025)</a></li>
                 <li><a href="/work">View all studies</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></li>
               </ul>
             </nav>
@@ -79,13 +79,13 @@ const ROUTES = [
     canonicalPath: "/work/petcare",
     title: "PetCare Medication Coordination · Grzegorz Seweryn",
     description:
-      "End-to-end UX research and product design case study for shared household pet care: 4 caregiver IDIs, 8-dimension state architecture, 5 usability tests, and 14 Visual v3 screens.",
+      "End-to-end UX research and product design case study for shared household pet care: 4 caregiver IDIs, 8-dimension state architecture, 5 usability tests, and 14 UI screens.",
     body: `
       <section class="sub-sec" data-surface="paper">
         <div class="grid">
           <div class="col-full">
             <h1 class="t-h1">PetCare Medication Coordination</h1>
-            <p class="t-lead">Shared household pet medication coordination designed from 4 caregiver discovery interviews and 5 moderated think-aloud usability tests into 14 Visual v3 screens and a clickable HTML prototype.</p>
+            <p class="t-lead">Shared household pet medication coordination designed from 4 caregiver discovery interviews and 5 moderated think-aloud usability tests into 14 UI screens and a clickable HTML prototype.</p>
             <p><a href="/petcare/prototype.html">Open interactive prototype</a> · <a href="/petcare/design-system.html">Open Design System board</a></p>
           </div>
         </div>
