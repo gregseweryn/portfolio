@@ -137,7 +137,7 @@ export const DISCIPLINES: Discipline[] = [
 export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: "krakow-touristification",
-    title: "Kraków Touristification — Who Pays for a Tourist City",
+    title: "Kraków Touristification [Who Pays for a Tourist City]",
     client: "Jagiellonian University · MA Thesis (Research Only)",
     year: "2026",
     discipline: "research",
@@ -146,7 +146,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     summary: "Convergent mixed-methods study of tourism growth across Old Town, Kazimierz, and Podgórze: 446 survey responses and 10 in-depth interviews.",
     challenge: "In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, yet the last rigorous resident perception survey predated COVID-19. Permanent residents living inside the transformation had no recent empirical voice.",
     solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 themes: 6 deductive, 5 inductive) before joint synthesis.",
-    outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership—not length of residence—anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
+    outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership [not length of residence] anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
     limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.",
     image: krakowCoverImg,
     accentPal: ["#D873B3", "#2370E8", "#0A0A0A", "#FFFFFF"],
@@ -154,14 +154,14 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
   },
   {
     id: "petcare",
-    title: "PetCare — Shared Pet-Care Record",
+    title: "PetCare [Shared Pet-Care Record]",
     client: "Product & UI Design Concept (Design Only)",
     year: "2026",
     discipline: "design",
     role: "Product Direction, UX/UI Design, Interactive Prototyping",
     tools: "Figma, Warm Editorial System, Interactive HTML/JS Prototype",
     summary: "A calm, shared medication and care record for households looking after a pet together, built around explicit uncertainty, separate report provenance, and a Warm Editorial design system.",
-    challenge: "When several people medicate a pet, a simple reminder answers only half the question. Caregivers need to see what happened, who recorded the dose, and when—without treating an unrecorded entry as an automatic missed dose.",
+    challenge: "When several people medicate a pet, a simple reminder answers only half the question. Caregivers need to see what happened, who recorded the dose, and when [without treating an unrecorded entry as an automatic missed dose].",
     solution: "Designed a sunlit onboarding flow (Splash, Sign-in, 6-digit code) followed by a post-login Light & Dark interface in Instrument Serif and Plus Jakarta Sans. Separated scheduled plans from caregiver reports, surfaced event time vs logged time, added explicit uncertainty/observation states, and kept status pills strictly monochrome.",
     outcome: "Delivered a complete 14-screen Figma system (Visual v3 · Warm Editorial), a case-study design system board, and a live clickable browser prototype covering Splash, Sign-in, Today, Dose details, Reporting, Observations, History, Settings, and Vet summary.",
     limits: "Interactive prototype simulates shared state, offline queuing, and preset inputs locally without a live backend or a second round of participant testing on the Visual v3 redesign.",
@@ -311,20 +311,20 @@ export const FAQ_ITEMS = [
 ];
 
 export const EXPERIENCE_LIST = [
-  { period: "MA · Jagiellonian University", role: "Sociology — Data Analysis & Social Research", place: "Kraków · Empirical methods, surveys (N = 446), IDI, SPSS" },
+  { period: "MA · Jagiellonian University", role: "Sociology [Data Analysis & Social Research]", place: "Kraków · Empirical methods, surveys (N = 446), IDI, SPSS" },
   { period: "BA · WSE im. ks. Józefa Tischnera", role: "Graphic Design & UX", place: "Kraków · Typography, interface design, prototyping" }
 ];
 
 export const HERO_CYCLE = [
-  { desktop: "SEWERYN", mobile: ["SEW", "ERYN"], caption: "grzegorz seweryn — click or move cursor" },
+  { desktop: "SEWERYN", mobile: ["SEW", "ERYN"], caption: "grzegorz seweryn [click or move cursor]" },
   { desktop: "RESEARCH", mobile: ["RES", "EARCH"], caption: "empirical mixed-methods research & synthesis" },
   { desktop: "DESIGN", mobile: ["DES", "IGN"], caption: "interface architecture, systems & evidence-led ui" }
 ];
 
 export const COPY = {
-  siteTitleSuffix: " — Grzegorz Seweryn",
-  homeTitle: "Grzegorz Seweryn — UX Researcher & Product Designer",
-  heroH1: "Grzegorz Seweryn — Junior UX Researcher and Product Designer based in Kraków, Poland.",
+  siteTitleSuffix: " · Grzegorz Seweryn",
+  homeTitle: "Grzegorz Seweryn · UX Researcher & Product Designer",
+  heroH1: "Grzegorz Seweryn [Junior UX Researcher and Product Designer based in Kraków, Poland].",
   heroAddress: ["Grzegorz Seweryn", "UX Research & Product Design", "Kraków, Poland · Remote"],
   heroDate: "open to junior roles · 2026",
   heroSplit: [
@@ -468,5 +468,69 @@ export const KRAKOW_THESIS_DATA = {
   instruments: [
     { title: "Instrument 01 · Screening Battery", caption: "Verifying permanent residency, tenure duration, and central district assignment.", src: questionnaireOpeningImg },
     { title: "Instrument 02 · Cost Block C", caption: "5-point Likert items measuring spatial, economic, and social hypertrophy.", src: questionnaireCostImg }
+  ],
+  personas: [
+    {
+      code: "archetype 01",
+      name: "hanna / dorota",
+      cluster: "in conflict [57.3%]",
+      context: "central tenant or owner [6-8y in old town / kazimierz]. lives inside dense short-term rental turnover [T1 = 2] and night-economy noise [kazimierz C1 mean 3.77].",
+      goals: [
+        "predictable quiet hours and intact neighbour ties",
+        "everyday shops and services instead of souvenir turnover"
+      ],
+      frustrations: [
+        "district feels like a stage set [C8: 3.93 old town / 3.79 kazimierz]",
+        "27.1% in this cluster are actively considering moving out"
+      ],
+      quote: "“it genuinely hurts when you go out for bread and find the bread shop is not there any more.” [bartek · podgórze]"
+    },
+    {
+      code: "archetype 02",
+      name: "stefania",
+      cluster: "anchored owner [logit OR = 0.44]",
+      context: "lifelong homeowner in old town [70+]. bears heavy daily disruption [T7 adaptive coping] yet refuses to leave because property ownership anchors her.",
+      goals: [
+        "clear municipal regulation of short-term rentals [T6a: 9/10 demand]",
+        "keep visiting culture distinct from unregulated market rules [T9]"
+      ],
+      frustrations: [
+        "only 8.5% trust municipal management and 3.5% feel heard",
+        "must plan errands around peak tourist hours and side streets"
+      ],
+      quote: "“it is not the tourists' fault. it is the fault of the people who allowed it.” [stefania · old town]"
+    },
+    {
+      code: "archetype 03",
+      name: "paweł / marian",
+      cluster: "reconciled [42.7%]",
+      context: "podgórze or hospitality-linked resident [D4 jobs mean 3.41, 48.7% agree]. sees real economic upside [cluster benefits 3.63] and rarely considers leaving [1.6%].",
+      goals: [
+        "sustain local hospitality livelihoods without losing neighbourhood identity",
+        "prevent podgórze from repeating kazimierz's saturation [T10]"
+      ],
+      frustrations: [
+        "even reconciled residents report severe rent pressure [C4: 4.30 in podgórze]",
+        "no early-warning signal when residential blocks tip toward STR dominance"
+      ],
+      quote: "“kazimierz is a stage. the residents are the extras, the tourists are the audience.” [adam · kazimierz]"
+    }
+  ],
+  uxOpportunities: [
+    {
+      finding: "88.1% rent pressure + T1 [building without neighbours]",
+      hmw: "how might we make short-term rental density legible at street and building scale?",
+      direction: "public str registry & neighbourhood impact monitor showing active units per block, separating residential stock from commercial flats."
+    },
+    {
+      finding: "3.5% felt agency + 8.5% trust in city management [F1]",
+      hmw: "how might we replace black-box complaints with visible civic accountability?",
+      direction: "closed-loop resident issue tracker with explicit status provenance [reported / verified / action taken] instead of silent forms."
+    },
+    {
+      finding: "two spatial registers [noise ε²=0.177 vs uniform rents p=0.193]",
+      hmw: "how might policy tools adapt to district-specific pain instead of one-size rules?",
+      direction: "two-tier intervention map: targeted night-economy zoning in kazimierz/old town paired with city-wide str caps including podgórze."
+    }
   ]
 };

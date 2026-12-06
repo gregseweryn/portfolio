@@ -396,9 +396,9 @@ function renderHome(main: HTMLElement): void {
         <h2 class="col-5-12 t-h2 reveal-text">${esc(COPY.aboutLead)}</h2>
       </div>
       <div class="grid about-paras">
-        <p class="about-para-1 t-body reveal-text">${esc(COPY.aboutP1)}</p>
+        <p class="about-para-1 t-body t-editorial-prose reveal-text">${esc(COPY.aboutP1)}</p>
         <div class="about-para-2">
-          <p class="t-body reveal-text">${esc(COPY.aboutP2)}</p>
+          <p class="t-body t-editorial-prose reveal-text">${esc(COPY.aboutP2)}</p>
           <div class="about-links-row">
             <a class="btn-text t-micro u-anim" href="#/about">more about my background →</a>
             <a class="btn-text t-micro u-anim" href="#/contact">get in touch →</a>
@@ -470,7 +470,7 @@ function renderHome(main: HTMLElement): void {
     <section class="sec" id="availability" data-surface="sodium">
       <div class="grid">
         <p class="col-1-3 t-micro">availability</p>
-        <h2 class="col-5-12 t-h2 reveal-text">Looking for my first junior UX role — open to full-time, internship, or project work.</h2>
+        <h2 class="col-5-12 t-h2 reveal-text">Looking for my first junior UX role [full-time, internship, or project work].</h2>
         <div class="col-full passes-cta-row">
           <a class="btn-primary t-small" href="#/contact"><span>get in touch</span></a>
           <a class="btn-text t-small u-anim" href="mailto:${esc(PORTFOLIO_META.email)}?subject=${encodeURIComponent("CV Request - Grzegorz Seweryn")}">request cv / resume ↗</a>
@@ -1108,20 +1108,20 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           <div class="case-grid">
             <div class="case-block">
               <h2 class="t-micro">01. challenge</h2>
-              <p class="t-body">${esc(p.challenge)}</p>
+              <p class="t-body t-editorial-prose">${esc(p.challenge)}</p>
             </div>
             <div class="case-block">
               <h2 class="t-micro">02. solution &amp; methodology</h2>
-              <p class="t-body">${esc(p.solution)}</p>
+              <p class="t-body t-editorial-prose">${esc(p.solution)}</p>
             </div>
             <div class="case-block">
               <h2 class="t-micro">03. outcome</h2>
-              <p class="t-body">${esc(p.outcome)}</p>
+              <p class="t-body t-editorial-prose">${esc(p.outcome)}</p>
             </div>
             ${p.limits ? `
               <div class="case-block">
                 <h2 class="t-micro">04. methodological limits</h2>
-                <p class="t-body">${esc(p.limits)}</p>
+                <p class="t-body t-editorial-prose">${esc(p.limits)}</p>
               </div>
             ` : ""}
           </div>
@@ -1148,8 +1148,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full" style="margin-top:24px;border:2px solid var(--ink);padding:20px;background:var(--paper);">
-            <p class="t-micro">key takeaway · for product &amp; research teams</p>
-            <p class="t-lead" style="margin-top:8px;">Residents agree most on housing and price pressure (88.1% rents, uniform across districts), while noise and cultural displacement follow a clear spatial gradient — and property ownership, not length of residence, anchors residents from leaving.</p>
+            <p class="t-micro">key takeaway [for product &amp; research teams]</p>
+            <p class="t-lead t-editorial-prose" style="margin-top:8px;">residents agree most on housing and price pressure [88.1% rents, uniform across districts], while noise and cultural displacement follow a clear spatial gradient. property ownership, not length of residence, anchors residents from leaving.</p>
           </div>
 
           <div class="col-full" style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
@@ -1167,6 +1167,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <button type="button" class="chip-toggle t-small" data-tab="models" aria-pressed="false">02 · models &amp; typology</button>
             <button type="button" class="chip-toggle t-small" data-tab="qual" aria-pressed="false">03 · qualitative matrix</button>
             <button type="button" class="chip-toggle t-small" data-tab="joint" aria-pressed="false">04 · joint display &amp; instruments</button>
+            <button type="button" class="chip-toggle t-small" data-tab="ux" aria-pressed="false">05 · personas &amp; ux synthesis</button>
           </div>
 
           <div class="col-full" id="thesis-dossier-panel" style="margin-top:24px;"></div>
@@ -1175,7 +1176,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
       <dialog class="raster-dialog lightbox-dialog" id="project-lightbox" aria-label="Zoomed project image">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <span class="t-small fw-600" id="lightbox-caption">${esc(p.title)} — ${esc(p.client)} (${esc(p.year)})</span>
+          <span class="t-small fw-600" id="lightbox-caption">${esc(p.title)} · ${esc(p.client)} (${esc(p.year)})</span>
           <button type="button" class="chip-toggle t-micro" id="close-lightbox-btn">close · esc</button>
         </div>
         ${p.image ? `<img class="lightbox-img" id="lightbox-img" src="${esc(p.image)}" alt="${esc(p.title)}" referrerpolicy="no-referrer">` : ""}
@@ -1219,7 +1220,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
   if (lbBtn && lbDialog) {
     lbBtn.addEventListener("click", () => {
-      if (p.image) openLightbox(p.image, `${p.title} — ${p.client} (${p.year})`);
+      if (p.image) openLightbox(p.image, `${p.title} · ${p.client} (${p.year})`);
     });
     document.getElementById("close-lightbox-btn")!.addEventListener("click", () => lbDialog.close());
     lbDialog.addEventListener("click", e => {
@@ -1389,7 +1390,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                     <tr>
                       <th class="t-micro">theme</th>
                       <th class="t-micro">origin</th>
-                      ${KRAKOW_THESIS_DATA.respondents.map(r => `<th class="t-micro" title="${esc(r.district)} — ${esc(r.note)}">${esc(r.name)}</th>`).join("")}
+                      ${KRAKOW_THESIS_DATA.respondents.map(r => `<th class="t-micro" title="${esc(r.district)} [${esc(r.note)}]">${esc(r.name)}</th>`).join("")}
                     </tr>
                   </thead>
                   <tbody>
@@ -1413,7 +1414,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                     <p class="t-micro">${esc(q.category)}</p>
                     <p class="t-body" style="margin-top:10px;font-weight:600;">${esc(q.en)}</p>
                     <p class="t-micro" style="margin-top:8px;opacity:0.75;">${esc(q.pl)}</p>
-                    <footer class="t-micro" style="margin-top:10px;">— ${esc(q.author)}</footer>
+                    <footer class="t-micro" style="margin-top:10px;">[${esc(q.author)}]</footer>
                   </blockquote>
                 `).join("")}
               </div>
@@ -1426,7 +1427,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             renderDossier();
           });
         });
-      } else {
+      } else if (activeTab === "joint") {
         panel.innerHTML = `
           <div style="display:grid;gap:36px;">
             <div>
@@ -1476,14 +1477,70 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             openLightbox(btn.dataset.src!, btn.dataset.cap!);
           });
         });
+      } else {
+        panel.innerHTML = `
+          <div style="display:grid;gap:36px;">
+            <div>
+              <p class="t-micro">research-grounded resident archetypes [synthesized from k-means clusters + 10 idis]</p>
+              <div class="persona-grid" style="margin-top:12px;">
+                ${KRAKOW_THESIS_DATA.personas.map(per => `
+                  <article class="persona-card">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--ink);padding-bottom:8px;">
+                      <span class="t-micro">${esc(per.code)}</span>
+                      <span class="t-micro" style="padding:2px 6px;border:1px solid var(--ink);background:var(--sodium);">${esc(per.cluster)}</span>
+                    </div>
+                    <h3 class="t-h2">${esc(per.name)}</h3>
+                    <p class="t-small t-editorial-prose">${esc(per.context)}</p>
+                    <div>
+                      <p class="t-micro">goals</p>
+                      <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
+                        ${per.goals.map(g => `<li>· ${esc(g)}</li>`).join("")}
+                      </ul>
+                    </div>
+                    <div>
+                      <p class="t-micro">frustrations</p>
+                      <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
+                        ${per.frustrations.map(f => `<li>· ${esc(f)}</li>`).join("")}
+                      </ul>
+                    </div>
+                    <blockquote style="margin:0;margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);" class="t-micro t-editorial-prose">${esc(per.quote)}</blockquote>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+
+            <div>
+              <p class="t-micro">from empirical findings to ux &amp; service opportunities [hmw synthesis]</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">empirical finding</th>
+                    <th class="t-micro">how might we</th>
+                    <th class="t-micro">service / product direction</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${KRAKOW_THESIS_DATA.uxOpportunities.map(op => `
+                    <tr>
+                      <td data-label="finding" class="t-small fw-600">${esc(op.finding)}</td>
+                      <td data-label="how might we" class="t-small t-editorial-prose">${esc(op.hmw)}</td>
+                      <td data-label="direction" class="t-small t-editorial-prose">${esc(op.direction)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
       }
 
-      const tabOrder = ["quant", "models", "qual", "joint"];
+      const tabOrder = ["quant", "models", "qual", "joint", "ux"];
       const tabLabels: Record<string, string> = {
         quant: "01 · survey & registers",
         models: "02 · models & typology",
         qual: "03 · qualitative matrix",
-        joint: "04 · joint display"
+        joint: "04 · joint display",
+        ux: "05 · personas & ux"
       };
       const curIdx = tabOrder.indexOf(activeTab);
       const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];
@@ -1541,9 +1598,9 @@ function renderAbout(main: HTMLElement): void {
           <p class="t-micro">about</p>
           <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Grzegorz Seweryn</h1>
           <p class="t-lead" style="margin-top:16px;">${esc(PORTFOLIO_META.role)} · ${esc(PORTFOLIO_META.city)}</p>
-          <p class="t-body" style="margin-top:24px;">I am Grzegorz, based in Kraków, looking for my first role in UX. I enjoy both research and design—especially the bridge between them: understanding a problem, structuring findings, and turning them into concrete product improvements.</p>
-          <p class="t-body" style="margin-top:16px;">I started with a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera, then pursued an MA in Sociology at Jagiellonian University focusing on data analysis and social research.</p>
-          <p class="t-body" style="margin-top:16px;">I also enjoy exploring tools that sharpen my workflow: AI-assisted research and design, MCP integrations, and open-source GitHub projects—choosing what is genuinely useful, checking outputs critically, and deciding what belongs in the project.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:24px;">i am grzegorz, based in kraków, looking for my first role in ux. i enjoy both research and design [especially the bridge between them: understanding a problem, structuring findings, and turning them into concrete product improvements].</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">i started with a ba in graphic design and ux at wse im. ks. józefa tischnera, then pursued an ma in sociology at jagiellonian university focusing on data analysis and social research.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">i also enjoy exploring tools that sharpen my workflow: ai-assisted research and design, mcp integrations, and open-source github projects [choosing what is genuinely useful, checking outputs critically, and deciding what belongs in the project].</p>
 
           <h2 class="t-micro" style="margin-top:48px;">education</h2>
           <div class="case-grid" style="margin-top:12px;">
@@ -1664,7 +1721,7 @@ function renderContact(main: HTMLElement): void {
     const bodyText = `Thank you, ${name}. Your message for Grzegorz Seweryn is formatted and ready to open in your email client.`;
     document.getElementById("contact-dlg-body")!.textContent = bodyText;
 
-    const mailSubject = encodeURIComponent(`UX Role / Inquiry — ${name}`);
+    const mailSubject = encodeURIComponent(`UX Role / Inquiry [${name}]`);
     const mailBody = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
     document.getElementById("contact-mailto-link")!.setAttribute("href", `mailto:${PORTFOLIO_META.email}?subject=${mailSubject}&body=${mailBody}`);
     dialog.showModal();

@@ -2088,3 +2088,25 @@ dialog.raster-dialog::backdrop {
   height: auto;
   margin-bottom: var(--s5);
 }
+
+/* Artistic Editorial Lowercase & Justified Prose */
+.t-editorial-prose {
+  text-align: justify;
+  text-transform: lowercase;
+  hyphens: auto;
+}
+
+.persona-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.persona-card {
+  border: 2px solid var(--ink);
+  padding: 20px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
