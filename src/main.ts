@@ -1266,11 +1266,18 @@ function appendTabPager(
   const curIdx = tabOrder.indexOf(activeTab);
   const prevTab = tabOrder[(curIdx - 1 + tabOrder.length) % tabOrder.length];
   const nextTab = tabOrder[(curIdx + 1) % tabOrder.length];
-  const navRow = document.createElement("div");
-  navRow.style.cssText = "margin-top:28px;padding-top:16px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;";
+  const navRow = document.createElement("nav");
+  navRow.className = "dossier-pager";
+  navRow.setAttribute("aria-label", "Dossier section navigation");
   navRow.innerHTML = `
-    <button type="button" class="chip-toggle t-micro" data-jump="${prevTab}" data-dir="-1">← ${esc(tabLabels[prevTab])}</button>
-    <button type="button" class="chip-toggle t-micro" data-jump="${nextTab}" data-dir="1">${esc(tabLabels[nextTab])} →</button>
+    <button type="button" class="dossier-pager-btn is-prev" data-jump="${prevTab}" data-dir="-1">
+      <span class="dossier-pager-kicker t-micro"><span class="dossier-pager-arrow" aria-hidden="true">←</span> previous</span>
+      <span class="dossier-pager-label t-small">${esc(tabLabels[prevTab])}</span>
+    </button>
+    <button type="button" class="dossier-pager-btn is-next" data-jump="${nextTab}" data-dir="1">
+      <span class="dossier-pager-kicker t-micro">next <span class="dossier-pager-arrow" aria-hidden="true">→</span></span>
+      <span class="dossier-pager-label t-small">${esc(tabLabels[nextTab])}</span>
+    </button>
   `;
   navRow.querySelectorAll<HTMLButtonElement>("[data-jump]").forEach(b => {
     b.addEventListener("click", e => {
@@ -1281,6 +1288,39 @@ function appendTabPager(
     });
   });
   panel.appendChild(navRow);
+}
+
+function initSegSwitch(
+  switchEl: HTMLElement,
+  onSelect: (val: string) => void
+): void {
+  const btns = Array.from(switchEl.querySelectorAll<HTMLButtonElement>(".seg-switch-btn"));
+  if (btns.length === 0) return;
+
+  const activeLayer = document.createElement("div");
+  activeLayer.className = "seg-switch-active";
+  activeLayer.setAttribute("aria-hidden", "true");
+  activeLayer.innerHTML = btns.map(b => `<span class="seg-switch-btn t-micro">${b.innerHTML}</span>`).join("");
+  switchEl.appendChild(activeLayer);
+
+  const syncClip = (activeIdx: number) => {
+    const n = btns.length;
+    const leftPct = (activeIdx / n) * 100;
+    const rightPct = ((n - 1 - activeIdx) / n) * 100;
+    activeLayer.style.clipPath = `inset(0 ${rightPct}% 0 ${leftPct}%)`;
+  };
+
+  const initialIdx = Math.max(0, btns.findIndex(b => b.getAttribute("aria-pressed") === "true"));
+  syncClip(initialIdx);
+
+  btns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      if (btn.getAttribute("aria-pressed") === "true") return;
+      btns.forEach((b, i) => b.setAttribute("aria-pressed", i === idx ? "true" : "false"));
+      syncClip(idx);
+      onSelect(btn.dataset.seg || "");
+    });
+  });
 }
 
 function prefersReducedMotionNow(): boolean {
@@ -1708,9 +1748,11 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   <span class="t-micro">warm editorial system · token &amp; type spec [portfolio view]</span>
                   <h3 class="t-h2" style="margin-top:4px;">PetCare Design System Architecture</h3>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                  <button type="button" class="chip-toggle t-micro" id="ds-light-btn" aria-pressed="true">light polarity</button>
-                  <button type="button" class="chip-toggle t-micro" id="ds-dark-btn" aria-pressed="false">dark polarity</button>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                  <div class="seg-switch is-board" id="ds-polarity-switch" role="group" aria-label="Color polarity">
+                    <button type="button" class="seg-switch-btn t-micro" id="ds-light-btn" data-seg="light" aria-pressed="true">light polarity</button>
+                    <button type="button" class="seg-switch-btn t-micro" id="ds-dark-btn" data-seg="dark" aria-pressed="false">dark polarity</button>
+                  </div>
                   <a class="btn-primary btn-sm t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer"><span>open app showcase ↗</span></a>
                 </div>
               </div>
@@ -2009,9 +2051,9 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               <div>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
                   <p class="t-micro" id="thesis-model-title">${modelView === "ols" ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)" : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)"}</p>
-                  <div style="display:flex;gap:8px;">
-                    <button type="button" class="chip-toggle t-micro" data-model="ols" aria-pressed="${modelView === "ols" ? "true" : "false"}">ols attitude (β)</button>
-                    <button type="button" class="chip-toggle t-micro" data-model="logit" aria-pressed="${modelView === "logit" ? "true" : "false"}">logit move-out (or)</button>
+                  <div class="seg-switch" id="thesis-model-switch" role="group" aria-label="Regression model">
+                    <button type="button" class="seg-switch-btn t-micro" data-seg="ols" aria-pressed="${modelView === "ols" ? "true" : "false"}">ols attitude (β)</button>
+                    <button type="button" class="seg-switch-btn t-micro" data-seg="logit" aria-pressed="${modelView === "logit" ? "true" : "false"}">logit move-out (or)</button>
                   </div>
                 </div>
                 <div id="thesis-model-table-wrap">${renderModelTableHtml()}</div>
@@ -2032,21 +2074,16 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               </div>
             </div>
           `;
-          const modelBtns = Array.from(viewEl.querySelectorAll<HTMLButtonElement>("[data-model]"));
+          const modelSwitch = viewEl.querySelector<HTMLElement>("#thesis-model-switch")!;
           const titleEl = viewEl.querySelector<HTMLElement>("#thesis-model-title")!;
           const tableWrap = viewEl.querySelector<HTMLElement>("#thesis-model-table-wrap")!;
-          modelBtns.forEach(btn => {
-            btn.addEventListener("click", () => {
-              const nextModel = btn.dataset.model as "ols" | "logit";
-              if (nextModel === modelView) return;
-              modelView = nextModel;
-              modelBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.model === modelView ? "true" : "false"));
-              titleEl.textContent = modelView === "ols"
-                ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)"
-                : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)";
-              tableWrap.innerHTML = renderModelTableHtml();
-              animateSubSwap(tableWrap);
-            });
+          initSegSwitch(modelSwitch, val => {
+            modelView = val as "ols" | "logit";
+            titleEl.textContent = modelView === "ols"
+              ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)"
+              : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)";
+            tableWrap.innerHTML = renderModelTableHtml();
+            animateSubSwap(tableWrap);
           });
         } else if (activeTab === "qual") {
           viewEl.innerHTML = `
@@ -2054,10 +2091,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               <div>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
                   <p class="t-micro">chapter v · coding matrix (10 interviews × 11 themes)</p>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <button type="button" class="chip-toggle t-micro" data-origin="all" aria-pressed="${themeOrigin === "all" ? "true" : "false"}">all (11)</button>
-                    <button type="button" class="chip-toggle t-micro" data-origin="deductive" aria-pressed="${themeOrigin === "deductive" ? "true" : "false"}">deductive (7)</button>
-                    <button type="button" class="chip-toggle t-micro" data-origin="inductive" aria-pressed="${themeOrigin === "inductive" ? "true" : "false"}">inductive (4)</button>
+                  <div class="seg-switch" id="thesis-origin-switch" role="group" aria-label="Theme origin filter">
+                    <button type="button" class="seg-switch-btn t-micro" data-seg="all" aria-pressed="${themeOrigin === "all" ? "true" : "false"}">all (11)</button>
+                    <button type="button" class="seg-switch-btn t-micro" data-seg="deductive" aria-pressed="${themeOrigin === "deductive" ? "true" : "false"}">deductive (7)</button>
+                    <button type="button" class="seg-switch-btn t-micro" data-seg="inductive" aria-pressed="${themeOrigin === "inductive" ? "true" : "false"}">inductive (4)</button>
                   </div>
                 </div>
                 <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;" class="t-micro">
@@ -2097,17 +2134,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               </div>
             </div>
           `;
-          const originBtns = Array.from(viewEl.querySelectorAll<HTMLButtonElement>("[data-origin]"));
+          const originSwitch = viewEl.querySelector<HTMLElement>("#thesis-origin-switch")!;
           const tbodyEl = viewEl.querySelector<HTMLElement>("#thesis-matrix-tbody")!;
-          originBtns.forEach(btn => {
-            btn.addEventListener("click", () => {
-              const nextOrigin = btn.dataset.origin as "all" | "deductive" | "inductive";
-              if (nextOrigin === themeOrigin) return;
-              themeOrigin = nextOrigin;
-              originBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.origin === themeOrigin ? "true" : "false"));
-              tbodyEl.innerHTML = renderMatrixRowsHtml();
-              animateSubSwap(tbodyEl);
-            });
+          initSegSwitch(originSwitch, val => {
+            themeOrigin = val as "all" | "deductive" | "inductive";
+            tbodyEl.innerHTML = renderMatrixRowsHtml();
+            animateSubSwap(tbodyEl);
           });
         } else {
           viewEl.innerHTML = `
@@ -2167,25 +2199,36 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
   if (p.id === "petcare") {
     const dsBoard = document.getElementById("petcare-ds-board");
     const dsSwatches = document.getElementById("petcare-ds-swatches");
-    const dsLightBtn = document.getElementById("ds-light-btn");
-    const dsDarkBtn = document.getElementById("ds-dark-btn");
+    const dsSwitch = document.getElementById("ds-polarity-switch");
 
     function renderDsSwatches(theme: "light" | "dark") {
       if (!dsBoard || !dsSwatches) return;
-      dsLightBtn?.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-      dsDarkBtn?.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
       const list = theme === "light" ? PETCARE_CASE_DATA.designSystem.lightTokens : PETCARE_CASE_DATA.designSystem.darkTokens;
+      const existingCards = Array.from(dsSwatches.querySelectorAll<HTMLElement>(".ds-swatch-card"));
+      if (existingCards.length === list.length) {
+        list.forEach((t, i) => {
+          const card = existingCards[i];
+          const chip = card.querySelector<HTMLElement>(".ds-swatch-chip");
+          const labelEl = card.querySelector<HTMLElement>(".ds-swatch-label");
+          const hexEl = card.querySelector<HTMLElement>(".ds-swatch-hex");
+          if (chip) chip.style.backgroundColor = t.hex;
+          if (labelEl) labelEl.textContent = t.label;
+          if (hexEl) hexEl.textContent = t.hex;
+        });
+        return;
+      }
       dsSwatches.innerHTML = list.map(t => `
         <div class="ds-swatch-card">
-          <div class="ds-swatch-chip" style="background:${t.hex};"></div>
-          <p class="t-micro fw-600">${esc(t.label)}</p>
-          <p class="t-micro tnum" style="opacity:0.78;margin-top:2px;">${esc(t.hex)}</p>
+          <div class="ds-swatch-chip" style="background-color:${t.hex};"></div>
+          <p class="t-micro fw-600 ds-swatch-label">${esc(t.label)}</p>
+          <p class="t-micro tnum ds-swatch-hex" style="opacity:0.78;margin-top:2px;">${esc(t.hex)}</p>
         </div>
       `).join("");
     }
 
-    dsLightBtn?.addEventListener("click", () => renderDsSwatches("light"));
-    dsDarkBtn?.addEventListener("click", () => renderDsSwatches("dark"));
+    if (dsSwitch) {
+      initSegSwitch(dsSwitch, val => renderDsSwatches(val === "dark" ? "dark" : "light"));
+    }
     renderDsSwatches("light");
 
     const pTablistEl = document.getElementById("petcare-tabs")!;

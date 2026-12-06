@@ -2628,6 +2628,10 @@ html.motion-on .dossier-pager-btn:active {
   z-index: 1;
 }
 
+.seg-switch.is-board .seg-switch-btn {
+  min-height: 38px;
+}
+
 @media (pointer: coarse) {
   .seg-switch-btn {
     min-height: 44px;
