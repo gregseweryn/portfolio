@@ -390,9 +390,9 @@ export function initHeroCanvas(
   let pointerX = -9999;
   let pointerY = -9999;
 
-  const isTouchHero = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  const isTouchHero = () => Boolean(window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches);
   const formatHeroCaption = (raw: string) =>
-    isTouchHero ? raw.replace("[click or move cursor]", "[tap to cycle]") : raw;
+    isTouchHero() ? raw.replace("[click/tap or move cursor]", "[tap to cycle]") : raw;
 
   const MAX_DESKTOP_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines([it.desktop], 2, true).cols));
   const MAX_MOBILE_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines(it.mobile, 2, true).cols));
@@ -717,6 +717,7 @@ export function initHeroCanvas(
       sizeCanvas();
       if (!isMotionOn()) drawStatic();
       else if (wasMob !== isMobile) buildParticlesForTarget(cycleIdx, false);
+      else captionEl!.textContent = formatHeroCaption(HERO_CYCLE[cycleIdx].caption);
     }, 150);
   });
   ro.observe(canvas);

@@ -405,9 +405,9 @@ function mountProjectCanvases(container: HTMLElement, list: ProjectItem[]): void
 function renderHome(main: HTMLElement): void {
   document.title = COPY.homeTitle;
 
-  const isTouchHero = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  const isTouchHero = window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
   const heroInitCap = isTouchHero
-    ? HERO_CYCLE[0].caption.replace("[click or move cursor]", "[tap to cycle]")
+    ? HERO_CYCLE[0].caption.replace("[click/tap or move cursor]", "[tap to cycle]")
     : HERO_CYCLE[0].caption;
 
   main.innerHTML = `

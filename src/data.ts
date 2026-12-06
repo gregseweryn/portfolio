@@ -390,7 +390,7 @@ export const EXPERIENCE_LIST = [
 ];
 
 export const HERO_CYCLE = [
-  { desktop: "SEWERYN", mobile: ["SEWERYN"], caption: "grzegorz seweryn [click or move cursor]" },
+  { desktop: "SEWERYN", mobile: ["SEWERYN"], caption: "grzegorz seweryn [click/tap or move cursor]" },
   { desktop: "RESEARCH", mobile: ["RESEARCH"], caption: "empirical mixed-methods research & synthesis" },
   { desktop: "DESIGN", mobile: ["DESIGN"], caption: "interface architecture, systems & evidence-led ui" }
 ];
