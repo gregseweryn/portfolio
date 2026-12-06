@@ -2506,3 +2506,193 @@ html.motion-on .dossier-tab-indicator.is-ready {
     transition: opacity 120ms var(--ease-out) !important;
   }
 }
+
+@media (max-width: 639px) {
+  .dossier-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .dossier-tab {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Symmetrical Case-Study Bottom Pager */
+.dossier-pager {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+}
+
+@media (min-width: 560px) {
+  .dossier-pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dossier-pager-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 12px 16px;
+  text-align: left;
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.dossier-pager-btn.is-next {
+  border-top: 1px solid var(--ink);
+}
+
+@media (min-width: 560px) {
+  .dossier-pager-btn.is-next {
+    border-top: 0;
+    border-left: 1px solid var(--ink);
+    text-align: right;
+    align-items: flex-end;
+  }
+}
+
+.dossier-pager-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.72;
+}
+
+.dossier-pager-label {
+  font-weight: 600;
+}
+
+.dossier-pager-arrow {
+  display: inline-block;
+}
+
+html.motion-on .dossier-pager-btn {
+  transition:
+    background-color 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+html.motion-on .dossier-pager-arrow {
+  transition: transform 160ms var(--ease-out);
+}
+
+html.motion-on .dossier-pager-btn:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dossier-pager-btn:hover {
+    background-color: var(--sodium);
+  }
+  html.motion-on .dossier-pager-btn.is-prev:hover .dossier-pager-arrow,
+  html.motion-on .dossier-pager-btn.is-prev:focus-visible .dossier-pager-arrow {
+    transform: translate3d(-3px, 0, 0);
+  }
+  html.motion-on .dossier-pager-btn.is-next:hover .dossier-pager-arrow,
+  html.motion-on .dossier-pager-btn.is-next:focus-visible .dossier-pager-arrow {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+/* Segmented Switch with Clip-Path Active Copy */
+.seg-switch {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  overflow: hidden;
+}
+
+.seg-switch-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  z-index: 1;
+}
+
+@media (pointer: coarse) {
+  .seg-switch-btn {
+    min-height: 44px;
+  }
+}
+
+.seg-switch-btn + .seg-switch-btn {
+  border-left: 1px solid var(--ink);
+}
+
+.seg-switch-active {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background-color: var(--ink);
+  pointer-events: none;
+  z-index: 2;
+  clip-path: inset(0 50% 0 0);
+}
+
+.seg-switch-active .seg-switch-btn {
+  color: var(--paper);
+  border-left-color: transparent;
+}
+
+html.motion-on .seg-switch-active {
+  transition: clip-path 220ms var(--ease-out);
+}
+
+html.motion-on .seg-switch-btn {
+  transition:
+    background-color 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+html.motion-on .seg-switch-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seg-switch-btn[aria-pressed="false"]:hover {
+    background-color: var(--sodium);
+  }
+}
+
+@media (forced-colors: active) {
+  .seg-switch-active {
+    display: none;
+  }
+  .seg-switch-btn[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid Highlight;
+  }
+}
+
+html.motion-on .ds-swatch-chip {
+  transition: background-color 220ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-on .seg-switch-active {
+    transition: opacity 120ms var(--ease-out) !important;
+  }
+}
