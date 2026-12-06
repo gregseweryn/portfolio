@@ -484,6 +484,26 @@ export function initHeroCanvas(
     captionEl!.textContent = HERO_CYCLE[idx].caption;
   }
 
+  function drawHeroMicroSquares(now: number, animated: boolean) {
+    if (cssW <= 0 || cssH <= 0) return;
+    const sq = Math.max(5, Math.min(9, Math.round(cssW / 160)));
+    const tick = animated ? Math.floor(now / 650) : 0;
+    const anchors: [number, number][] = [
+      [0.015, 0.06], [0.025, 0.14], [0.04, 0.08], [0.065, 0.05],
+      [0.92, 0.05], [0.945, 0.11], [0.965, 0.06], [0.975, 0.16],
+      [0.02, 0.86], [0.038, 0.92], [0.058, 0.88], [0.08, 0.93],
+      [0.91, 0.89], [0.935, 0.84], [0.955, 0.92], [0.975, 0.87],
+      [0.24, 0.04], [0.51, 0.04], [0.74, 0.04],
+      [0.32, 0.93], [0.64, 0.93], [0.82, 0.93]
+    ];
+    for (let i = 0; i < anchors.length; i++) {
+      const [rx, ry] = anchors[i];
+      if (animated && (i + tick) % 5 === 0) continue;
+      ctx!.fillStyle = TRAIL_COLORS[(i + tick) % TRAIL_COLORS.length];
+      ctx!.fillRect(Math.round(rx * cssW), Math.round(ry * cssH), sq, sq);
+    }
+  }
+
   function drawStatic() {
     sizeCanvas();
     if (cssW <= 0) return;
@@ -493,6 +513,7 @@ export function initHeroCanvas(
     const yOff = Math.max(0, (cssH - t.totalRows * cellH) / 2);
     ctx!.fillStyle = TOKENS.sodium;
     ctx!.fillRect(0, 0, cssW, cssH);
+    drawHeroMicroSquares(0, false);
     ctx!.fillStyle = TOKENS.ink;
     for (let i = 0; i < t.cells.length; i++) {
       const c = t.cells[i];
@@ -526,6 +547,7 @@ export function initHeroCanvas(
 
     ctx!.fillStyle = TOKENS.sodium;
     ctx!.fillRect(0, 0, cssW, cssH);
+    drawHeroMicroSquares(now, true);
 
     const buckets = new Map<string, typeof particles>();
     buckets.set(TOKENS.ink, []);

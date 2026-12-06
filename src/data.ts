@@ -371,6 +371,14 @@ export const KRAKOW_THESIS_DATA = {
     { code: "C1", label: "Tourist noise disrupts sleep or rest", n: 441, mean: 3.19, agreePct: 39.2, disagreePct: 29.5 },
     { code: "C9", label: "A sense of being a stranger in my own neighbourhood", n: 440, mean: 3.08, agreePct: 39.1, disagreePct: 32.5 }
   ],
+  benefitItems: [
+    { code: "D4", label: "Tourism creates jobs and earning opportunities", n: 433, mean: 3.41, agreePct: 48.7 },
+    { code: "D1", label: "Better cultural and entertainment offer", n: 430, mean: 3.05, agreePct: 37.0 },
+    { code: "D5", label: "Tourists bring life and energy to the area", n: 430, mean: 2.89, agreePct: 28.8 },
+    { code: "D3", label: "Pride in living somewhere people want to visit", n: 434, mean: 2.83, agreePct: 26.3 },
+    { code: "D2", label: "Better-kept, more attractive public space", n: 437, mean: 2.59, agreePct: 22.0 },
+    { code: "D6", label: "Better urban infrastructure", n: 428, mean: 2.52, agreePct: 16.6 }
+  ],
   registers: [
     { code: "C4", label: "Tourism drives up rents", register: "city-wide", means: [4.43, 4.45, 4.30], epsilonSq: 0.003, p: 0.193 },
     { code: "E2", label: "Short-term rental is a serious problem in my area", register: "city-wide", means: [4.01, 3.99, 3.76], epsilonSq: 0.010, p: 0.044 },

@@ -2120,21 +2120,22 @@ dialog.raster-dialog::backdrop {
 
 .ds-spec-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
 }
 
 .ds-swatch-card {
-  border: 1.5px solid var(--ink);
+  border: 2px solid var(--ink);
   background: var(--paper);
   padding: 10px;
 }
 
 .ds-swatch-chip {
-  height: 32px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border: 1.5px solid var(--ink);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .ia-flow-grid {

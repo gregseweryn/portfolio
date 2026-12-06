@@ -451,23 +451,6 @@ function renderHome(main: HTMLElement): void {
       <div class="grid days-cols" id="process-cols"></div>
     </section>
 
-    <section class="sec" id="poster" data-surface="paper">
-      <div class="grid">
-        <div class="poster-head-left t-small">
-          ${COPY.posterLeftHead.map(l => `<div>${esc(l)}</div>`).join("")}
-        </div>
-        <h2 class="poster-head-right t-h2">
-          ${COPY.posterRightHead.map(l => `<div>${esc(l)}</div>`).join("")}
-        </h2>
-      </div>
-      <div class="grid">
-        <figure class="col-full">
-          <div class="poster-wall-wrap" id="poster-wall"></div>
-          <figcaption class="poster-caption t-micro">click any module to shift palette and weave. procedurally generated in 40 lines of code.</figcaption>
-        </figure>
-      </div>
-    </section>
-
     <section class="sec" id="availability" data-surface="sodium">
       <div class="grid">
         <p class="col-1-3 t-micro">availability</p>
@@ -490,7 +473,6 @@ function renderHome(main: HTMLElement): void {
   mountProjectCanvases(homeGrid, featuredList);
 
   initProcessSection();
-  initPosterWall();
 
   // Fit hero split lines cleanly
   const splitWrap = main.querySelector<HTMLElement>(".hero-split-wrap");
@@ -784,179 +766,6 @@ function initProcessSection(): void {
       </div>
     </div>
   `).join("");
-}
-
-function initPosterWall(): void {
-  const wall = document.getElementById("poster-wall")!;
-  const CHIPS_LEFT = {
-    tl: [
-      { text: "grzegorz seweryn · portfolio", indent: 0 },
-      { text: "ux research · product design", indent: 1 },
-      { text: "evidence over personal preference", indent: 0 },
-      { text: "with methodology and limits included", indent: 2 }
-    ],
-    mr: [
-      { text: "petcare · warm editorial", indent: 1 },
-      { text: "14 screens · light & dark", indent: 0 },
-      { text: "interactive prototype · figma", indent: 2 }
-    ],
-    bl: [
-      { text: "kraków, poland / remote", indent: 1 },
-      { text: "ba graphic design & ux · ma sociology", indent: 0 },
-      { text: "wcag 2.2 aa · ibm carbon tokens", indent: 2 }
-    ]
-  };
-
-  const CHIPS_RIGHT = {
-    tl: [
-      { text: "kraków touristification thesis", indent: 0 },
-      { text: "446 verified survey responses", indent: 1 },
-      { text: "10 in-depth interviews (45–70 min)", indent: 0 },
-      { text: "88.1% agree tourism raises rents", indent: 2 },
-      { text: "jagiellonian university · 2026", indent: 1 }
-    ],
-    mr: [
-      { text: "petcare · shared care record", indent: 1 },
-      { text: "4 discovery idis · 5 usability tests", indent: 0 },
-      { text: "explicit uncertainty & recovery", indent: 2 }
-    ],
-    bl: [
-      { text: "warm editorial design system", indent: 1 },
-      { text: "instrument serif & plus jakarta sans", indent: 0 },
-      { text: "light-first onboarding & dark mode", indent: 2 }
-    ]
-  };
-
-  const chipsHTML = (data: typeof CHIPS_LEFT) => `
-    <div class="poster-chips-layer" aria-hidden="true">
-      <div class="chip-group chip-group-tl">
-        ${data.tl.map(c => `<span class="poster-chip-line t-small chip-indent-${c.indent}">${esc(c.text)}</span>`).join("")}
-      </div>
-      <div class="chip-group chip-group-mr">
-        ${data.mr.map(c => `<span class="poster-chip-line t-small chip-rindent-${c.indent}">${esc(c.text)}</span>`).join("")}
-      </div>
-      <div class="chip-group chip-group-bl">
-        ${data.bl.map(c => `<span class="poster-chip-line t-small chip-indent-${c.indent}">${esc(c.text)}</span>`).join("")}
-      </div>
-    </div>
-  `;
-
-  wall.innerHTML = `
-    <div class="poster-stack poster-stack-left" id="poster-left">
-      <button type="button" class="poster-mod" id="mod-m1" aria-label="Change palette: plus weave"></button>
-      <button type="button" class="poster-mod" id="mod-m3" aria-label="Change palette: basket weave"></button>
-      <button type="button" class="poster-mod" id="mod-m4" aria-label="Change palette: tartan weave"></button>
-      ${chipsHTML(CHIPS_LEFT)}
-    </div>
-    <div class="poster-stack poster-stack-right" id="poster-right">
-      <button type="button" class="poster-mod" id="mod-m6" aria-label="Change palette: top tartan weave"></button>
-      <button type="button" class="poster-mod" id="mod-m2" aria-label="Change palette: cross weave"></button>
-      <button type="button" class="poster-mod" id="mod-m5" aria-label="Change palette: side basket weave"></button>
-      ${chipsHTML(CHIPS_RIGHT)}
-    </div>
-  `;
-
-  const syncU = () => {
-    const left = document.getElementById("poster-left");
-    if (left) wall.style.setProperty("--poster-u", `${Math.round(left.getBoundingClientRect().width / 8)}px`);
-  };
-  syncU();
-  window.addEventListener("resize", syncU, { passive: true });
-  addCleanup(() => window.removeEventListener("resize", syncU));
-
-  const PALETTES = [
-    ["#F3ACF0", "#FF5A36"],
-    ["#2370E8", "#18B47E"],
-    ["#F5B700", "#FF5A36"],
-    ["#F3ACF0", "#2370E8"],
-    ["#18B47E", "#F5B700"],
-    ["#A98BF7", "#FF5A36"]
-  ];
-
-  const weaveCross = (x: number, y: number, p: number) => ((x + p) % 4 === 1 || (y + p) % 4 === 1 ? 1 : 0);
-  const weavePlus = (x: number, y: number, p: number) => {
-    const px = (x + p) % 6;
-    const py = (y + p) % 6;
-    return (px === 1 && py <= 2) || (py === 1 && px <= 2) || (px === 4 && py >= 3) || (py === 4 && px >= 3) ? 1 : 0;
-  };
-  const weaveTartan = (x: number, y: number, p: number) => {
-    const px = (x + p) % 4;
-    const py = (y + p) % 4;
-    return (px < 2) !== (py < 2) || (px === 1 && py === 1) ? 1 : 0;
-  };
-  const weaveBasket = (x: number, y: number, p: number) => {
-    const px = (x + p) % 4;
-    const py = (y + p) % 4;
-    const block = ((Math.floor((x + p) / 4) + Math.floor((y + p) / 4)) % 2) === 0;
-    return block ? (py % 2 === 0 ? 1 : 0) : (px % 2 === 0 ? 1 : 0);
-  };
-
-  const MODULES = [
-    { id: "mod-m1", cols: 20, rows: 25, paletteIdx: 0, weave: weavePlus, solidMask: (_x: number, y: number) => (y < 7 ? 0 : -1) },
-    { id: "mod-m2", cols: 20, rows: 25, paletteIdx: 1, weave: weaveCross, solidMask: (x: number) => (x >= 13 ? 1 : -1) },
-    { id: "mod-m3", cols: 20, rows: 20, paletteIdx: 2, weave: weaveBasket, solidMask: (_x: number, y: number) => (y >= 13 ? 0 : -1) },
-    { id: "mod-m4", cols: 20, rows: 20, paletteIdx: 3, weave: weaveTartan, solidMask: (_x: number, y: number) => (y >= 16 ? 1 : -1) },
-    { id: "mod-m5", cols: 20, rows: 20, paletteIdx: 4, weave: weaveBasket, solidMask: (x: number) => (x < 4 ? 0 : -1) },
-    { id: "mod-m6", cols: 20, rows: 20, paletteIdx: 5, weave: weaveTartan, solidMask: (_x: number, y: number) => (y < 4 ? 0 : -1) }
-  ];
-
-  MODULES.forEach(mod => {
-    const btn = document.getElementById(mod.id);
-    if (!btn) return;
-    const cell = 4;
-    const w = mod.cols * cell;
-    const h = mod.rows * cell;
-    let palIdx = mod.paletteIdx;
-    let phase = 0;
-    let timer = 0;
-
-    const draw = () => {
-      const [colA, colB] = PALETTES[palIdx];
-      let rects = `<rect x="0" y="0" width="${w}" height="${h}" fill="${colA}"/>`;
-      for (let y = 0; y < mod.rows; y++) {
-        for (let x = 0; x < mod.cols; x++) {
-          const mask = mod.solidMask(x, y);
-          const tone = mask !== -1 ? mask : mod.weave(x, y, phase);
-          if (tone === 1) rects += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${colB}"/>`;
-        }
-      }
-      btn.innerHTML = `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
-    };
-
-    draw();
-
-    btn.addEventListener("click", () => {
-      palIdx = (palIdx + 1) % PALETTES.length;
-      if (!state.motionOn) {
-        phase = (phase + 1) % 6;
-        draw();
-        return;
-      }
-      window.clearInterval(timer);
-      let steps = 0;
-      draw();
-      timer = window.setInterval(() => {
-        phase = (phase + 1) % 6;
-        draw();
-        steps++;
-        if (steps >= 4) window.clearInterval(timer);
-      }, 70);
-    });
-
-    btn.addEventListener("mouseenter", () => {
-      if (!state.motionOn) return;
-      window.clearInterval(timer);
-      let steps = 0;
-      timer = window.setInterval(() => {
-        phase = (phase + 1) % 6;
-        draw();
-        steps++;
-        if (steps >= 3) window.clearInterval(timer);
-      }, 85);
-    });
-
-    addCleanup(() => window.clearInterval(timer));
-  });
 }
 
 // ROUTE 2: WORK (#/work)
@@ -1329,19 +1138,35 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
               <div id="petcare-ds-swatches" class="ds-spec-grid"></div>
 
-              <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
-                <div style="border:1.5px solid var(--ink);padding:14px;background:var(--paper);">
-                  <p class="t-micro">typography pairing</p>
-                  <p class="t-small fw-600" style="margin-top:8px;">Instrument Serif [display headings] + Plus Jakarta Sans [UI &amp; state body]</p>
-                  <p class="t-micro t-editorial-prose" style="margin-top:6px;">editorial hierarchy calms multi-caregiver tension while strict monochrome labels avoid colour alarmism.</p>
+              <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+                <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px;">
+                    <span class="t-micro">display serif</span>
+                    <span class="t-micro tnum">Instrument Serif · 400</span>
+                  </div>
+                  <p style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(2.1rem,3.4vw,3rem);line-height:1.05;margin-top:14px;">Care, together.</p>
+                  <p style="font-family:'Instrument Serif',Georgia,serif;font-size:1.35rem;line-height:1.2;margin-top:6px;opacity:0.78;">Aa Bb Cc · Morning dose · 08:00</p>
+                  <p class="t-micro t-editorial-prose" style="margin-top:12px;">used for screen greetings and pet names so daily medication feels calm rather than clinical.</p>
                 </div>
 
-                <div style="border:1.5px solid var(--ink);padding:14px;background:var(--sodium);">
-                  <p class="t-micro">accessibility &amp; contrast verification</p>
-                  <ul class="t-micro t-editorial-prose" style="margin-top:8px;display:grid;gap:4px;">
-                    ${PETCARE_CASE_DATA.designSystem.accessibilityChecks.map(ac => `<li><strong>${esc(ac.metric)}</strong> · ${esc(ac.detail)}</li>`).join("")}
-                  </ul>
+                <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px;">
+                    <span class="t-micro">ui &amp; state body</span>
+                    <span class="t-micro tnum">Plus Jakarta Sans · 400–600</span>
+                  </div>
+                  <div style="margin-top:14px;display:grid;gap:8px;">
+                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:1.05rem;font-weight:600;line-height:1.25;">Planned dose · Figa · 1 tablet</p>
+                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.9rem;font-weight:500;line-height:1.35;">Reported as given by Sam · 08:03 [added 08:05]</p>
+                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.82rem;font-weight:400;line-height:1.4;opacity:0.82;">Silence after a scheduled hour never auto-converts into a missed dose.</p>
+                  </div>
                 </div>
+              </div>
+
+              <div style="margin-top:14px;border:2px solid var(--ink);padding:14px;background:var(--sodium);">
+                <p class="t-micro">accessibility &amp; contrast verification</p>
+                <ul class="t-micro t-editorial-prose" style="margin-top:8px;display:grid;gap:4px;">
+                  ${PETCARE_CASE_DATA.designSystem.accessibilityChecks.map(ac => `<li><strong>${esc(ac.metric)}</strong> · ${esc(ac.detail)}</li>`).join("")}
+                </ul>
               </div>
             </div>
           </div>
@@ -1454,6 +1279,36 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                       <td data-label="consensus bar">
                         <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
                           <div style="width:${item.agreePct}%;height:100%;background:${item.agreePct >= 65 ? "var(--pink)" : "var(--blue)"};"></div>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <p class="t-micro">table 4.4 · benefit block d (n = 428–437 · 1–5 likert scale)</p>
+              <table class="data-table responsive-table" style="margin-top:12px;">
+                <thead>
+                  <tr>
+                    <th class="t-micro">code</th>
+                    <th class="t-micro">statement</th>
+                    <th class="t-micro">mean</th>
+                    <th class="t-micro">agree %</th>
+                    <th class="t-micro">consensus bar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${KRAKOW_THESIS_DATA.benefitItems.map(item => `
+                    <tr>
+                      <td data-label="code" class="t-small fw-600 tnum">${esc(item.code)}</td>
+                      <td data-label="statement" class="t-small">${esc(item.label)}</td>
+                      <td data-label="mean" class="t-small tnum">${item.mean.toFixed(2)}</td>
+                      <td data-label="agree %" class="t-small fw-600 tnum">${item.agreePct.toFixed(1)}%</td>
+                      <td data-label="consensus bar">
+                        <div style="width:140px;height:14px;border:1.5px solid var(--ink);background:var(--paper);">
+                          <div style="width:${item.agreePct}%;height:100%;background:var(--green);"></div>
                         </div>
                       </td>
                     </tr>
@@ -1708,7 +1563,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
         <div class="ds-swatch-card">
           <div class="ds-swatch-chip" style="background:${t.hex};"></div>
           <p class="t-micro fw-600">${esc(t.label)}</p>
-          <p class="t-micro tnum" style="opacity:0.78;">${esc(t.token)} · ${esc(t.hex)}</p>
+          <p class="t-micro tnum" style="opacity:0.78;margin-top:2px;">${esc(t.hex)}</p>
         </div>
       `).join("");
     }
