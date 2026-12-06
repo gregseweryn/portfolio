@@ -1109,10 +1109,10 @@ function renderProjectsIndex(main: HTMLElement): void {
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">
       <div class="grid">
-        <p class="col-1-3 t-micro">work</p>
-        <div class="col-5-12">
-          <h1 class="t-h1" tabindex="-1">Case studies &amp; research.</h1>
-          <p class="t-body" style="margin-top:16px;">Research and design, with methodology and limits included. Hover any preview for a stepped pixel pulse, or open a study to inspect full findings and prototypes.</p>
+        <div class="col-full">
+          <p class="t-micro">work</p>
+          <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Case studies &amp; research.</h1>
+          <p class="t-body" style="margin-top:16px;max-width:62ch;">Research and design, with methodology and limits included. Hover any preview for a stepped pixel pulse, or open a study to inspect full findings and prototypes.</p>
           <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
             <div class="track-toggles-wrap" id="proj-disc-toggles">
               ${DISCIPLINES.map(d => {
@@ -2565,9 +2565,9 @@ function renderContact(main: HTMLElement): void {
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">
       <div class="grid">
-        <p class="col-1-3 t-micro">contact</p>
-        <div class="col-5-12">
-          <h1 class="t-h1" tabindex="-1">Looking for my first UX role.</h1>
+        <div class="col-full" style="max-width:66ch;">
+          <p class="t-micro">contact</p>
+          <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Looking for my first UX role.</h1>
           <p class="t-body" style="margin-top:16px;">Open to entry-level and junior UX Research or Product Design positions in Kraków, Warsaw, or Remote. Write directly to <a class="u-anim fw-600" href="mailto:${esc(PORTFOLIO_META.email)}">${esc(PORTFOLIO_META.email)}</a> or prepare an email draft below.</p>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
             <button type="button" class="chip-toggle t-micro" id="copy-email-btn">copy email</button>
@@ -2579,23 +2579,25 @@ function renderContact(main: HTMLElement): void {
       </div>
 
       <div class="grid" style="margin-top:48px;">
-        <p class="col-1-3 t-micro">send a message</p>
-        <form class="col-5-12 contact-form-grid" id="contact-brief-form" style="margin-top:0;" novalidate>
-          <div class="field-group contact-form-full">
-            <label class="t-micro" for="cf-name">your name / team *</label>
-            <input class="text-input" id="cf-name" type="text" required autocomplete="name" aria-describedby="cf-name-err" placeholder="Alex Novak · Product Team">
-            <span class="field-error t-micro" id="cf-name-err" aria-live="polite"></span>
-          </div>
-          <div class="field-group contact-form-full">
-            <label class="t-micro" for="cf-msg">role, project, or message *</label>
-            <textarea class="textarea-input" id="cf-msg" rows="4" required aria-describedby="cf-msg-err cf-helper" placeholder="Tell me about the role, team, or research problem..."></textarea>
-            <span class="field-error t-micro" id="cf-msg-err" aria-live="polite"></span>
-            <span class="t-micro" id="cf-helper" style="opacity:0.75;">Prepares a pre-filled draft in your email client so you send directly from your inbox.</span>
-          </div>
-          <div class="contact-form-full" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
-            <button type="submit" class="btn-primary t-small"><span>prepare email draft</span></button>
-          </div>
-        </form>
+        <div class="col-full" style="max-width:680px;">
+          <p class="t-micro" style="margin-bottom:16px;">send a message</p>
+          <form class="contact-form-grid" id="contact-brief-form" style="margin-top:0;" novalidate>
+            <div class="field-group contact-form-full">
+              <label class="t-micro" for="cf-name">your name / team *</label>
+              <input class="text-input" id="cf-name" type="text" required autocomplete="name" aria-describedby="cf-name-err" placeholder="Alex Novak · Product Team">
+              <span class="field-error t-micro" id="cf-name-err" aria-live="polite"></span>
+            </div>
+            <div class="field-group contact-form-full">
+              <label class="t-micro" for="cf-msg">role, project, or message *</label>
+              <textarea class="textarea-input" id="cf-msg" rows="4" required aria-describedby="cf-msg-err cf-helper" placeholder="Tell me about the role, team, or research problem..."></textarea>
+              <span class="field-error t-micro" id="cf-msg-err" aria-live="polite"></span>
+              <span class="t-micro" id="cf-helper" style="opacity:0.75;">Prepares a pre-filled draft in your email client so you send directly from your inbox.</span>
+            </div>
+            <div class="contact-form-full" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+              <button type="submit" class="btn-primary t-small"><span>prepare email draft</span></button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <dialog class="raster-dialog" id="contact-dialog" aria-labelledby="contact-dlg-title">
