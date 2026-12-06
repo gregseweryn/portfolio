@@ -1,8 +1,6 @@
 import portraitImg from "./assets/images/grzegorz-portrait.jpg";
 import krakowCoverImg from "./assets/images/krakow-cover.svg";
 import petcareMockupImg from "./assets/images/petcare-iphone-mockup.webp";
-import questionnaireOpeningImg from "./assets/images/questionnaire-opening.png";
-import questionnaireCostImg from "./assets/images/questionnaire-cost-block.png";
 
 export interface CapabilityCard {
   id: string;
@@ -537,10 +535,6 @@ export const KRAKOW_THESIS_DATA = {
     { dimension: "Institutions & agency", quant: "F1 trust 1.99–2.24 (p = 0.189); only 8.5% trust city management", qual: "T6 – 9 of 10 call for STR regulation unprompted", status: "full", note: "Shared institutional distrust across all districts" },
     { dimension: "Intention to leave", quant: "Logit: costs OR 5.54, tenure OR 1.45, ownership OR 0.44", qual: "T8 – anchored interviewees are owner-pensioners & rooted families", status: "tension", note: "Divergence resolved: property ownership, not tenure, anchors residents" },
     { dimension: "Internal differentiation", quant: "Typology k = 2: In conflict 57.3% / Reconciled 42.7%", qual: "Interview portraits map onto both poles", status: "full", note: "Polarised attitudes argue against a single linear Irridex stage" }
-  ],
-  instruments: [
-    { title: "Instrument 01 · Screening Battery", caption: "Verifying permanent residency, tenure duration, and central district assignment.", src: questionnaireOpeningImg },
-    { title: "Instrument 02 · Cost Block C", caption: "5-point Likert items measuring spatial, economic, and social hypertrophy.", src: questionnaireCostImg }
   ],
   personas: [
     {

@@ -2167,30 +2167,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   </tbody>
                 </table>
               </div>
-
-              <div>
-                <p class="t-micro">research instruments (click any figure to zoom)</p>
-                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-                  ${KRAKOW_THESIS_DATA.instruments.map(inst => `
-                    <figure style="border:2px solid var(--ink);padding:14px;background:var(--paper);">
-                      <button type="button" class="inst-zoom-btn" data-src="${esc(inst.src)}" data-cap="${esc(inst.title)}" style="display:block;width:100%;padding:0;border:none;background:none;cursor:pointer;">
-                        <img src="${esc(inst.src)}" alt="${esc(inst.title)}" style="width:100%;height:auto;display:block;border:1px solid var(--ink);">
-                      </button>
-                      <figcaption style="margin-top:10px;">
-                        <p class="t-small fw-600">${esc(inst.title)}</p>
-                        <p class="t-micro" style="margin-top:4px;">${esc(inst.caption)}</p>
-                      </figcaption>
-                    </figure>
-                  `).join("")}
-                </div>
-              </div>
             </div>
           `;
-          viewEl.querySelectorAll<HTMLButtonElement>(".inst-zoom-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-              openLightbox(btn.dataset.src!, btn.dataset.cap!);
-            });
-          });
         }
       }
     });
