@@ -1788,6 +1788,15 @@ html.motion-on .chip-toggle:not(:disabled):active {
   padding: 0 12px;
 }
 
+.select-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill='%230A0A0A' d='M0 0h12v2H0zm2 2h8v2H2zm2 2h4v2H4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
 .textarea-input {
   resize: vertical;
   min-height: 80px;
@@ -1810,6 +1819,10 @@ html.motion-on .chip-toggle:not(:disabled):active {
   border-color: var(--sodium);
   background-color: var(--ink);
   color: var(--sodium);
+}
+
+[data-surface="ink"] .select-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23B8F2D6' d='M0 0h12v2H0zm2 2h8v2H2zm2 2h4v2H4z'/%3E%3C/svg%3E");
 }
 
 [data-surface="ink"] .select-input option {
@@ -2072,6 +2085,9 @@ dialog.raster-dialog {
   padding: var(--s5);
   max-width: 540px;
   width: calc(100% - 32px);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
 }
 
 dialog.raster-dialog.lightbox-dialog {
@@ -2498,6 +2514,7 @@ html.motion-on .dossier-tab-indicator.is-ready {
   width: 100%;
   z-index: 0;
   pointer-events: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 

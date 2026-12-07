@@ -443,7 +443,7 @@ export function initHeroCanvas(
                 : t.totalCols * 0.5 + (rng() - 0.5) * 18)
           : tc.x;
         const startY = assembleFromRandom
-          ? (cluster === 2 ? -2 - rng() * 4 : (i % t.totalRows))
+          ? (cluster === 2 ? 0.25 + rng() * 0.75 : (i % t.totalRows))
           : tc.y;
         const isSparkle = assembleFromRandom && rng() < 0.42;
         newParticles.push({
@@ -508,7 +508,9 @@ export function initHeroCanvas(
       const [rx, ry] = anchors[i];
       if (animated && (i + tick) % 5 === 0) continue;
       ctx!.fillStyle = TRAIL_COLORS[(i + tick) % TRAIL_COLORS.length];
-      ctx!.fillRect(Math.round(rx * cssW), Math.round(ry * cssH), sq, sq);
+      const sx = Math.max(4, Math.min(Math.max(4, cssW - sq - 4), Math.round(rx * cssW)));
+      const sy = Math.max(4, Math.min(Math.max(4, cssH - sq - 4), Math.round(ry * cssH)));
+      ctx!.fillRect(sx, sy, sq, sq);
     }
   }
 
