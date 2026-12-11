@@ -394,6 +394,29 @@ export function initHeroCanvas(
   const formatHeroCaption = (raw: string) =>
     isTouchHero() ? raw.replace("[click/tap or move cursor]", "[tap to cycle]") : raw;
 
+  const setHeroCaption = (idx: number, animateSwap: boolean) => {
+    if (!captionEl) return;
+    const nextText = formatHeroCaption(HERO_CYCLE[idx].caption);
+    if (captionEl.textContent === nextText) return;
+    captionEl.textContent = nextText;
+    if (!animateSwap || !isMotionOn() || typeof captionEl.animate !== "function") return;
+    captionEl.getAnimations?.().forEach(a => a.cancel());
+    const reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    captionEl.animate(
+      reduced
+        ? [{ opacity: 0.25 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: "translate3d(0, 5px, 0)", filter: "blur(2px)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0)", filter: "blur(0px)" }
+          ],
+      {
+        duration: reduced ? 140 : 240,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        fill: "backwards"
+      }
+    );
+  };
+
   const MAX_DESKTOP_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines([it.desktop], 2, true).cols));
   const MAX_MOBILE_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines(it.mobile, 2, true).cols));
   const easeFluidMorph = cubicBezier(0.42, 0.04, 0.18, 1);
@@ -489,7 +512,7 @@ export function initHeroCanvas(
     }
     particles = newParticles;
     morphStart = performance.now();
-    captionEl!.textContent = formatHeroCaption(HERO_CYCLE[idx].caption);
+    setHeroCaption(idx, !assembleFromRandom);
   }
 
   function drawHeroMicroSquares(now: number, animated: boolean) {
@@ -533,7 +556,7 @@ export function initHeroCanvas(
       const y1 = Math.round((yOff + (c.y + 1) * cellH) * dpr) / dpr;
       ctx!.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
-    captionEl!.textContent = formatHeroCaption(HERO_CYCLE[0].caption);
+    setHeroCaption(0, false);
   }
 
   function step(now: number) {
@@ -719,7 +742,7 @@ export function initHeroCanvas(
       sizeCanvas();
       if (!isMotionOn()) drawStatic();
       else if (wasMob !== isMobile) buildParticlesForTarget(cycleIdx, false);
-      else captionEl!.textContent = formatHeroCaption(HERO_CYCLE[cycleIdx].caption);
+      else setHeroCaption(cycleIdx, false);
     }, 150);
   });
   ro.observe(canvas);

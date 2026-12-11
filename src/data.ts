@@ -100,11 +100,11 @@ export const PORTFOLIO_META = {
   shortName: "Grzegorz Seweryn",
   role: "Junior UX Researcher & Product Designer",
   city: "Kraków, Poland",
-  availability: "Open to Junior Roles · Kraków, Warsaw, or Remote",
+  availability: "Open to Junior Roles in Kraków, Warsaw, or Remote",
   email: "grzegorz.seweryn99@gmail.com",
   linkedin: "https://www.linkedin.com/in/gseweryn/",
   github: "https://github.com/gregseweryn",
-  edition: "portfolio · 2026",
+  edition: "portfolio 2026",
   surveyCount: 446,
   interviewsCount: 14,
   petcareScreens: 14
@@ -219,7 +219,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: "krakow-touristification",
     title: "Kraków Touristification [Who Pays for a Tourist City]",
-    client: "Jagiellonian University · MA Thesis (Research Only)",
+    client: "Jagiellonian University — MA Thesis (Research Only)",
     year: "2026",
     discipline: "research",
     role: "Sole Researcher: Design, Fieldwork, Quantitative & Qualitative Analysis",
@@ -265,7 +265,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     num: "01",
     title: "understand the problem first",
     subtitle: "research, framing & empirical patterns",
-    duration: "stage 01 · discovery",
+    duration: "stage 01: discovery",
     items: [
       { step: "01.1", title: "in-depth interviews & surveys", detail: "listening for recurring friction before jumping to UI assumptions", discipline: "research", projectId: "krakow-touristification" },
       { step: "01.2", title: "mixed-methods synthesis", detail: "combining N=446 survey gradients with 10 qualitative interviews", discipline: "research", projectId: "krakow-touristification" }
@@ -276,7 +276,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     num: "02",
     title: "connect findings to concrete ui",
     subtitle: "architecture, flows & design systems",
-    duration: "stage 02 · synthesis & design",
+    duration: "stage 02: synthesis & design",
     items: [
       { step: "02.1", title: "clearer flows & explicit states", detail: "translating caregiver mental models into unambiguous reporting states", discipline: "design", projectId: "petcare" },
       { step: "02.2", title: "warm editorial system & prototype", detail: "building light-first onboarding, light/dark modes, and live HTML flow", discipline: "design", projectId: "petcare" }
@@ -287,7 +287,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     num: "03",
     title: "check what the result tells us",
     subtitle: "measurement, testing & honest limits",
-    duration: "stage 03 · validation",
+    duration: "stage 03: validation",
     items: [
       { step: "03.1", title: "empirical sample & scope limits", detail: "stating opportunity-sample boundaries and heuristic limits openly", discipline: "research", projectId: "krakow-touristification" },
       { step: "03.2", title: "transparent caveats & next tests", detail: "separating participant evidence from interpretation and stating limits openly", discipline: "design", projectId: "petcare" }
@@ -297,19 +297,19 @@ export const PROCESS_STAGES: ProcessStage[] = [
 
 export const WORK_EXPERIENCE: WorkExperienceItem[] = [
   {
-    period: "Lunching · Customer Support",
+    period: "Lunching — Customer Support",
     role: "Frontline user support & product bug triage [Jira]",
-    place: "kraków · daily contact with end-user friction, diagnosing recurring interface issues and escalating structured bug reports directly to the product team"
+    place: "kraków: daily contact with end-user friction, diagnosing recurring interface issues and escalating structured bug reports directly to the product team"
   },
   {
-    period: "Alior Bank · Customer Support",
+    period: "Alior Bank — Customer Support",
     role: "Retail banking client support",
-    place: "kraków · helping customers navigate digital service procedures, resolving account confusion and verifying identity requests"
+    place: "kraków: helping customers navigate digital service procedures, resolving account confusion and verifying identity requests"
   },
   {
-    period: "Warta · Insurance Data Operations",
+    period: "Warta — Insurance Data Operations",
     role: "Policy data processing & quality control",
-    place: "kraków · structured insurance records handling, accuracy verification and administrative edge-case resolution"
+    place: "kraków: structured insurance records handling, accuracy verification and administrative edge-case resolution"
   }
 ];
 
@@ -383,22 +383,22 @@ export const WORKING_PRINCIPLES: WorkingPrinciple[] = [
 ];
 
 export const EXPERIENCE_LIST = [
-  { period: "MA · Jagiellonian University", role: "Sociology [Data Analysis & Social Research]", place: "Kraków · Empirical methods, surveys (N = 446), IDI, SPSS" },
-  { period: "BA · WSE im. ks. Józefa Tischnera", role: "Graphic Design & UX", place: "Kraków · Typography, interface design, prototyping" }
+  { period: "MA — Jagiellonian University", role: "Sociology [Data Analysis & Social Research]", place: "Kraków — Empirical methods, surveys (N = 446), IDI, SPSS" },
+  { period: "BA — WSE im. ks. Józefa Tischnera", role: "Graphic Design & UX", place: "Kraków — Typography, interface design, prototyping" }
 ];
 
 export const HERO_CYCLE = [
-  { desktop: "SEWERYN", mobile: ["SEWERYN"], caption: "grzegorz seweryn [click/tap or move cursor]" },
+  { desktop: "SEWERYN", mobile: ["SEWERYN"], caption: "[click/tap or move cursor]" },
   { desktop: "RESEARCH", mobile: ["RESEARCH"], caption: "empirical mixed-methods research & synthesis" },
   { desktop: "DESIGN", mobile: ["DESIGN"], caption: "interface architecture, systems & evidence-led ui" }
 ];
 
 export const COPY = {
-  siteTitleSuffix: " · Grzegorz Seweryn",
-  homeTitle: "Grzegorz Seweryn · Junior UX Researcher & Product Designer",
+  siteTitleSuffix: " — Grzegorz Seweryn",
+  homeTitle: "Grzegorz Seweryn — Junior UX Researcher & Product Designer",
   heroH1: "Grzegorz Seweryn [Junior UX Researcher and Product Designer based in Kraków, Poland].",
   heroAddress: ["Grzegorz Seweryn", "Junior UX Researcher & Product Designer", "Kraków, Warsaw, or Remote"],
-  heroDate: "open to first ux role · 2026",
+  heroDate: "open to first ux role, 2026",
   heroSplit: [
     { left: "", right: "junior ux researcher and product designer" },
     { left: "with formal training in visual design", right: "and social research at jagiellonian university" },
@@ -419,9 +419,9 @@ export const COPY = {
 export const KRAKOW_THESIS_DATA = {
   metrics: [
     { label: "survey corpus", value: "N = 446", note: "Old Town, Kazimierz & Podgórze" },
-    { label: "in-depth interviews", value: "10 IDIs", note: "45–70 min · 11 themes" },
+    { label: "in-depth interviews", value: "10 IDIs", note: "45–70 min, 11 themes" },
     { label: "cost index α", value: "0.92", note: "highest agreement on rents (88.1%)" },
-    { label: "ols fit", value: "R² = 0.80", note: "N = 428 · costs β = -0.52" }
+    { label: "ols fit", value: "R² = 0.80", note: "N = 428, costs β = -0.52" }
   ],
   costItems: [
     { code: "C4", label: "Tourism drives up rents", n: 444, mean: 4.39, agreePct: 88.1, disagreePct: 1.4 },
@@ -502,28 +502,28 @@ export const KRAKOW_THESIS_DATA = {
   ],
   quotes: [
     {
-      category: "Everyday Retail Displacement · Podgórze",
+      category: "Everyday Retail Displacement — Podgórze",
       pl: "“To dosłownie boli, jak idziesz po chleb i widzisz, że już nie ma sklepu z chlebem.”",
       en: "“It genuinely hurts when you go out for bread and find the bread shop is not there any more.”",
-      author: "Bartek · Podgórze, 12 years resident"
+      author: "Bartek, Podgórze, 12 years resident"
     },
     {
-      category: "Loss of Domesticity · Kazimierz",
+      category: "Loss of Domesticity — Kazimierz",
       pl: "“Kazimierz jest sceną, mieszkańcy są statystami, turyści są publicznością.”",
       en: "“Kazimierz is a stage. The residents are the extras, the tourists are the audience.”",
-      author: "Adam · Kazimierz, architect, 20 years resident"
+      author: "Adam, Kazimierz, architect, 20 years resident"
     },
     {
-      category: "Distrust of Municipality · Old Town",
+      category: "Distrust of Municipality — Old Town",
       pl: "“Władze miasta sprzedały moją dzielnicę turystom.”",
       en: "“The city authorities sold my district to the tourists.”",
-      author: "Stefania · Old Town, lifelong resident"
+      author: "Stefania, Old Town, lifelong resident"
     },
     {
-      category: "System vs Visitors · Old Town",
+      category: "System vs Visitors — Old Town",
       pl: "“To nie jest wina turystów (...) To jest wina tych, którzy zezwolili.”",
       en: "“It is not the tourists' fault... It is the fault of the people who allowed it.”",
-      author: "Stefania · Old Town"
+      author: "Stefania, Old Town"
     }
   ],
   jointDisplay: [
@@ -571,7 +571,7 @@ export const KRAKOW_THESIS_DATA = {
         "district feels like a stage set [C8: 3.93 old town / 3.79 kazimierz]",
         "27.1% in this cluster are actively considering moving out"
       ],
-      quote: "“it genuinely hurts when you go out for bread and find the bread shop is not there any more.” [bartek · podgórze]"
+      quote: "“it genuinely hurts when you go out for bread and find the bread shop is not there any more.” [bartek, podgórze]"
     },
     {
       code: "archetype 02",
@@ -607,7 +607,7 @@ export const KRAKOW_THESIS_DATA = {
         "only 8.5% trust municipal management and 3.5% feel heard",
         "must plan errands around peak tourist hours and side streets"
       ],
-      quote: "“it is not the tourists' fault. it is the fault of the people who allowed it.” [stefania · old town]"
+      quote: "“it is not the tourists' fault. it is the fault of the people who allowed it.” [stefania, old town]"
     },
     {
       code: "archetype 03",
@@ -643,7 +643,7 @@ export const KRAKOW_THESIS_DATA = {
         "even reconciled residents report severe rent pressure [C4: 4.30 in podgórze]",
         "no early-warning signal when residential blocks tip toward STR dominance"
       ],
-      quote: "empirical synthesis [T5 · marian & paweł]: benefits are real yet positional, visible primarily to property owners and hospitality workers rather than general residents."
+      quote: "empirical synthesis [T5, marian & paweł]: benefits are real yet positional, visible primarily to property owners and hospitality workers rather than general residents."
     }
   ],
   uxOpportunities: [
@@ -670,7 +670,7 @@ export const PETCARE_CASE_DATA = {
   metrics: [
     { label: "discovery research", value: "4 IDIs", note: "Marta, Paweł, Karolina & Aneta [E01–E08]" },
     { label: "usability testing", value: "5 sessions", note: "moderated think-aloud [35–45 min each]" },
-    { label: "task completion", value: "26 / 35", note: "unassisted · 8 assisted · 1 incomplete" },
+    { label: "task completion", value: "26 / 35", note: "unassisted, 8 assisted, 1 incomplete" },
     { label: "ui delivery", value: "14 screens", note: "light & dark + clickable HTML prototype" }
   ],
   personaNote: "Methodological caveat [research-audit.md]: these three role archetypes synthesise recurring caregiver behaviours across discovery [IDI-01..04] and testing [P01..P05], rather than representing isolated demographic stereotypes.",
@@ -709,7 +709,7 @@ export const PETCARE_CASE_DATA = {
         "Afraid an accidental click marks a dose as missed or double-logged [tested in T04]",
         "Reacts sharply when UI mixes observation times with 'Reported' labels [U-01]"
       ],
-      quote: "“You just have to remember to text.” [Marta · IDI-01, verbatim E01]"
+      quote: "“You just have to remember to text.” [Marta, IDI-01, verbatim E01]"
     },
     {
       code: "role 02",
@@ -745,7 +745,7 @@ export const PETCARE_CASE_DATA = {
         "Blocked by technical wording like 'No acknowledgement was received' [U-03, P04 failed T08]",
         "Misses low-contrast grey offline warnings when scanning quickly [U-04]"
       ],
-      quote: "“I need the status more: was it done, by whom, and when.” [Paweł · IDI-02, verbatim E02]"
+      quote: "“I need the status more: was it done, by whom, and when.” [Paweł, IDI-02, verbatim E02]"
     },
     {
       code: "role 03",
@@ -781,7 +781,7 @@ export const PETCARE_CASE_DATA = {
         "Ambiguous paper dashes made it unclear if a dose was already given [E03]",
         "Getting trapped in a detail view without an obvious path back to Today [U-02]"
       ],
-      quote: "“I didn't know if the dash meant given, or that I should give it.” [Karolina · IDI-03, verbatim E03]"
+      quote: "“I didn't know if the dash meant given, or that I should give it.” [Karolina, IDI-03, verbatim E03]"
     }
   ],
   designSystem: {
@@ -818,10 +818,10 @@ export const PETCARE_CASE_DATA = {
     ]
   },
   discoveryCohorts: [
-    { id: "IDI-01", name: "Marta", context: "Dog [Figa, 8y] · temporary gastric & anti-inflammatory therapy · shared with husband on rotating hours" },
-    { id: "IDI-02", name: "Paweł", context: "Cat · chronic therapy · shared with partner and daughter · pragmatic low-overhead helper" },
-    { id: "IDI-03", name: "Karolina", context: "Dog [post-op] · lives alone, sister helps during weekdays · paper handoff breakdown" },
-    { id: "IDI-04", name: "Aneta", context: "Cat · chronic condition · shared with husband who avoids multi-step logins & configuration" }
+    { id: "IDI-01", name: "Marta", context: "Dog [Figa, 8y]: temporary gastric & anti-inflammatory therapy, shared with husband on rotating hours" },
+    { id: "IDI-02", name: "Paweł", context: "Cat: chronic therapy, shared with partner and daughter, pragmatic low-overhead helper" },
+    { id: "IDI-03", name: "Karolina", context: "Dog [post-op]: lives alone, sister helps during weekdays, paper handoff breakdown" },
+    { id: "IDI-04", name: "Aneta", context: "Cat: chronic condition, shared with husband who avoids multi-step logins & configuration" }
   ],
   evidenceChain: [
     { id: "E01", source: "IDI-01 Marta", quote: "“You just have to remember to text.”", interpretation: "Sending a WhatsApp update is an extra cognitive chore.", decision: "Shared entry visible to second caregiver replaces separate texting [T01–T02]." },
@@ -834,11 +834,11 @@ export const PETCARE_CASE_DATA = {
     { id: "E08", source: "IDI-04 Aneta", quote: "“When everything goes fine, people simply stop writing it down.”", interpretation: "Silence after a scheduled hour is missing data, not proof of skipping.", decision: "Never auto-convert an unlogged past slot into a 'missed dose' [T05]." }
   ],
   usabilityParticipants: [
-    { id: "P01", profile: "Woman, 31 · Primary Coordinator", pet: "Dog Figa [8y, 2x/day]", tech: "High [IT], fluent EN", order: "Order A [7/7 goals, U-01/U-02 caught]" },
-    { id: "P02", profile: "Man, 37 · Occasional Helper", pet: "Cat Leon [5y, urology]", tech: "Medium, good EN", order: "Order B [caught U-03, U-04, U-06]" },
-    { id: "P03", profile: "Woman, 45 · Cautious Coordinator", pet: "Dog Bruno [9y, post-op]", tech: "Medium, basic EN", order: "Order A [strong U-01 reaction]" },
-    { id: "P04", profile: "Man, 58 · Weekend Helper", pet: "Cat Mela [12y, chronic]", tech: "Low, passive EN", order: "Order B [1 incomplete T08 · jargon]" },
-    { id: "P05", profile: "Woman, 24 · Flatmate Helper", pet: "Dog Baxter [3y, antibiotic]", tech: "Very High, fluent EN", order: "Order A [confirmed T04 / T06]" }
+    { id: "P01", profile: "Woman, 31 — Primary Coordinator", pet: "Dog Figa [8y, 2x/day]", tech: "High [IT], fluent EN", order: "Order A [7/7 goals, U-01/U-02 caught]" },
+    { id: "P02", profile: "Man, 37 — Occasional Helper", pet: "Cat Leon [5y, urology]", tech: "Medium, good EN", order: "Order B [caught U-03, U-04, U-06]" },
+    { id: "P03", profile: "Woman, 45 — Cautious Coordinator", pet: "Dog Bruno [9y, post-op]", tech: "Medium, basic EN", order: "Order A [strong U-01 reaction]" },
+    { id: "P04", profile: "Man, 58 — Weekend Helper", pet: "Cat Mela [12y, chronic]", tech: "Low, passive EN", order: "Order B [1 incomplete T08, jargon]" },
+    { id: "P05", profile: "Woman, 24 — Flatmate Helper", pet: "Dog Baxter [3y, antibiotic]", tech: "Very High, fluent EN", order: "Order A [confirmed T04 / T06]" }
   ],
   usabilityDefects: [
     { id: "U-01", severity: "Critical [Sev 4]", task: "T05 [P01, P03]", finding: "Today view combined 'Administration reported' label with a later observation timestamp [18:18], falsely suggesting full ingestion.", fix: "Separated administration status line from observation/uncertainty line on Today & Dose details." },
@@ -849,10 +849,10 @@ export const PETCARE_CASE_DATA = {
     { id: "U-06", severity: "Minor [Sev 2]", task: "T02 [P02]", finding: "0.9s pending delay lacked a loading spinner, causing double-tap worry.", fix: "Added inline button pending state ['Saving...'] while keeping double-submit disabled." }
   ],
   flowStages: [
-    { step: "01 · onboarding branch", detail: "00 splash -> 01 sign in -> 01b 6-digit verification code [clean light-first entry before care workspace]." },
-    { step: "02 · shared daily hub", detail: "today overview [morning/evening plan, author provenance, event vs added time, stale cache guard & bottom nav]." },
-    { step: "03 · dose actions & edge states", detail: "dose details -> report [preset / custom time] | exception [uncertain / spit out / vomited] | append-only correction | draft rescue." },
-    { step: "04 · household & sharing", detail: "add pet [dog/cat · empty plan], personal settings [light/dark], invites [pending/expired/revoked keeping history], 7-day vet summary." }
+    { step: "01 onboarding branch", detail: "00 splash -> 01 sign in -> 01b 6-digit verification code [clean light-first entry before care workspace]." },
+    { step: "02 shared daily hub", detail: "today overview [morning/evening plan, author provenance, event vs added time, stale cache guard & bottom nav]." },
+    { step: "03 dose actions & edge states", detail: "dose details -> report [preset / custom time] | exception [uncertain / spit out / vomited] | append-only correction | draft rescue." },
+    { step: "04 household & sharing", detail: "add pet [dog/cat, empty plan], personal settings [light/dark], invites [pending/expired/revoked keeping history], 7-day vet summary." }
   ],
   testTasks: [
     { id: "T01", status: "tested [n = 5]", start: "other caregiver entry, fresh cache", goal: "read who gave dose and recognize declarative report vs confirmed ingestion" },
@@ -881,11 +881,11 @@ export const PETCARE_CASE_DATA = {
     { dimension: "Amendment", label: "Correction retained", meaning: "Append-only correction logs author, timestamp & reason without erasing original history." }
   ],
   keyFeatures: [
-    { title: "01 · Plan vs Report Separation", desc: "Removes overloaded paper symbols [E03]: scheduled slots remain intact even when reports, observations, or silence occur." },
-    { title: "02 · Dual Timestamp Provenance", desc: "Captures actual event time [with 1-tap presets] separately from logged timestamp [E02, T03], showing who gave it and when." },
-    { title: "03 · Explicit Uncertainty & Observations", desc: "Dedicated paths for 'Uncertain', 'Spit out', or 'Vomited' displayed cleanly apart from 'Reported as given' [fixing U-01]." },
-    { title: "04 · Append-Only Mistake Corrections", desc: "Correcting an accidental tap retains audit history instead of faking a skipped dose [verified safe by P01, P03]." },
-    { title: "05 · Offline Stale Guard & Draft Rescue", desc: "High-contrast stale cache notice, preserved unsaved drafts on network failure, and duplicate-entry conflict check before retry." },
-    { title: "06 · Warm Editorial Dual Polarity + Vet Summary", desc: "Calm Instrument Serif + Plus Jakarta Sans Light/Dark UI with strict monochrome status pills and a concise 7-day Vet Summary export." }
+    { title: "01 Plan vs Report Separation", desc: "Removes overloaded paper symbols [E03]: scheduled slots remain intact even when reports, observations, or silence occur." },
+    { title: "02 Dual Timestamp Provenance", desc: "Captures actual event time [with 1-tap presets] separately from logged timestamp [E02, T03], showing who gave it and when." },
+    { title: "03 Explicit Uncertainty & Observations", desc: "Dedicated paths for 'Uncertain', 'Spit out', or 'Vomited' displayed cleanly apart from 'Reported as given' [fixing U-01]." },
+    { title: "04 Append-Only Mistake Corrections", desc: "Correcting an accidental tap retains audit history instead of faking a skipped dose [verified safe by P01, P03]." },
+    { title: "05 Offline Stale Guard & Draft Rescue", desc: "High-contrast stale cache notice, preserved unsaved drafts on network failure, and duplicate-entry conflict check before retry." },
+    { title: "06 Warm Editorial Dual Polarity + Vet Summary", desc: "Calm Instrument Serif + Plus Jakarta Sans Light/Dark UI with strict monochrome status pills and a concise 7-day Vet Summary export." }
   ]
 };

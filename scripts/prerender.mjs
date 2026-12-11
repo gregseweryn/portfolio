@@ -17,20 +17,20 @@ const ROUTES = [
   {
     outFile: "index.html",
     canonicalPath: "/",
-    title: "Grzegorz Seweryn · Junior UX Researcher & Product Designer",
+    title: "Grzegorz Seweryn — Junior UX Researcher & Product Designer",
     description:
       "Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.",
     body: `
       <section class="sub-sec" data-surface="sodium">
         <div class="grid">
           <div class="col-full">
-            <h1 class="t-h1">Grzegorz Seweryn · Junior UX Researcher &amp; Product Designer</h1>
+            <h1 class="t-h1">Grzegorz Seweryn — Junior UX Researcher &amp; Product Designer</h1>
             <p class="t-lead">I combine academic empirical research (N = 446 survey + 14 in-depth interviews) with end-to-end UX/UI product craft in Kraków, Warsaw, or Remote.</p>
             <nav aria-label="Featured studies">
               <ul>
-                <li><a href="/work/krakow-touristification">Kraków Old Town Touristification · Mixed-Methods MA Study (2025–2026)</a></li>
-                <li><a href="/work/petcare">PetCare Medication Coordination · Discovery, Usability Testing &amp; UI Design (2025)</a></li>
-                <li><a href="/work">View all studies</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></li>
+                <li><a href="/work/krakow-touristification">Kraków Old Town Touristification — Mixed-Methods MA Study (2025–2026)</a></li>
+                <li><a href="/work/petcare">PetCare Medication Coordination — Discovery, Usability Testing &amp; UI Design (2025)</a></li>
+                <li><a href="/work">View all studies</a> <a href="/about">About</a> <a href="/contact">Contact</a></li>
               </ul>
             </nav>
           </div>
@@ -40,7 +40,7 @@ const ROUTES = [
   {
     outFile: "work/index.html",
     canonicalPath: "/work",
-    title: "work · Grzegorz Seweryn",
+    title: "work — Grzegorz Seweryn",
     description:
       "Selected UX research and product design case studies by Grzegorz Seweryn: Kraków Old Town Touristification and PetCare Medication Coordination.",
     body: `
@@ -60,7 +60,7 @@ const ROUTES = [
   {
     outFile: "work/krakow-touristification/index.html",
     canonicalPath: "/work/krakow-touristification",
-    title: "Kraków Old Town Touristification · Grzegorz Seweryn",
+    title: "Kraków Old Town Touristification — Grzegorz Seweryn",
     description:
       "Mixed-methods empirical research study (N = 446 central-district residents and 10 in-depth interviews) investigating touristification, displacement pressure, and civic policy in Kraków.",
     body: `
@@ -69,7 +69,7 @@ const ROUTES = [
           <div class="col-full">
             <h1 class="t-h1">Kraków Old Town Touristification</h1>
             <p class="t-lead">MA Empirical Mixed-Methods Thesis (2025–2026): N = 446 verified residents across Stare Miasto, Kazimierz, and Stradom + 10 semi-structured interviews analysed in SPSS and MAXQDA.</p>
-            <p><a href="/work">← All studies</a> · <a href="/work/petcare">Next study: PetCare →</a></p>
+            <p><a href="/work">← All studies</a> <a href="/work/petcare">Next study: PetCare →</a></p>
           </div>
         </div>
       </section>`
@@ -77,7 +77,7 @@ const ROUTES = [
   {
     outFile: "work/petcare/index.html",
     canonicalPath: "/work/petcare",
-    title: "PetCare Medication Coordination · Grzegorz Seweryn",
+    title: "PetCare Medication Coordination — Grzegorz Seweryn",
     description:
       "End-to-end UX research and product design case study for shared household pet care: 4 caregiver IDIs, 8-dimension state architecture, 5 usability tests, and 14 UI screens.",
     body: `
@@ -86,7 +86,7 @@ const ROUTES = [
           <div class="col-full">
             <h1 class="t-h1">PetCare Medication Coordination</h1>
             <p class="t-lead">Shared household pet medication coordination designed from 4 caregiver discovery interviews and 5 moderated think-aloud usability tests into 14 UI screens and a clickable HTML prototype.</p>
-            <p><a href="/petcare/prototype.html">Open interactive prototype</a> · <a href="/petcare/design-system.html">Open Design System board</a></p>
+            <p><a href="/petcare/prototype.html">Open interactive prototype</a> <a href="/petcare/design-system.html">Open Design System board</a></p>
           </div>
         </div>
       </section>`
@@ -94,7 +94,7 @@ const ROUTES = [
   {
     outFile: "about/index.html",
     canonicalPath: "/about",
-    title: "about · Grzegorz Seweryn",
+    title: "about — Grzegorz Seweryn",
     description:
       "Background, research methods, design systems toolkit, and education of Grzegorz Seweryn: MA Sociology (Jagiellonian University) and BA Graphic Design & UX.",
     body: `
@@ -103,7 +103,7 @@ const ROUTES = [
           <div class="col-full">
             <h1 class="t-h1">Grzegorz Seweryn</h1>
             <p class="t-lead">Junior UX Researcher &amp; Product Designer in Kraków. BA in Graphic Design &amp; UX, MA in Sociology (Jagiellonian University), plus 4 years of customer operations and Jira bug triage.</p>
-            <p><a href="/work">Explore case studies</a> · <a href="/contact">Get in touch</a></p>
+            <p><a href="/work">Explore case studies</a> <a href="/contact">Get in touch</a></p>
           </div>
         </div>
       </section>`
@@ -111,7 +111,7 @@ const ROUTES = [
   {
     outFile: "contact/index.html",
     canonicalPath: "/contact",
-    title: "contact · Grzegorz Seweryn",
+    title: "contact — Grzegorz Seweryn",
     description:
       "Contact Grzegorz Seweryn for entry-level and junior UX Research or Product Design roles in Kraków, Warsaw, or Remote.",
     body: `
@@ -128,7 +128,7 @@ const ROUTES = [
     outFile: "404.html",
     canonicalPath: null,
     noindex: true,
-    title: "404 · Page Not Found · Grzegorz Seweryn",
+    title: "404 — Page Not Found — Grzegorz Seweryn",
     description: "The requested page could not be found on grzegorzseweryn.pl.",
     body: `
       <section class="sub-sec" data-surface="sodium">

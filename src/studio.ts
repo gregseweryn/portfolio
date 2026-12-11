@@ -111,7 +111,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
             <h1 class="t-h1" tabindex="-1">Manage case studies &amp; SVG card.</h1>
             <p class="t-body" style="margin-top:16px;">Add new case studies, upload screenshots, reorder projects, or export your portfolio as JSON. Changes save locally in your browser and update the site immediately.</p>
             <div class="studio-tabs" role="tablist" aria-label="Studio tools">
-              <button type="button" class="chip-toggle t-small" role="tab" id="tab-cms" aria-selected="${activeTab === "cms" ? "true" : "false"}" aria-pressed="${activeTab === "cms" ? "true" : "false"}">1. your projects · ${projects.length}</button>
+              <button type="button" class="chip-toggle t-small" role="tab" id="tab-cms" aria-selected="${activeTab === "cms" ? "true" : "false"}" aria-pressed="${activeTab === "cms" ? "true" : "false"}">1. your projects [${projects.length}]</button>
               <button type="button" class="chip-toggle t-small" role="tab" id="tab-card" aria-selected="${activeTab === "card" ? "true" : "false"}" aria-pressed="${activeTab === "card" ? "true" : "false"}">2. svg card maker</button>
             </div>
           </div>
@@ -148,7 +148,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
     wrap.innerHTML = `
       <div class="grid badge-layout">
         <div class="col-1-6">
-          <p class="t-micro">${editing ? `editing · ${esc(editing.title.toLowerCase())}` : "new case study"}</p>
+          <p class="t-micro">${editing ? `editing: ${esc(editing.title.toLowerCase())}` : "new case study"}</p>
           ${statusNotice ? `<p class="t-small" style="margin-top:12px;padding:8px 12px;background:var(--mint);color:var(--ink);font-weight:600;" role="status">${esc(statusNotice)}</p>` : ""}
 
           <form id="project-form" class="studio-form-grid" novalidate>
@@ -238,7 +238,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
 
         <div class="col-8-12">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-            <p class="t-micro">published studies · ${projects.length}</p>
+            <p class="t-micro">published studies [${projects.length}]</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="chip-toggle t-micro" id="pf-export-btn">export json</button>
               <label class="chip-toggle t-micro" for="pf-import-input" style="cursor:pointer;">import json<input type="file" id="pf-import-input" accept="application/json" class="visually-hidden"></label>
@@ -252,7 +252,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
               return `
                 <div class="studio-project-row">
                   <div>
-                    <div class="t-micro tnum">${String(idx + 1).padStart(2, "0")} · ${esc(p.year)} · ${esc(disc?.label || p.discipline)}</div>
+                    <div class="t-micro tnum">${String(idx + 1).padStart(2, "0")} — ${esc(p.year)} — ${esc(disc?.label || p.discipline)}</div>
                     <div class="t-small fw-600" style="margin-top:4px;"><a class="u-anim" href="/work/${esc(p.id)}">${esc(p.title)}</a></div>
                     <div class="t-micro" style="opacity:0.75;margin-top:2px;">${esc(p.client)}</div>
                   </div>
@@ -507,7 +507,7 @@ export function renderStudioRoute(main: HTMLElement, ctx: StudioContext): void {
         <div class="col-8-12">
           <figure>
             <svg class="badge-preview-svg" id="badge-preview" viewBox="0 0 320 480" shape-rendering="crispEdges" role="img" aria-label="SVG business card for Grzegorz Seweryn"></svg>
-            <figcaption class="t-micro" style="margin-top:8px;">preview · 320 × 480 vector svg card ready to download or share.</figcaption>
+            <figcaption class="t-micro" style="margin-top:8px;">preview: 320 × 480 vector svg card ready to download or share.</figcaption>
           </figure>
           <div class="field-group badge-name-field">
             <label class="t-micro" for="badge-name-input">card role / subtitle</label>

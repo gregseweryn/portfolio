@@ -59,7 +59,7 @@ const savedMotion = storageGet<boolean | null>("gs.portfolio.motion", null);
 const savedBadge = storageGet<{ grid: string; subtitle: string } | null>(BADGE_STORAGE_KEY, null);
 const initialBadge = savedBadge && typeof savedBadge.grid === "string" && savedBadge.grid.length === 256
   ? savedBadge
-  : { grid: defaultMonogramGrid(), subtitle: "UX Researcher & Product Designer · Kraków" };
+  : { grid: defaultMonogramGrid(), subtitle: "UX Researcher & Product Designer, Kraków" };
 
 const state = {
   motionOn: savedMotion === null ? !prefersReduce : Boolean(savedMotion),
@@ -167,7 +167,7 @@ function initChrome(): void {
     <div class="grid footer-cols">
       <div class="footer-block">
         <p class="t-micro footer-block-head">location</p>
-        <p class="t-small">${esc(PORTFOLIO_META.shortName)}<br>${esc(PORTFOLIO_META.city)}<br><a class="u-anim" href="mailto:${esc(PORTFOLIO_META.email)}">${esc(PORTFOLIO_META.email)}</a><br><a class="u-anim" href="${esc(PORTFOLIO_META.linkedin)}" target="_blank" rel="noopener noreferrer">linkedin ↗</a> · <a class="u-anim" href="${esc(PORTFOLIO_META.github)}" target="_blank" rel="noopener noreferrer">github ↗</a></p>
+        <p class="t-small">${esc(PORTFOLIO_META.shortName)}<br>${esc(PORTFOLIO_META.city)}<br><a class="u-anim" href="mailto:${esc(PORTFOLIO_META.email)}">${esc(PORTFOLIO_META.email)}</a><br><span class="footer-social-links"><a class="u-anim" href="${esc(PORTFOLIO_META.linkedin)}" target="_blank" rel="noopener noreferrer">linkedin ↗</a><a class="u-anim" href="${esc(PORTFOLIO_META.github)}" target="_blank" rel="noopener noreferrer">github ↗</a></span></p>
       </div>
       <div class="footer-block">
         <p class="t-micro footer-block-head">status</p>
@@ -182,7 +182,7 @@ function initChrome(): void {
     </div>
     <div class="grid footer-bottom">
       <p class="footer-honesty t-small">${esc(COPY.honesty)}</p>
-      <p class="footer-ver t-micro">kraków · 2026</p>
+      <p class="footer-ver t-micro">kraków 2026</p>
     </div>
     <svg class="footer-staircase" id="footer-staircase" viewBox="0 0 ${stairCells} 1" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${renderStairRects(0)}</svg>
   `;
@@ -369,9 +369,7 @@ function projectCardMarkup(p: ProjectItem): string {
         <div class="project-card-bar" style="background-color:${disc.chipBg};"></div>
         <div class="project-card-meta t-micro">
           <span class="tnum">${esc(p.year)}</span>
-          <span aria-hidden="true">·</span>
           <span class="disc-meta"><span class="disc-square" style="background:${disc.chipBg};"></span>${esc(disc.label)}</span>
-          <span aria-hidden="true">·</span>
           <span>${esc(p.client.toLowerCase())}</span>
         </div>
         <h3 class="t-lead project-card-title" id="${titleId}">${esc(p.title)}</h3>
@@ -410,23 +408,25 @@ function renderHome(main: HTMLElement): void {
     ? HERO_CYCLE[0].caption.replace("[click/tap or move cursor]", "[tap to cycle]")
     : HERO_CYCLE[0].caption;
 
+  const splitDelays = [110, 155, 195, 230, 260];
+
   main.innerHTML = `
     <section class="hero-sec" id="hero" data-surface="sodium">
       <h1 class="visually-hidden">${esc(COPY.heroH1)}</h1>
       <div class="grid" style="padding-inline:0;">
-        <div class="hero-top-address t-lead">
+        <div class="hero-top-address t-lead hero-enter" style="--delay:0ms;">
           ${COPY.heroAddress.map(l => `<div>${esc(l)}</div>`).join("")}
         </div>
         <div class="hero-top-tiles" aria-hidden="true">
           <canvas class="hero-top-tiles-canvas" id="hero-top-tiles-canvas"></canvas>
         </div>
-        <div class="hero-top-date t-micro tnum">${esc(COPY.heroDate)}</div>
+        <div class="hero-top-date t-micro tnum hero-enter" style="--delay:0ms;">${esc(COPY.heroDate)}</div>
       </div>
 
       <figure class="hero-display-wrap">
         <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
         <div class="grid hero-sub-row" style="padding-inline:0;">
-          <figcaption class="hero-caption t-micro" id="hero-cycle-caption">${esc(heroInitCap)}</figcaption>
+          <figcaption class="hero-caption t-micro hero-enter" id="hero-cycle-caption" style="--delay:60ms;">${esc(heroInitCap)}</figcaption>
         </div>
       </figure>
 
@@ -435,12 +435,13 @@ function renderHome(main: HTMLElement): void {
           <canvas class="hero-tiles-canvas" id="hero-tiles-canvas"></canvas>
         </div>
         <div class="hero-split-wrap t-lead">
-          ${COPY.heroSplit.map(line => {
+          ${COPY.heroSplit.map((line, i) => {
             const onlyR = !line.left && line.right ? " only-right" : "";
-            return `<div class="split-line${onlyR}"><span>${esc(line.left)}</span> <span class="frag-right">${esc(line.right)}</span></div>`;
+            const delay = splitDelays[i] ?? 260;
+            return `<div class="split-line${onlyR} hero-enter" style="--delay:${delay}ms;"><span>${esc(line.left)}</span> <span class="frag-right">${esc(line.right)}</span></div>`;
           }).join("")}
         </div>
-        <p class="hero-final-wrap t-lead">${esc(COPY.heroFinal)}</p>
+        <p class="hero-final-wrap t-lead hero-enter" style="--delay:285ms;">${esc(COPY.heroFinal)}</p>
       </div>
     </section>
 
@@ -450,7 +451,7 @@ function renderHome(main: HTMLElement): void {
         <h2 class="col-5-12 t-h2 reveal-text">${esc(COPY.featuredLead)}</h2>
         <div class="col-full projects-grid" id="home-projects-grid"></div>
         <div class="col-full section-actions-bar">
-          <a class="btn-primary t-small" href="/work"><span>view both studies · ${state.projects.length}</span></a>
+          <a class="btn-primary t-small" href="/work"><span>view both studies [${state.projects.length}]</span></a>
         </div>
       </div>
     </section>
@@ -495,7 +496,7 @@ function renderHome(main: HTMLElement): void {
       </div>
       <div class="grid countdown-block">
         <div class="col-full">
-          <p class="t-micro">local time · kraków cet/cest</p>
+          <p class="t-micro">local time, kraków cet/cest</p>
           <div id="clock-wrap"></div>
           <p class="visually-hidden">Local time in Kraków: <time id="clock-sr-time"></time></p>
         </div>
@@ -1083,7 +1084,7 @@ function initProcessSection(): void {
     <div class="day-col">
       ${svgBitmapText(stage.num, 8, TOKENS.ink, { className: "day-num-svg", ariaHidden: true, bold: true })}
       <h3 class="t-lead">${esc(stage.title)}</h3>
-      <p class="t-micro day-doors">${esc(stage.duration)} · ${esc(stage.subtitle)}</p>
+      <p class="t-micro day-doors">${esc(stage.duration)}<br>${esc(stage.subtitle)}</p>
       <div class="day-session-list">
         ${stage.items.map(it => {
           const disc = disciplineById(it.discipline);
@@ -1239,14 +1240,14 @@ function renderPersonaGridHtml(personas: PersonaEntry[]): string {
         <p class="t-small t-editorial-prose">${esc(per.context)}</p>
         <div>
           <p class="t-micro">goals</p>
-          <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
-            ${per.goals.map(g => `<li>· ${esc(g)}</li>`).join("")}
+          <ul class="access-list t-small t-editorial-prose" style="margin-top:6px;gap:4px;">
+            ${per.goals.map(g => `<li>${esc(g)}</li>`).join("")}
           </ul>
         </div>
         <div>
           <p class="t-micro">frustrations</p>
-          <ul class="t-small t-editorial-prose" style="margin-top:4px;display:grid;gap:4px;">
-            ${per.frustrations.map(f => `<li>· ${esc(f)}</li>`).join("")}
+          <ul class="access-list t-small t-editorial-prose" style="margin-top:6px;gap:4px;">
+            ${per.frustrations.map(f => `<li>${esc(f)}</li>`).join("")}
           </ul>
         </div>
         <blockquote style="margin:0;margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);" class="t-micro t-editorial-prose">${esc(per.quote)}</blockquote>
@@ -1598,11 +1599,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           <p class="t-micro tnum">case study ${String(idx + 1).padStart(2, "0")}/${String(state.projects.length).padStart(2, "0")}</p>
           <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">${esc(p.title)}</h1>
           <p class="t-lead" style="margin-top:16px;">${esc(p.summary)}</p>
-          <p class="t-small" style="margin-top:14px;">
-            ${esc(p.client)} · <span class="tnum">${esc(p.year)}</span> ·
+          <p class="project-card-meta t-small" style="margin-top:14px;">
+            <span>${esc(p.client)}</span>
+            <span class="tnum">${esc(p.year)}</span>
             <span class="disc-meta"><span class="disc-square" style="background:${disc.chipBg};"></span>${esc(disc.label)}</span>
           </p>
-          <p class="t-micro" style="margin-top:8px;">role: ${esc(p.role.toLowerCase())} · tools: ${esc(p.tools.toLowerCase())}</p>
+          <p class="t-micro" style="margin-top:8px;">role: ${esc(p.role.toLowerCase())}<br>tools: ${esc(p.tools.toLowerCase())}</p>
 
           <div class="case-grid">
             <div class="case-block">
@@ -1635,9 +1637,9 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           <div class="speaker-prev-next">
             ${state.projects.length <= 2
               ? `<a class="btn-text t-small u-anim" href="/work">← all studies</a>
-                 <a class="btn-text t-small u-anim" href="/work/${esc(nextP.id)}">next study · ${esc(nextP.title.toLowerCase())} →</a>`
-              : `<a class="btn-text t-small u-anim" href="/work/${esc(prevP.id)}">← prev · ${esc(prevP.title.toLowerCase())}</a>
-                 <a class="btn-text t-small u-anim" href="/work/${esc(nextP.id)}">next · ${esc(nextP.title.toLowerCase())} →</a>`
+                 <a class="btn-text t-small u-anim" href="/work/${esc(nextP.id)}">next study: ${esc(nextP.title.toLowerCase())} →</a>`
+              : `<a class="btn-text t-small u-anim" href="/work/${esc(prevP.id)}">← prev: ${esc(prevP.title.toLowerCase())}</a>
+                 <a class="btn-text t-small u-anim" href="/work/${esc(nextP.id)}">next: ${esc(nextP.title.toLowerCase())} →</a>`
             }
           </div>
         </div>
@@ -1701,10 +1703,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full dossier-tabs" id="thesis-tabs" role="tablist" aria-label="Empirical dossier sections">
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-quant" data-tab="quant" aria-selected="true" tabindex="0">01 · survey &amp; registers</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-models" data-tab="models" aria-selected="false" tabindex="-1">02 · models &amp; typology</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-qual" data-tab="qual" aria-selected="false" tabindex="-1">03 · qualitative matrix</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-joint" data-tab="joint" aria-selected="false" tabindex="-1">04 · joint display</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-quant" data-tab="quant" aria-selected="true" tabindex="0">01 survey &amp; registers</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-models" data-tab="models" aria-selected="false" tabindex="-1">02 models &amp; typology</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-qual" data-tab="qual" aria-selected="false" tabindex="-1">03 qualitative matrix</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="thesis-tab-joint" data-tab="joint" aria-selected="false" tabindex="-1">04 joint display</button>
           </div>
 
           <div class="col-full dossier-panel-host" id="thesis-dossier-panel" role="tabpanel" aria-labelledby="thesis-tab-quant"></div>
@@ -1745,7 +1747,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <div class="ds-spec-wrap" id="petcare-ds-board">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:14px;">
                 <div>
-                  <span class="t-micro">warm editorial system · token &amp; type spec [portfolio view]</span>
+                  <span class="t-micro">warm editorial system — token &amp; type spec [portfolio view]</span>
                   <h3 class="t-h2" style="margin-top:4px;">PetCare Design System Architecture</h3>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
@@ -1763,21 +1765,21 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                 <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
                   <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px;">
                     <span class="t-micro">display serif</span>
-                    <span class="t-micro tnum">Instrument Serif · 400</span>
+                    <span class="t-micro tnum">Instrument Serif 400</span>
                   </div>
                   <p style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(2.1rem,3.4vw,3rem);line-height:1.05;margin-top:14px;">Care, together.</p>
-                  <p style="font-family:'Instrument Serif',Georgia,serif;font-size:1.35rem;line-height:1.2;margin-top:6px;opacity:0.78;">Aa Bb Cc · Morning dose · 08:00</p>
+                  <p style="font-family:'Instrument Serif',Georgia,serif;font-size:1.35rem;line-height:1.2;margin-top:6px;opacity:0.78;">Aa Bb Cc — Morning dose, 08:00</p>
                   <p class="t-micro t-editorial-prose" style="margin-top:12px;">used for screen greetings and pet names so daily medication feels calm rather than clinical.</p>
                 </div>
 
                 <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
                   <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px;">
                     <span class="t-micro">ui &amp; state body</span>
-                    <span class="t-micro tnum">Plus Jakarta Sans · 400–600</span>
+                    <span class="t-micro tnum">Plus Jakarta Sans 400–600</span>
                   </div>
                   <div style="margin-top:14px;display:grid;gap:8px;">
-                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:1.05rem;font-weight:600;line-height:1.25;">Planned dose · Figa · 1 tablet</p>
-                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.9rem;font-weight:500;line-height:1.35;">Reported as given by Sam · 08:03 [added 08:05]</p>
+                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:1.05rem;font-weight:600;line-height:1.25;">Planned dose — Figa, 1 tablet</p>
+                    <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.9rem;font-weight:500;line-height:1.35;">Reported as given by Sam, 08:03 [added 08:05]</p>
                     <p style="font-family:'Plus Jakarta Sans','Inter Tight',sans-serif;font-size:0.82rem;font-weight:400;line-height:1.4;opacity:0.82;">Silence after a scheduled hour never auto-converts into a missed dose.</p>
                   </div>
                 </div>
@@ -1786,7 +1788,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               <div style="margin-top:14px;border:2px solid var(--ink);padding:14px;background:var(--sodium);">
                 <p class="t-micro">accessibility &amp; contrast verification</p>
                 <ul class="t-micro t-editorial-prose" style="margin-top:8px;display:grid;gap:4px;">
-                  ${PETCARE_CASE_DATA.designSystem.accessibilityChecks.map(ac => `<li><strong>${esc(ac.metric)}</strong> · ${esc(ac.detail)}</li>`).join("")}
+                  ${PETCARE_CASE_DATA.designSystem.accessibilityChecks.map(ac => `<li><strong>${esc(ac.metric)}</strong> — ${esc(ac.detail)}</li>`).join("")}
                 </ul>
               </div>
             </div>
@@ -1801,10 +1803,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </div>
 
           <div class="col-full dossier-tabs" id="petcare-tabs" role="tablist" aria-label="PetCare research and IA sections">
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-discovery" data-ptab="discovery" aria-selected="true" tabindex="0">01 · discovery [4 idis]</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-usability" data-ptab="usability" aria-selected="false" tabindex="-1">02 · usability tests [n = 5]</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-ia" data-ptab="ia" aria-selected="false" tabindex="-1">03 · architecture &amp; states</button>
-            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-features" data-ptab="features" aria-selected="false" tabindex="-1">04 · key features &amp; prototype</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-discovery" data-ptab="discovery" aria-selected="true" tabindex="0">01 discovery [4 idis]</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-usability" data-ptab="usability" aria-selected="false" tabindex="-1">02 usability tests [n = 5]</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-ia" data-ptab="ia" aria-selected="false" tabindex="-1">03 architecture &amp; states</button>
+            <button type="button" class="chip-toggle dossier-tab t-small" role="tab" id="petcare-tab-features" data-ptab="features" aria-selected="false" tabindex="-1">04 key features &amp; prototype</button>
           </div>
 
           <div class="col-full dossier-panel-host" id="petcare-dossier-panel" role="tabpanel" aria-labelledby="petcare-tab-discovery"></div>
@@ -1813,8 +1815,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
       <dialog class="raster-dialog lightbox-dialog" id="project-lightbox" aria-label="Zoomed project image">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <span class="t-small fw-600" id="lightbox-caption">${esc(p.title)} · ${esc(p.client)} (${esc(p.year)})</span>
-          <button type="button" class="chip-toggle t-micro" id="close-lightbox-btn">close · esc</button>
+          <span class="t-small fw-600" id="lightbox-caption">${esc(p.title)} — ${esc(p.client)} (${esc(p.year)})</span>
+          <button type="button" class="chip-toggle t-micro" id="close-lightbox-btn">close [esc]</button>
         </div>
         ${p.image ? `<img class="lightbox-img" id="lightbox-img" src="${esc(p.image)}" alt="${esc(p.title)}" referrerpolicy="no-referrer">` : ""}
       </dialog>
@@ -1857,7 +1859,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
   if (lbBtn && lbDialog) {
     lbBtn.addEventListener("click", () => {
-      if (p.image) openLightbox(p.image, `${p.title} · ${p.client} (${p.year})`);
+      if (p.image) openLightbox(p.image, `${p.title} — ${p.client} (${p.year})`);
     });
     document.getElementById("close-lightbox-btn")!.addEventListener("click", () => lbDialog.close());
     lbDialog.addEventListener("click", e => {
@@ -1872,10 +1874,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
     const panelEl = document.getElementById("thesis-dossier-panel")!;
     const tabOrder = ["quant", "models", "qual", "joint"] as const;
     const tabLabels: Record<string, string> = {
-      quant: "01 · survey & registers",
-      models: "02 · models & typology",
-      qual: "03 · qualitative matrix",
-      joint: "04 · joint display"
+      quant: "01 survey & registers",
+      models: "02 models & typology",
+      qual: "03 qualitative matrix",
+      joint: "04 joint display"
     };
 
     const animateSubSwap = (el: HTMLElement) => {
@@ -1924,7 +1926,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
       const intColor = (v: number) => v === 2 ? "#0A0A0A" : v === 1 ? "var(--blue)" : "var(--paper)";
       return filteredThemes.map(t => `
         <tr>
-          <td class="t-small"><strong>${esc(t.code)}</strong> · ${esc(t.label)}</td>
+          <td class="t-small"><strong>${esc(t.code)}</strong> ${esc(t.label)}</td>
           <td class="t-micro">${esc(t.origin)}</td>
           ${t.intensity.map(v => `<td style="text-align:center;"><span title="${v === 2 ? "central" : v === 1 ? "present" : "absent"}" style="display:inline-block;width:16px;height:16px;border:1.5px solid var(--ink);background:${intColor(v)};"></span></td>`).join("")}
         </tr>
@@ -1944,7 +1946,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <div style="display:grid;gap:36px;">
               <div>
                 <table class="data-table responsive-table" style="margin-top:12px;">
-                  <caption class="t-micro data-table-caption">table 4.3 · cost block c (n = 436–444 · 1–5 likert scale)</caption>
+                  <caption class="t-micro data-table-caption">table 4.3 — cost block c (n = 436–444, 1–5 likert scale)</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="t-micro">code</th>
@@ -1974,7 +1976,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
               <div>
                 <table class="data-table responsive-table" style="margin-top:12px;">
-                  <caption class="t-micro data-table-caption">table 4.4 · benefit block d (n = 428–437 · 1–5 likert scale)</caption>
+                  <caption class="t-micro data-table-caption">table 4.4 — benefit block d (n = 428–437, 1–5 likert scale)</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="t-micro">code</th>
@@ -2003,7 +2005,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               </div>
 
               <div>
-                <p class="t-micro">table 4.7 · two registers: city-wide consensus vs graded district effects (kruskal-wallis · items with small effect ε² &lt;= 0.010 grouped as city-wide even if p &lt; 0.05; graded when ε² &gt;= 0.14)</p>
+                <p class="t-micro">table 4.7 — two registers: city-wide consensus vs graded district effects (kruskal-wallis; items with small effect ε² &lt;= 0.010 grouped as city-wide even if p &lt; 0.05; graded when ε² &gt;= 0.14)</p>
                 <div class="legend-row t-micro" aria-label="District color legend">
                   <span class="legend-chip"><span class="legend-swatch" style="background:var(--ink);"></span>Old Town</span>
                   <span class="legend-chip"><span class="legend-swatch" style="background:var(--blue);"></span>Kazimierz</span>
@@ -2025,7 +2027,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   <tbody>
                     ${KRAKOW_THESIS_DATA.registers.map(r => `
                       <tr>
-                        <td data-label="item" class="t-small"><strong>${esc(r.code)}</strong> · ${esc(r.label)}</td>
+                        <td data-label="item" class="t-small"><strong>${esc(r.code)}</strong> ${esc(r.label)}</td>
                         <td data-label="register" class="t-micro"><span style="display:inline-block;padding:2px 6px;border:1px solid var(--ink);background:${r.register === "city-wide" ? "var(--sodium)" : "var(--pink)"};color:var(--ink);">${esc(r.register)}</span></td>
                         <td data-label="old town" class="t-small tnum">${r.means[0].toFixed(2)}</td>
                         <td data-label="kazimierz" class="t-small tnum">${r.means[1].toFixed(2)}</td>
@@ -2037,7 +2039,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                             <div style="height:6px;width:${(r.means[2] / 5) * 100}%;background:var(--green);" title="Podgórze: ${r.means[2].toFixed(2)}"></div>
                           </div>
                         </td>
-                        <td data-label="ε² / p" class="t-micro tnum">ε²=${r.epsilonSq.toFixed(3)} · p=${r.p < 0.002 ? "&lt;0.001" : r.p.toFixed(3)}</td>
+                        <td data-label="ε² / p" class="t-micro tnum">ε²=${r.epsilonSq.toFixed(3)}, p=${r.p < 0.002 ? "&lt;0.001" : r.p.toFixed(3)}</td>
                       </tr>
                     `).join("")}
                   </tbody>
@@ -2050,7 +2052,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <div style="display:grid;gap:32px;">
               <div>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                  <p class="t-micro" id="thesis-model-title">${modelView === "ols" ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)" : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)"}</p>
+                  <p class="t-micro" id="thesis-model-title">${modelView === "ols" ? "table 4.8 — ols attitude model (n = 428, r² = 0.801)" : "table 4.9 — logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)"}</p>
                   <div class="seg-switch" id="thesis-model-switch" role="group" aria-label="Regression model">
                     <button type="button" class="seg-switch-btn t-micro" data-seg="ols" aria-pressed="${modelView === "ols" ? "true" : "false"}">ols attitude (β)</button>
                     <button type="button" class="seg-switch-btn t-micro" data-seg="logit" aria-pressed="${modelView === "logit" ? "true" : "false"}">logit move-out (or)</button>
@@ -2060,13 +2062,13 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               </div>
 
               <div>
-                <p class="t-micro">table 4.10 · k-means typology poles (k = 2 · cost/benefit correlation r = -0.73)</p>
+                <p class="t-micro">table 4.10 — k-means typology poles (k = 2, cost/benefit correlation r = -0.73)</p>
                 <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
                   ${KRAKOW_THESIS_DATA.clusters.map((c, ci) => `
                     <div style="border:2px solid var(--ink);padding:20px;background:${ci === 0 ? "var(--pink)" : "var(--sodium)"};color:#0A0A0A;">
                       <p class="t-micro">cluster 0${ci + 1}</p>
-                      <h3 class="t-h2" style="margin-top:6px;">${esc(c.name)} · ${c.sharePct}%</h3>
-                      <p class="t-small tnum" style="margin-top:10px;">n = ${c.n} · mean costs ${c.costs.toFixed(2)} · mean benefits ${c.benefits.toFixed(2)}</p>
+                      <h3 class="t-h2" style="margin-top:6px;">${esc(c.name)} (${c.sharePct}%)</h3>
+                      <p class="t-small tnum" style="margin-top:10px;">n = ${c.n}, mean costs ${c.costs.toFixed(2)}, mean benefits ${c.benefits.toFixed(2)}</p>
                       <p class="t-small fw-600 tnum" style="margin-top:6px;">considering leaving: ${c.consideringMovePct}%</p>
                     </div>
                   `).join("")}
@@ -2080,8 +2082,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           initSegSwitch(modelSwitch, val => {
             modelView = val as "ols" | "logit";
             titleEl.textContent = modelView === "ols"
-              ? "table 4.8 · ols attitude model (n = 428, r² = 0.801)"
-              : "table 4.9 · logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)";
+              ? "table 4.8 — ols attitude model (n = 428, r² = 0.801)"
+              : "table 4.9 — logit move-out intention (n = 430, 68 events, pseudo-r² = 0.275)";
             tableWrap.innerHTML = renderModelTableHtml();
             animateSubSwap(tableWrap);
           });
@@ -2090,7 +2092,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <div style="display:grid;gap:36px;">
               <div>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                  <p class="t-micro">chapter v · coding matrix (10 interviews × 11 themes)</p>
+                  <p class="t-micro">chapter v — coding matrix (10 interviews × 11 themes)</p>
                   <div class="seg-switch" id="thesis-origin-switch" role="group" aria-label="Theme origin filter">
                     <button type="button" class="seg-switch-btn t-micro" data-seg="all" aria-pressed="${themeOrigin === "all" ? "true" : "false"}">all (11)</button>
                     <button type="button" class="seg-switch-btn t-micro" data-seg="deductive" aria-pressed="${themeOrigin === "deductive" ? "true" : "false"}">deductive (7)</button>
@@ -2146,7 +2148,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <div style="display:grid;gap:36px;">
               <div>
                 <table class="data-table responsive-table" style="margin-top:12px;">
-                  <caption class="t-micro data-table-caption">table 6.1 · convergent joint display (survey n = 446 + 10 interviews)</caption>
+                  <caption class="t-micro data-table-caption">table 6.1 — convergent joint display (survey n = 446 + 10 interviews)</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="t-micro">dimension</th>
@@ -2213,10 +2215,10 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
     const pPanelEl = document.getElementById("petcare-dossier-panel")!;
     const pOrder = ["discovery", "usability", "ia", "features"] as const;
     const pLabels: Record<string, string> = {
-      discovery: "01 · discovery [4 idis]",
-      usability: "02 · usability tests [n = 5]",
-      ia: "03 · architecture & states",
-      features: "04 · key features & prototype"
+      discovery: "01 discovery [4 idis]",
+      usability: "02 usability tests [n = 5]",
+      ia: "03 architecture & states",
+      features: "04 key features & prototype"
     };
 
     createDossierTabController({
@@ -2231,7 +2233,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           viewEl.innerHTML = `
             <div style="display:grid;gap:36px;">
               <div>
-                <p class="t-micro">discovery cohort [4 anonymized caregiver interviews · volunteer sample]</p>
+                <p class="t-micro">discovery cohort [4 anonymized caregiver interviews, volunteer sample]</p>
                 <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
                   ${PETCARE_CASE_DATA.discoveryCohorts.map(c => `
                     <div style="border:2px solid var(--ink);padding:16px;background:var(--paper);">
@@ -2245,7 +2247,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
               <div>
                 <table class="data-table responsive-table" style="margin-top:12px;">
-                  <caption class="t-micro data-table-caption">evidence chain [research-audit.md · E01–E08 verbatim trace to product decisions]</caption>
+                  <caption class="t-micro data-table-caption">evidence chain [research-audit.md, E01–E08 verbatim trace to product decisions]</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="t-micro">id / participant</th>
@@ -2257,7 +2259,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   <tbody>
                     ${PETCARE_CASE_DATA.evidenceChain.map(e => `
                       <tr>
-                        <td data-label="id" class="t-small fw-600">${esc(e.id)} · ${esc(e.source)}</td>
+                        <td data-label="id" class="t-small fw-600">${esc(e.id)} — ${esc(e.source)}</td>
                         <td data-label="quote" class="t-small t-editorial-prose">${esc(e.quote)}</td>
                         <td data-label="interpretation" class="t-small t-editorial-prose">${esc(e.interpretation)}</td>
                         <td data-label="decision" class="t-small t-editorial-prose">${esc(e.decision)}</td>
@@ -2273,7 +2275,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <div style="display:grid;gap:36px;">
               <div>
                 <table class="data-table responsive-table" style="margin-top:12px;">
-                  <caption class="t-micro data-table-caption">round 1 think-aloud cohort [n = 5 participants · tasks T01–T06, T08 · 26/35 unassisted]</caption>
+                  <caption class="t-micro data-table-caption">round 1 think-aloud cohort [n = 5 participants, tasks T01–T06, T08, 26/35 unassisted]</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="t-micro">id</th>
@@ -2299,7 +2301,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
               <div>
                 <table class="data-table responsive-table" style="margin-top:12px;">
-                  <caption class="t-micro data-table-caption">test task protocol [T01–T06, T08 tested = 35 trials · T07 deferred beyond v2]</caption>
+                  <caption class="t-micro data-table-caption">test task protocol [T01–T06, T08 tested = 35 trials, T07 deferred beyond v2]</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="t-micro">task</th>
@@ -2357,7 +2359,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           viewEl.innerHTML = `
             <div style="display:grid;gap:36px;">
               <div>
-                <p class="t-micro">information architecture sitemap [4 product branches · onboarding, daily hub, record, sharing]</p>
+                <p class="t-micro">information architecture sitemap [4 product branches: onboarding, daily hub, record, sharing]</p>
                 <div class="ia-flow-grid">
                   ${PETCARE_CASE_DATA.flowStages.map(st => `
                     <div class="ia-node">
@@ -2370,8 +2372,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
               <div style="border:2px solid var(--ink);padding:18px;background:var(--paper);">
                 <p class="t-micro">architectural integrity rules [reversible design decisions]</p>
-                <ul class="t-small t-editorial-prose" style="margin-top:8px;display:grid;gap:6px;">
-                  ${PETCARE_CASE_DATA.reversibleDecisions.map(rd => `<li>· ${esc(rd)}</li>`).join("")}
+                <ul class="access-list t-small t-editorial-prose" style="margin-top:8px;gap:6px;">
+                  ${PETCARE_CASE_DATA.reversibleDecisions.map(rd => `<li>${esc(rd)}</li>`).join("")}
                 </ul>
               </div>
 
@@ -2447,7 +2449,7 @@ function renderAbout(main: HTMLElement): void {
             <canvas class="detail-canvas is-square" id="about-portrait" role="img" aria-label="Portrait of Grzegorz Seweryn"></canvas>
             <div class="scrubber-wrap">
               <div class="scrubber-head">
-                <label class="t-micro" for="about-res">portrait resolution · slide to reveal</label>
+                <label class="t-micro" for="about-res">portrait resolution — slide to reveal</label>
                 <output class="t-micro tnum" id="about-res-out" for="about-res">32 × 32</output>
               </div>
               <input class="scrubber-input" type="range" id="about-res" min="0" max="4" step="1" value="2">
@@ -2458,7 +2460,7 @@ function renderAbout(main: HTMLElement): void {
         <div class="col-7-12">
           <p class="t-micro">about</p>
           <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Grzegorz Seweryn</h1>
-          <p class="t-lead" style="margin-top:16px;">${esc(PORTFOLIO_META.role)} · ${esc(PORTFOLIO_META.city)}</p>
+          <p class="t-lead" style="margin-top:16px;">${esc(PORTFOLIO_META.role)}, ${esc(PORTFOLIO_META.city)}</p>
           <p class="t-body t-editorial-prose" style="margin-top:24px;">I am Grzegorz, based in Kraków, looking for my first role in UX Research or Product Design. I enjoy the bridge between discovery and interface craft: listening to people, finding structure in evidence, and translating findings into concrete product improvements.</p>
           <p class="t-body t-editorial-prose" style="margin-top:16px;">I started with a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera, then pursued an MA in Sociology at Jagiellonian University focusing on data analysis and social research.</p>
           <p class="t-body t-editorial-prose" style="margin-top:16px;">Before focusing on UX projects, I worked in customer support at Lunching and Alior Bank, and in insurance data operations at Warta. At Lunching I handled daily user difficulties and passed recurring interface issues and application bugs to the product team via Jira [customer support rather than a formal UX role, yet it trained me to spot where digital flows break down].</p>
@@ -2584,7 +2586,7 @@ function renderContact(main: HTMLElement): void {
           <form class="contact-form-grid" id="contact-brief-form" style="margin-top:0;" novalidate>
             <div class="field-group contact-form-full">
               <label class="t-micro" for="cf-name">your name / team *</label>
-              <input class="text-input" id="cf-name" type="text" required autocomplete="name" aria-describedby="cf-name-err" placeholder="Alex Novak · Product Team">
+              <input class="text-input" id="cf-name" type="text" required autocomplete="name" aria-describedby="cf-name-err" placeholder="Alex Novak, Product Team">
               <span class="field-error t-micro" id="cf-name-err" aria-live="polite"></span>
             </div>
             <div class="field-group contact-form-full">
@@ -2688,7 +2690,7 @@ function renderContact(main: HTMLElement): void {
 
 // ROUTE 6: 404
 function renderNotFound(main: HTMLElement): void {
-  document.title = "404 · Page Not Found" + COPY.siteTitleSuffix;
+  document.title = "404 — Page Not Found" + COPY.siteTitleSuffix;
   const ch = window.innerWidth >= 768 ? 16 : 8;
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">

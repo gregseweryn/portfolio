@@ -853,6 +853,36 @@ html.motion-on .chip-toggle:not(:disabled):active {
   animation: revealTextClip 200ms steps(6) both;
 }
 
+@keyframes heroTextIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html.motion-on .hero-enter {
+  animation: heroTextIn 420ms var(--ease-out) var(--delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-on .hero-enter {
+    animation: heroFadeIn 140ms var(--ease-out) 0ms both;
+  }
+}
+
 .reveal-block.is-pending {
   opacity: 0;
   transform: translateY(8px);
@@ -1349,7 +1379,7 @@ html.motion-on .chip-toggle:not(:disabled):active {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 6px 14px;
 }
 
 .project-card-title {
@@ -2270,6 +2300,12 @@ dialog.raster-dialog::backdrop {
   align-items: center;
   min-height: 26px;
   padding-block: 3px;
+}
+
+.footer-social-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .footer-block-head {
