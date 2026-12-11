@@ -402,19 +402,21 @@ export function initHeroCanvas(
     if (!animateSwap || !isMotionOn() || typeof captionEl.animate !== "function") return;
     captionEl.getAnimations?.().forEach(a => a.cancel());
     const reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    captionEl.animate(
+    const anim = captionEl.animate(
       reduced
         ? [{ opacity: 0.25 }, { opacity: 1 }]
         : [
-            { opacity: 0, transform: "translate3d(0, 5px, 0)", filter: "blur(2px)" },
+            { opacity: 0, transform: "translate3d(0, 6px, 0)", filter: "blur(2px)" },
             { opacity: 1, transform: "translate3d(0, 0, 0)", filter: "blur(0px)" }
           ],
       {
-        duration: reduced ? 140 : 240,
+        duration: reduced ? 180 : 760,
+        delay: reduced ? 0 : 80,
         easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-        fill: "backwards"
+        fill: "both"
       }
     );
+    anim.finished.then(() => anim.cancel()).catch(() => {});
   };
 
   const MAX_DESKTOP_COLS = Math.max(...HERO_CYCLE.map(it => layoutGlyphLines([it.desktop], 2, true).cols));
@@ -706,12 +708,15 @@ export function initHeroCanvas(
     drawStatic();
   }
 
-  canvas.addEventListener("click", () => {
+  const advanceCycle = () => {
     if (!isMotionOn()) return;
     cycleIdx = (cycleIdx + 1) % HERO_CYCLE.length;
     buildParticlesForTarget(cycleIdx, false);
     scheduleNext();
-  });
+  };
+
+  canvas.addEventListener("click", advanceCycle);
+  captionEl.addEventListener("click", advanceCycle);
 
   if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
     canvas.addEventListener("pointermove", e => {

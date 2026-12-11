@@ -983,6 +983,30 @@ html.motion-on .hero-enter {
   grid-column: 1 / -1;
 }
 
+.hero-caption-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+html.motion-on .hero-caption-btn {
+  transition: transform 160ms var(--ease-out);
+}
+
+html.motion-on .hero-caption-btn:active {
+  transform: scale(0.97);
+}
+
+@media (pointer: coarse) {
+  .hero-caption-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 .hero-bottom-row {
   margin-top: var(--s7);
   align-items: end;

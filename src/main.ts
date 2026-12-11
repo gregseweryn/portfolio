@@ -426,7 +426,9 @@ function renderHome(main: HTMLElement): void {
       <figure class="hero-display-wrap">
         <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
         <div class="grid hero-sub-row" style="padding-inline:0;">
-          <figcaption class="hero-caption t-micro hero-enter" id="hero-cycle-caption" style="--delay:60ms;">${esc(heroInitCap)}</figcaption>
+          <figcaption class="hero-caption t-micro hero-enter" style="--delay:60ms;">
+            <button type="button" class="hero-caption-btn u-anim" id="hero-cycle-caption" aria-label="Cycle hero wordmark">${esc(heroInitCap)}</button>
+          </figcaption>
         </div>
       </figure>
 
