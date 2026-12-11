@@ -21,6 +21,15 @@
         "value": "plus jakarta sans",
         "createdAt": "2026-12-06T22:37:50.977Z",
         "reason": "Pre-existing PetCare design system specimen showcase in src/main.ts:1737; intentional existing portfolio content"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "public/petcare/design-system.html"
+        ],
+        "createdAt": "2026-12-11T06:11:55.659Z",
+        "reason": "pre-existing design system specimen board: outer .board frame intentionally houses token swatch, typography, and component specimen cards"
       }
     ]
   }

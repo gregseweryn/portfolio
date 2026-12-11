@@ -16,6 +16,26 @@
       ],
       "destination": "https://grzegorzseweryn.pl/:path*",
       "permanent": true
+    },
+    {
+      "source": "/projekty",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/projekty/:id",
+      "destination": "/work/:id",
+      "permanent": true
+    },
+    {
+      "source": "/o-mnie",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/kontakt",
+      "destination": "/contact",
+      "permanent": true
     }
   ],
   "headers": [
@@ -47,7 +67,7 @@
       ]
     },
     {
-      "source": "/(favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|og-linkedin\\.png)",
+      "source": "/(favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|og-linkedin\\.png|grzegorz-seweryn\\.jpg)",
       "headers": [
         {
           "key": "Cache-Control",

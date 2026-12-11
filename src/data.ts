@@ -1,4 +1,3 @@
-import portraitImg from "./assets/images/grzegorz-portrait.jpg";
 import krakowCoverImg from "./assets/images/krakow-cover.svg";
 import petcareMockupImg from "./assets/images/petcare-iphone-mockup.webp";
 
@@ -110,7 +109,7 @@ export const PORTFOLIO_META = {
   petcareScreens: 14
 };
 
-export const PORTRAIT_IMAGE = portraitImg;
+export const PORTRAIT_IMAGE = "/grzegorz-seweryn.jpg";
 
 export const NAV_ITEMS = [
   { label: "home", href: "/" },

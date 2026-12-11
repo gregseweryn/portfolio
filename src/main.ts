@@ -363,8 +363,9 @@ function projectCardMarkup(p: ProjectItem): string {
   return `
     <article class="project-card reveal-block" data-pid="${esc(p.id)}">
       <a class="project-card-link" href="/work/${esc(p.id)}" aria-labelledby="${titleId}">
-        <div class="project-media-frame">
-          <canvas class="project-media-canvas" data-pcanvas="${esc(p.id)}" role="img" aria-label="Preview of ${esc(p.title)}"></canvas>
+        <div class="project-media-frame${p.id === "petcare" ? " is-petcare" : ""}">
+          ${p.image ? `<img class="project-media-img" src="${esc(p.image)}" alt="${esc(p.title)} — ${esc(p.client)}" width="1200" height="900" loading="lazy" decoding="async">` : ""}
+          <canvas class="project-media-canvas" data-pcanvas="${esc(p.id)}" aria-hidden="true"></canvas>
         </div>
         <div class="project-card-bar" style="background-color:${disc.chipBg};"></div>
         <div class="project-card-meta t-micro">
@@ -412,11 +413,10 @@ function renderHome(main: HTMLElement): void {
 
   main.innerHTML = `
     <section class="hero-sec" id="hero" data-surface="sodium">
-      <h1 class="visually-hidden">${esc(COPY.heroH1)}</h1>
       <div class="grid" style="padding-inline:0;">
-        <div class="hero-top-address t-lead hero-enter" style="--delay:0ms;">
-          ${COPY.heroAddress.map(l => `<div>${esc(l)}</div>`).join("")}
-        </div>
+        <h1 class="hero-top-address t-lead hero-enter" tabindex="-1" style="--delay:0ms;">
+          ${COPY.heroAddress.map(l => `<span class="hero-address-line">${esc(l)}</span>`).join("")}
+        </h1>
         <div class="hero-top-tiles" aria-hidden="true">
           <canvas class="hero-top-tiles-canvas" id="hero-top-tiles-canvas"></canvas>
         </div>
@@ -1108,7 +1108,7 @@ function initProcessSection(): void {
 
 // ROUTE 2: WORK (#/work)
 function renderProjectsIndex(main: HTMLElement): void {
-  document.title = "work" + COPY.siteTitleSuffix;
+  document.title = ROUTE_SEO.work.title;
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">
       <div class="grid">
@@ -1576,13 +1576,21 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
   const resLabels = ["8 × 6", "16 × 12", "32 × 24", "64 × 48", "original hd"];
   const resGridVals = [8, 16, 32, 64, 0];
 
-  document.title = p.title + COPY.siteTitleSuffix;
+  const studySeo = id === "krakow-touristification"
+    ? ROUTE_SEO.krakow
+    : id === "petcare"
+      ? ROUTE_SEO.petcare
+      : null;
+  document.title = studySeo ? studySeo.title : (p.title + COPY.siteTitleSuffix);
   main.innerHTML = `
     <section class="sub-sec" data-surface="paper">
       <div class="grid">
         <div class="col-1-6">
           <figure>
-            <canvas class="detail-canvas" id="detail-media" role="img" aria-label="Preview of ${esc(p.title)}"></canvas>
+            <div class="detail-media-frame${p.id === "petcare" ? " is-petcare" : ""}">
+              ${p.image ? `<img class="detail-media-img" src="${esc(p.image)}" alt="${esc(p.title)} — ${esc(p.client)}" width="1200" height="900" loading="eager" decoding="async">` : ""}
+              <canvas class="detail-canvas" id="detail-media" aria-hidden="true"></canvas>
+            </div>
             <div class="scrubber-wrap">
               <div class="scrubber-head">
                 <label class="t-micro" for="res-scrubber">raster resolution</label>
@@ -2439,7 +2447,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
 // ROUTE 4: ABOUT (#/about)
 function renderAbout(main: HTMLElement): void {
-  document.title = "about" + COPY.siteTitleSuffix;
+  document.title = ROUTE_SEO.about.title;
   const resLabels = ["8 × 8", "16 × 16", "32 × 32", "64 × 64", "original"];
   const resVals = [8, 16, 32, 64, 0];
 
@@ -2448,7 +2456,10 @@ function renderAbout(main: HTMLElement): void {
       <div class="grid">
         <div class="col-1-5">
           <figure>
-            <canvas class="detail-canvas is-square" id="about-portrait" role="img" aria-label="Portrait of Grzegorz Seweryn"></canvas>
+            <div class="detail-media-frame is-square">
+              <img class="detail-media-img is-portrait" src="${esc(PORTRAIT_IMAGE)}" alt="Grzegorz Seweryn — Junior UX Researcher and Product Designer in Kraków" width="768" height="1024" loading="eager" decoding="async">
+              <canvas class="detail-canvas is-square" id="about-portrait" aria-hidden="true"></canvas>
+            </div>
             <div class="scrubber-wrap">
               <div class="scrubber-head">
                 <label class="t-micro" for="about-res">portrait resolution — slide to reveal</label>
@@ -2565,7 +2576,7 @@ function renderAbout(main: HTMLElement): void {
 
 // ROUTE 5: CONTACT (#/contact)
 function renderContact(main: HTMLElement): void {
-  document.title = "contact" + COPY.siteTitleSuffix;
+  document.title = ROUTE_SEO.contact.title;
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">
       <div class="grid">
@@ -2713,6 +2724,45 @@ function renderNotFound(main: HTMLElement): void {
 // History API Router (supports clean URLs + automatic legacy hash /#/... redirects)
 const SITE_ORIGIN = "https://grzegorzseweryn.pl";
 
+const ROUTE_SEO = {
+  home: {
+    title: COPY.homeTitle,
+    description:
+      "Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.",
+    ogType: "website"
+  },
+  work: {
+    title: "UX Research & Design Case Studies — Grzegorz Seweryn",
+    description:
+      "Selected UX research and product design case studies by Grzegorz Seweryn: Kraków Old Town Touristification (N = 446) and PetCare Medication Coordination.",
+    ogType: "website"
+  },
+  krakow: {
+    title: "Kraków Touristification Study — Grzegorz Seweryn",
+    description:
+      "Mixed-methods MA research study by Grzegorz Seweryn (N = 446 residents, 10 interviews) on touristification, housing pressure, and civic UX in Kraków.",
+    ogType: "article"
+  },
+  petcare: {
+    title: "PetCare UX Research & UI Case Study — Grzegorz Seweryn",
+    description:
+      "End-to-end UX research and product design case study by Grzegorz Seweryn: 4 caregiver interviews, 5 usability tests, state architecture, and 14 UI screens.",
+    ogType: "article"
+  },
+  about: {
+    title: "About Grzegorz Seweryn — UX Researcher & Product Designer",
+    description:
+      "Background, research toolkit, and education of Grzegorz Seweryn in Kraków: MA Sociology (Jagiellonian University), BA Graphic Design & UX, and Jira ops.",
+    ogType: "profile"
+  },
+  contact: {
+    title: "Contact Grzegorz Seweryn — UX & Product Design Roles",
+    description:
+      "Contact Grzegorz Seweryn for junior UX Research or Product Design roles in Kraków, Warsaw, or Remote. View LinkedIn, GitHub, or send an inquiry.",
+    ogType: "website"
+  }
+} as const;
+
 interface RouteMatch {
   view: "home" | "work" | "study" | "about" | "contact" | "404";
   param?: string;
@@ -2756,10 +2806,171 @@ function parseRoute(pathname: string): RouteMatch {
   return { view: "404", key: "404:" + clean, canonicalPath: clean };
 }
 
+function buildRouteDescription(route: RouteMatch, isNotFound: boolean): { description: string; ogType: string } {
+  if (isNotFound) {
+    return {
+      description: "The requested page could not be found on grzegorzseweryn.pl.",
+      ogType: "website"
+    };
+  }
+  if (route.view === "work") return ROUTE_SEO.work;
+  if (route.view === "about") return ROUTE_SEO.about;
+  if (route.view === "contact") return ROUTE_SEO.contact;
+  if (route.view === "study") {
+    if (route.param === "krakow-touristification") return ROUTE_SEO.krakow;
+    if (route.param === "petcare") return ROUTE_SEO.petcare;
+    const found = state.projects.find(p => p.id === route.param);
+    if (found) return { description: found.summary, ogType: "article" };
+  }
+  return ROUTE_SEO.home;
+}
+
+function buildRouteJsonLd(route: RouteMatch, canonicalHref: string, description: string): Record<string, unknown> {
+  const personEntity = {
+    "@type": "Person",
+    "@id": `${SITE_ORIGIN}/#person`,
+    name: PORTFOLIO_META.shortName,
+    url: `${SITE_ORIGIN}/`,
+    image: [`${SITE_ORIGIN}/grzegorz-seweryn.jpg`, `${SITE_ORIGIN}/og-linkedin.png`],
+    jobTitle: PORTFOLIO_META.role,
+    description: "Junior UX Researcher and Product Designer based in Kraków, Poland, combining empirical mixed-methods social research with end-to-end interface design and design systems.",
+    email: `mailto:${PORTFOLIO_META.email}`,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Kraków",
+      addressCountry: "PL"
+    },
+    homeLocation: {
+      "@type": "Place",
+      name: "Kraków, Poland"
+    },
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "Jagiellonian University" },
+      { "@type": "CollegeOrUniversity", name: "WSE im. ks. Józefa Tischnera" }
+    ],
+    sameAs: [PORTFOLIO_META.linkedin, PORTFOLIO_META.github],
+    knowsAbout: [
+      "UX Research",
+      "Product Design",
+      "Mixed-Methods Research",
+      "Usability Testing",
+      "Accessibility",
+      "Design Systems",
+      "Information Architecture"
+    ]
+  };
+
+  const websiteEntity = {
+    "@type": "WebSite",
+    "@id": `${SITE_ORIGIN}/#website`,
+    url: `${SITE_ORIGIN}/`,
+    name: "Grzegorz Seweryn — Portfolio",
+    description: ROUTE_SEO.home.description,
+    inLanguage: "en",
+    publisher: { "@id": `${SITE_ORIGIN}/#person` }
+  };
+
+  const graph: Record<string, unknown>[] = [websiteEntity, personEntity];
+
+  if (route.view === "home") {
+    graph.push({
+      "@type": "ProfilePage",
+      "@id": `${SITE_ORIGIN}/#profilepage`,
+      url: `${SITE_ORIGIN}/`,
+      name: document.title,
+      isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+      mainEntity: { "@id": `${SITE_ORIGIN}/#person` }
+    });
+  } else if (route.view === "about") {
+    graph.push(
+      {
+        "@type": "ProfilePage",
+        "@id": `${canonicalHref}#webpage`,
+        url: canonicalHref,
+        name: document.title,
+        description,
+        isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+        mainEntity: { "@id": `${SITE_ORIGIN}/#person` }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "About", item: canonicalHref }
+        ]
+      }
+    );
+  } else if (route.view === "work") {
+    graph.push(
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalHref}#webpage`,
+        url: canonicalHref,
+        name: document.title,
+        description,
+        isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+        about: { "@id": `${SITE_ORIGIN}/#person` }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "Work", item: canonicalHref }
+        ]
+      }
+    );
+  } else if (route.view === "study") {
+    const p = state.projects.find(item => item.id === route.param);
+    graph.push(
+      {
+        "@type": "Article",
+        "@id": `${canonicalHref}#article`,
+        headline: p ? p.title : document.title,
+        description,
+        url: canonicalHref,
+        inLanguage: "en",
+        author: { "@id": `${SITE_ORIGIN}/#person` },
+        publisher: { "@id": `${SITE_ORIGIN}/#person` },
+        mainEntityOfPage: { "@type": "WebPage", "@id": canonicalHref }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "Work", item: `${SITE_ORIGIN}/work` },
+          { "@type": "ListItem", position: 3, name: p ? p.title : (route.param || "Study"), item: canonicalHref }
+        ]
+      }
+    );
+  } else if (route.view === "contact") {
+    graph.push(
+      {
+        "@type": "ContactPage",
+        "@id": `${canonicalHref}#webpage`,
+        url: canonicalHref,
+        name: document.title,
+        description,
+        isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+        mainEntity: { "@id": `${SITE_ORIGIN}/#person` }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "Contact", item: canonicalHref }
+        ]
+      }
+    );
+  }
+
+  return { "@context": "https://schema.org", "@graph": graph };
+}
+
 function syncHeadMeta(route: RouteMatch): void {
   const isMissingStudy = route.view === "study" && !state.projects.some(p => p.id === route.param);
   const isNotFound = route.view === "404" || isMissingStudy;
   const canonicalHref = SITE_ORIGIN + route.canonicalPath;
+  const { description, ogType } = buildRouteDescription(route, isNotFound);
 
   let linkEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (isNotFound) {
@@ -2777,9 +2988,18 @@ function syncHeadMeta(route: RouteMatch): void {
     const el = document.querySelector<HTMLMetaElement>(selector);
     if (el) el.content = content;
   };
+  setMeta('meta[name="description"]', description);
   setMeta('meta[property="og:url"]', canonicalHref);
+  setMeta('meta[property="og:type"]', ogType);
   setMeta('meta[property="og:title"]', document.title);
+  setMeta('meta[property="og:description"]', description);
   setMeta('meta[name="twitter:title"]', document.title);
+  setMeta('meta[name="twitter:description"]', description);
+
+  const ldEl = document.getElementById("structured-data");
+  if (ldEl && !isNotFound) {
+    ldEl.textContent = JSON.stringify(buildRouteJsonLd(route, canonicalHref, description));
+  }
 
   let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
   if (isNotFound) {

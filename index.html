@@ -23,31 +23,73 @@
   <meta name="twitter:title" content="Grzegorz Seweryn — Junior UX Researcher &amp; Product Designer">
   <meta name="twitter:description" content="Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków. Empirical mixed-methods research, interface design, and motion craft.">
   <meta name="twitter:image" content="https://grzegorzseweryn.pl/og-linkedin.png">
-  <script type="application/ld+json">
+  <script type="application/ld+json" id="structured-data">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Grzegorz Seweryn",
-    "url": "https://grzegorzseweryn.pl/",
-    "image": "https://grzegorzseweryn.pl/og-linkedin.png",
-    "jobTitle": "Junior UX Researcher & Product Designer",
-    "email": "mailto:grzegorz.seweryn99@gmail.com",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Kraków",
-      "addressCountry": "PL"
-    },
-    "sameAs": [
-      "https://www.linkedin.com/in/grzegorz-seweryn-29237a246/",
-      "https://github.com/gregseweryn"
-    ],
-    "knowsAbout": [
-      "UX Research",
-      "Product Design",
-      "Mixed-Methods Research",
-      "Usability Testing",
-      "Accessibility",
-      "Design Systems"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://grzegorzseweryn.pl/#website",
+        "url": "https://grzegorzseweryn.pl/",
+        "name": "Grzegorz Seweryn — Portfolio",
+        "description": "Portfolio of Grzegorz Seweryn, Junior UX Researcher & Product Designer in Kraków.",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://grzegorzseweryn.pl/#person" }
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": "https://grzegorzseweryn.pl/#profilepage",
+        "url": "https://grzegorzseweryn.pl/",
+        "name": "Grzegorz Seweryn — Junior UX Researcher & Product Designer",
+        "isPartOf": { "@id": "https://grzegorzseweryn.pl/#website" },
+        "mainEntity": { "@id": "https://grzegorzseweryn.pl/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://grzegorzseweryn.pl/#person",
+        "name": "Grzegorz Seweryn",
+        "url": "https://grzegorzseweryn.pl/",
+        "mainEntityOfPage": { "@id": "https://grzegorzseweryn.pl/#profilepage" },
+        "image": [
+          "https://grzegorzseweryn.pl/grzegorz-seweryn.jpg",
+          "https://grzegorzseweryn.pl/og-linkedin.png"
+        ],
+        "jobTitle": "Junior UX Researcher & Product Designer",
+        "description": "Junior UX Researcher and Product Designer based in Kraków, Poland, combining empirical mixed-methods social research with end-to-end interface design and design systems.",
+        "email": "mailto:grzegorz.seweryn99@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kraków",
+          "addressCountry": "PL"
+        },
+        "homeLocation": {
+          "@type": "Place",
+          "name": "Kraków, Poland"
+        },
+        "alumniOf": [
+          {
+            "@type": "CollegeOrUniversity",
+            "name": "Jagiellonian University"
+          },
+          {
+            "@type": "CollegeOrUniversity",
+            "name": "WSE im. ks. Józefa Tischnera"
+          }
+        ],
+        "sameAs": [
+          "https://www.linkedin.com/in/gseweryn/",
+          "https://github.com/gregseweryn"
+        ],
+        "knowsAbout": [
+          "UX Research",
+          "Product Design",
+          "Mixed-Methods Research",
+          "Usability Testing",
+          "Accessibility",
+          "Design Systems",
+          "Information Architecture"
+        ]
+      }
     ]
   }
   </script>

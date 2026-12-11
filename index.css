@@ -917,6 +917,10 @@ html.motion-on .hero-enter {
   grid-column: 1 / 4;
 }
 
+.hero-address-line {
+  display: block;
+}
+
 .hero-top-date {
   grid-column: 4 / 5;
   justify-self: end;
@@ -1380,6 +1384,7 @@ html.motion-on .hero-caption-btn:active {
 }
 
 .project-media-frame {
+  position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
   border: 1px solid var(--ink);
@@ -1387,7 +1392,20 @@ html.motion-on .hero-caption-btn:active {
   background-color: var(--ink);
 }
 
+.project-media-frame.is-petcare {
+  background-color: #EDE8DF;
+}
+
+.project-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .project-media-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -1892,6 +1910,34 @@ mark {
 }
 
 /* Project detail & About portrait scrubber */
+.detail-media-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  background-color: var(--ink);
+}
+
+.detail-media-frame.is-square {
+  aspect-ratio: 1 / 1;
+}
+
+.detail-media-frame.is-petcare {
+  background-color: #EDE8DF;
+}
+
+.detail-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-media-img.is-portrait {
+  object-position: center 88%;
+}
+
 .detail-canvas {
   display: block;
   width: 100%;
@@ -1902,6 +1948,14 @@ mark {
 
 .detail-canvas.is-square {
   aspect-ratio: 1 / 1;
+}
+
+.detail-media-frame .detail-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .scrubber-wrap {
