@@ -1765,7 +1765,7 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                     <button type="button" class="seg-switch-btn t-micro" id="ds-light-btn" data-seg="light" aria-pressed="true">light polarity</button>
                     <button type="button" class="seg-switch-btn t-micro" id="ds-dark-btn" data-seg="dark" aria-pressed="false">dark polarity</button>
                   </div>
-                  <a class="btn-primary btn-sm t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer"><span>open app showcase ↗</span></a>
+                  <a class="btn-primary btn-sm t-micro" href="/petcare/design-system" target="_blank" rel="noopener noreferrer"><span>open app showcase ↗</span></a>
                 </div>
               </div>
 
@@ -2431,8 +2431,8 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
                   <p class="t-lead" style="margin-top:4px;">Test every state in the browser prototype or inspect all 14 Figma screens.</p>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                  <a class="btn-primary t-small" href="/petcare/prototype.html" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
-                  <a class="chip-toggle t-micro" href="/petcare/design-system.html" target="_blank" rel="noopener noreferrer">design system board ↗</a>
+                  <a class="btn-primary t-small" href="/petcare/prototype" target="_blank" rel="noopener noreferrer"><span>open prototype ↗</span></a>
+                  <a class="chip-toggle t-micro" href="/petcare/design-system" target="_blank" rel="noopener noreferrer">design system board ↗</a>
                   <a class="chip-toggle t-micro" href="${esc(p.secondaryUrl || "#")}" target="_blank" rel="noopener noreferrer">inspect in figma ↗</a>
                   ${p.researchBoardUrl ? `<a class="chip-toggle t-micro" href="${esc(p.researchBoardUrl)}" target="_blank" rel="noopener noreferrer">figjam research ↗</a>` : ""}
                 </div>

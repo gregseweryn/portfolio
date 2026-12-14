@@ -247,7 +247,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and designed the final UI [Warm Editorial Light & Dark] with a live browser prototype.",
     outcome: "Turned empirical friction into 14 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
     limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on the final UI.",
-    url: "/petcare/prototype.html",
+    url: "/petcare/prototype",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb/PetCare?node-id=269-4528",
     secondaryLabel: "inspect in figma ↗",
     researchBoardUrl: "https://www.figma.com/board/J4DQBh1Y1qsfWurfPOn6MR/Research-for-PetCare-App?node-id=0-1&t=Dn7f7aNNtw3TEdZB-1",

@@ -348,7 +348,7 @@ const ROUTES = [
             <p>Delivered 14 screens, verified 5.07:1 minimum WCAG AA contrast and 48 × 48 px touch targets, resolved all severity 3–4 Round 1 defects (U-01..U-04), and built an interactive browser prototype covering onboarding, reporting, observations, offline recovery, and 7-day vet summary.</p>
             <h2>04. Methodological Limits</h2>
             <p>Discovery (N = 4) and low-fi testing (N = 5) relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend.</p>
-            <p><a href="/petcare/prototype.html">Open interactive prototype</a> · <a href="/petcare/design-system.html">Open Design System board</a> · <a href="/work">All studies</a></p>
+            <p><a href="/petcare/prototype">Open interactive prototype</a> · <a href="/petcare/design-system">Open Design System board</a> · <a href="/work">All studies</a></p>
           </div>
         </div>
       </section>`

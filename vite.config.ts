@@ -167,13 +167,35 @@ function aisSyncStaticAndImportmapPlugin(table: ImportmapTable): Plugin {
   };
 }
 
+function cleanPetcareUrlsPlugin(): Plugin {
+  const rewrite = (req: { url?: string }) => {
+    if (req.url === '/petcare/prototype') req.url = '/petcare/prototype.html';
+    else if (req.url === '/petcare/design-system') req.url = '/petcare/design-system.html';
+  };
+  return {
+    name: 'clean-petcare-urls',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewrite(req);
+        next();
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewrite(req);
+        next();
+      });
+    },
+  };
+}
+
 const htmlInputs = discoverHtmlInputs(rootDir);
 const importmapTable = parseImportmaps(htmlInputs);
 
 export default defineConfig({
   appType: 'spa',
   base: '/',
-  plugins: [aisSyncStaticAndImportmapPlugin(importmapTable)],
+  plugins: [aisSyncStaticAndImportmapPlugin(importmapTable), cleanPetcareUrlsPlugin()],
   optimizeDeps: {
     noDiscovery: true,
     include: [],
