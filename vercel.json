@@ -5,6 +5,24 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/_gs/m.js",
+      "destination": "https://grzegorzseweryn.pl/_vercel/insights/script.js"
+    },
+    {
+      "source": "/_gs/v",
+      "destination": "https://grzegorzseweryn.pl/_vercel/insights/view"
+    },
+    {
+      "source": "/_gs/e",
+      "destination": "https://grzegorzseweryn.pl/_vercel/insights/event"
+    },
+    {
+      "source": "/_gs/s",
+      "destination": "https://grzegorzseweryn.pl/_vercel/insights/session"
+    }
+  ],
   "redirects": [
     {
       "source": "/:path(.*)",

@@ -3078,7 +3078,14 @@ function navigateTo(rawPath: string): void {
 function init(): void {
   const host = window.location.hostname;
   if (import.meta.env.PROD && host !== "localhost" && host !== "127.0.0.1") {
-    injectAnalytics({ mode: "production", framework: "vite" });
+    injectAnalytics({
+      mode: "production",
+      framework: "vite",
+      scriptSrc: "/_gs/m.js",
+      viewEndpoint: "/_gs/v",
+      eventEndpoint: "/_gs/e",
+      sessionEndpoint: "/_gs/s"
+    });
   }
 
   initChrome();
