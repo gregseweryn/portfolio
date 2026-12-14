@@ -229,21 +229,21 @@ const ROUTES = [
           <div class="hero-top-date t-micro tnum">open to first ux role, 2026</div>
         </div>
         <div class="hero-split-wrap t-lead">
-          <p>Junior UX researcher and product designer with formal training in visual design (BA Graphic Design &amp; UX, WSE im. ks. Józefa Tischnera) and social research at Jagiellonian University (MA Sociology &amp; Data Analysis), combining empirical methods with clear interface design and design systems.</p>
+          <p>Junior UX researcher and product designer trained in frontline support &amp; Jira bug triage (Lunching, Alior Bank, Warta) and paired with formal degrees in Graphic Design &amp; UX (BA, WSE im. ks. Józefa Tischnera) and Sociology &amp; Data Analysis (MA, Jagiellonian University).</p>
         </div>
       </section>
       <section class="sec" id="featured-work" data-surface="paper">
         <div class="grid">
           <div class="col-full">
-            <h2 class="t-h2">Two focused studies: empirical urban research and shared pet-care product design.</h2>
+            <h2 class="t-h2">Two studies: public-service and mobility research in Kraków, and medication UX in PetCare.</h2>
             <ul>
               <li>
-                <h3><a href="/work/krakow-touristification">Kraków Touristification [Who Pays for a Tourist City] — Jagiellonian University MA Thesis (2026)</a></h3>
-                <p>Convergent mixed-methods study of tourism growth across Old Town, Kazimierz, and Podgórze: N = 446 survey responses and 10 in-depth interviews analysed in SPSS, Excel, and reflexive thematic analysis.</p>
+                <h3><a href="/work/krakow-touristification">Kraków Touristification [Who Pays for a Tourist City] — Urban Services &amp; Stakeholder Research (2026)</a></h3>
+                <p>Mixed-methods study of stakeholder conflict, user segmentation, and spatial and service friction across Old Town, Kazimierz, and Podgórze (N = 446 residents, 10 interviews), translated into public-service and mobility priorities.</p>
               </li>
               <li>
                 <h3><a href="/work/petcare">PetCare [Shared Pet-Care Record] — End-to-End UX Research &amp; Product Design (2026)</a></h3>
-                <p>End-to-end UX research and product design project for households managing pet medication together, moving from 4 discovery interviews and 5 moderated usability tests into an explicit 8-dimension state architecture, 14 UI screens, and a clickable HTML prototype.</p>
+                <p>End-to-end UX research and product design project for households managing pet medication together, moving from 4 discovery interviews and 5 moderated usability tests (4/4 severity 3–4 issues fixed) into an 8-dimension state architecture, 14 UI screens, and a clickable HTML prototype.</p>
               </li>
             </ul>
             <p><a href="/work">View all studies</a> · <a href="/about">Experience, tools &amp; education</a> · <a href="/contact">Get in touch</a></p>
@@ -266,8 +266,8 @@ const ROUTES = [
       <section class="sec" id="about" data-surface="sodium">
         <div class="grid">
           <div class="col-full">
-            <h2 class="t-h2">My favourite moment in a project is when research makes it clear what is worth changing.</h2>
-            <p>Educated in Graphic Design &amp; UX (BA, WSE im. ks. Józefa Tischnera) and Sociology &amp; Data Analysis (MA, Jagiellonian University), plus frontline customer support and Jira bug triage experience at Lunching, Alior Bank, and Warta in Kraków.</p>
+            <h2 class="t-h2">Before running formal UX studies, I watched real customers get stuck in banking, insurance, and SaaS interfaces every day.</h2>
+            <p>Working on frontline support and operations at Lunching, Alior Bank, and Warta showed me where unclear flows stall customers and drive up support costs, and how to document and track fixes with developers in Jira. Paired with Graphic Design &amp; UX (BA, WSE) and Sociology &amp; Data Analysis (MA, Jagiellonian University).</p>
           </div>
         </div>
       </section>`
@@ -278,7 +278,7 @@ const ROUTES = [
     ogType: "website",
     title: "UX Research & Design Case Studies — Grzegorz Seweryn",
     description:
-      "Selected UX research and product design case studies by Grzegorz Seweryn: Kraków Old Town Touristification (N = 446) and PetCare Medication Coordination.",
+      "Selected UX research and product design case studies by Grzegorz Seweryn: Kraków Urban Services & Stakeholder Research (N = 446) and PetCare Medication Coordination.",
     body: `
       <section class="sub-sec" data-surface="sodium">
         <div class="grid">
@@ -287,11 +287,11 @@ const ROUTES = [
             <p class="t-lead">Research and design by Grzegorz Seweryn, with methodology and limits included.</p>
             <article>
               <h2><a href="/work/krakow-touristification">Kraków Touristification [Who Pays for a Tourist City]</a></h2>
-              <p>Jagiellonian University — MA Thesis (Research Only, 2026). Convergent mixed-methods study across Old Town, Kazimierz, and Podgórze: N = 446 verified residents, 10 in-depth interviews, SPSS statistical modelling (R² = 0.80), and 11 qualitative themes.</p>
+              <p>Urban Services &amp; Stakeholder Research, Kraków (2026). Mixed-methods study across Old Town, Kazimierz, and Podgórze: N = 446 verified residents, 10 in-depth interviews, 2 resident segments (R² = 0.80), and 4 public-service and mobility recommendations.</p>
             </article>
             <article>
               <h2><a href="/work/petcare">PetCare [Shared Pet-Care Record]</a></h2>
-              <p>End-to-End UX Research &amp; Product Design Case Study (2026). 4 caregiver discovery interviews (E01–E08), 5 moderated think-aloud usability tests (26/35 unassisted), 8-dimension state architecture, Warm Editorial design system, 14 UI screens, and live browser prototype.</p>
+              <p>End-to-End UX Research &amp; Product Design Case Study (2026). 4 caregiver discovery interviews (E01–E08), 5 moderated think-aloud usability tests (26/35 unassisted, 4/4 sev 3–4 defects resolved), 8-dimension state architecture, Warm Editorial design system, 14 UI screens, and live browser prototype.</p>
             </article>
           </div>
         </div>
@@ -301,25 +301,25 @@ const ROUTES = [
     outFile: "work/krakow-touristification/index.html",
     canonicalPath: "/work/krakow-touristification",
     ogType: "article",
-    articleHeadline: "Kraków Touristification — Mixed-Methods MA Study",
+    articleHeadline: "Kraków Touristification — Urban Services & Stakeholder Research",
     breadcrumbLabel: "Kraków Touristification",
     title: "Kraków Touristification Study — Grzegorz Seweryn",
     description:
-      "Mixed-methods MA research study by Grzegorz Seweryn (N = 446 residents, 10 interviews) on touristification, housing pressure, and civic UX in Kraków.",
+      "Mixed-methods stakeholder and spatial friction study in Kraków (N = 446 residents, 10 interviews), translating user segments into public-service and mobility recommendations.",
     body: `
       <section class="sub-sec" data-surface="paper">
         <div class="grid">
           <div class="col-full">
             <h1 class="t-h1">Kraków Touristification [Who Pays for a Tourist City]</h1>
-            <p class="t-lead">Convergent mixed-methods MA thesis at Jagiellonian University (2026) by Grzegorz Seweryn: N = 446 verified central-district residents and 10 in-depth interviews across Old Town, Kazimierz, and Podgórze.</p>
+            <p class="t-lead">Mixed-methods study of stakeholder conflict, user segmentation, and spatial and service friction across Old Town, Kazimierz, and Podgórze (N = 446 verified residents, 10 interviews), translated into public-service and mobility priorities.</p>
             <h2>01. Challenge</h2>
-            <p>In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, yet the last rigorous resident perception survey predated COVID-19.</p>
+            <p>In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, while municipal planning still relied on pre-COVID data.</p>
             <h2>02. Solution &amp; Methodology</h2>
-            <p>Parallel quantitative questionnaire (N = 446 residents) alongside 10 qualitative interviews (45–70 min each) analysed via SPSS, K-means clustering, OLS and logistic regression, and reflexive thematic analysis (11 coded themes) before joint synthesis.</p>
+            <p>Ran a convergent mixed-methods study pairing a survey of 446 central-district residents with 10 in-depth interviews (45–70 min). Used SPSS regressions (R² = 0.80) and K-means clustering to separate city-wide structural pressures from district-specific friction, then translated findings into resident segments and public-service recommendations.</p>
             <h2>03. Outcome</h2>
-            <p>88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed property ownership—not length of residence—anchors residents (OR = 0.44), and 9 of 10 interviewees demanded short-term rental regulation unprompted.</p>
+            <p>88.1% cited higher rents, 76.8% higher everyday prices, 65.7% lost local shops, and 57.6% harder daily movement, while only 8.5% trusted municipal management. Segmentation split respondents into In Conflict (57.3%) and Reconciled (42.7%), showing home ownership anchors residents (OR = 0.44) while renters absorb displacement, and 9 of 10 interviewees requested short-term rental regulation unprompted.</p>
             <h2>04. Methodological Limits</h2>
-            <p>Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.</p>
+            <p>Recruitment via local neighbourhood Facebook groups forms an opportunity sample, so significance tests serve as heuristic guides. The cross-sectional design maps current district gradients and stakeholder priorities rather than longitudinal causality.</p>
             <p><a href="/work">← All studies</a> · <a href="/work/petcare">Next study: PetCare →</a></p>
           </div>
         </div>
@@ -333,21 +333,21 @@ const ROUTES = [
     breadcrumbLabel: "PetCare",
     title: "PetCare UX Research & UI Case Study — Grzegorz Seweryn",
     description:
-      "End-to-end UX research and product design case study by Grzegorz Seweryn: 4 caregiver interviews, 5 usability tests, state architecture, and 14 UI screens.",
+      "End-to-end UX research and product design case study by Grzegorz Seweryn: 4 caregiver interviews, 5 usability tests (4/4 sev 3-4 fixes), rejected UI flows, and 14 screens.",
     body: `
       <section class="sub-sec" data-surface="paper">
         <div class="grid">
           <div class="col-full">
             <h1 class="t-h1">PetCare [Shared Pet-Care Record]</h1>
-            <p class="t-lead">End-to-end UX research and product design case study by Grzegorz Seweryn (2026): 4 caregiver discovery interviews, 8-dimension state architecture, 5 moderated usability tests (26/35 unassisted), 14 UI screens, and a clickable HTML prototype.</p>
+            <p class="t-lead">5 moderated think-aloud tests (26/35 unassisted) exposed 1 critical medication-safety error (U-01) and 3 major flow blockers before final UI design across 14 screens and a clickable HTML prototype.</p>
             <h2>01. Challenge</h2>
             <p>Across 4 caregiver IDIs (Marta, Paweł, Karolina, Aneta), morning uncertainty—empty blister, silent chat, fear of double-dosing—was the hardest coordination failure without treating an unlogged slot as an automatic missed dose.</p>
             <h2>02. Solution &amp; Methodology</h2>
             <p>Mapped an E01–E08 evidence chain into an 8-dimension state architecture separating Plan, Report, Observation, Freshness, and Append-Only Amendment, validated in 5 think-aloud usability tests (fixing critical severity-4 defect U-01), and designed in Instrument Serif + Plus Jakarta Sans Light and Dark polarity.</p>
-            <h2>03. Outcome</h2>
-            <p>Delivered 14 screens, verified 5.07:1 minimum WCAG AA contrast and 48 × 48 px touch targets, resolved all severity 3–4 Round 1 defects (U-01..U-04), and built an interactive browser prototype covering onboarding, reporting, observations, offline recovery, and 7-day vet summary.</p>
+            <h2>03. Outcome &amp; Rejected Variants</h2>
+            <p>Resolved all 4 severity 3–4 Round 1 defects (split mixed observation timestamps from dose-given status in U-01, replaced save jargon and low-contrast offline bars in U-03/U-04, and fixed dead-end detail back routes in U-02), verified 5.07:1 minimum WCAG AA contrast, and built a clickable prototype.</p>
             <h2>04. Methodological Limits</h2>
-            <p>Discovery (N = 4) and low-fi testing (N = 5) relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend.</p>
+            <p>Discovery (N = 4) and Round 1 low-fi testing (n = 5) relied on a small volunteer sample in single moderated lab sessions, with no longitudinal testing under real domestic stress (morning rush, post-op fatigue, or multi-phone sync conflicts). Shared sync in the HTML prototype is simulated locally, and the final 14-screen UI awaits Round 2 testing.</p>
             <p><a href="/petcare/prototype">Open interactive prototype</a> · <a href="/petcare/design-system">Open Design System board</a> · <a href="/work">All studies</a></p>
           </div>
         </div>
@@ -359,7 +359,7 @@ const ROUTES = [
     ogType: "profile",
     title: "About Grzegorz Seweryn — UX Researcher & Product Designer",
     description:
-      "Background, research toolkit, and education of Grzegorz Seweryn in Kraków: MA Sociology (Jagiellonian University), BA Graphic Design & UX, and Jira ops.",
+      "Background of Grzegorz Seweryn in Kraków: frontline customer support and Jira bug triage (Lunching, Alior Bank, Warta), paired with MA Sociology and BA Graphic Design & UX.",
     body: `
       <section class="sub-sec" data-surface="paper">
         <div class="grid">
@@ -369,11 +369,12 @@ const ROUTES = [
           <div class="col-7-12">
             <h1 class="t-h1">Grzegorz Seweryn</h1>
             <p class="t-lead">Junior UX Researcher &amp; Product Designer, Kraków, Poland</p>
-            <p>I am Grzegorz, based in Kraków, looking for my first role in UX Research or Product Design. I combine a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera with an MA in Sociology (Data Analysis &amp; Social Research) at Jagiellonian University.</p>
+            <p>I am Grzegorz, based in Kraków, looking for my first role in UX Research or Product Design. Before moving into dedicated UX case studies, I worked on the frontline of commercial products at Lunching, Alior Bank, and Warta, observing where real users stall and generate support costs, reproducing UI bugs in Jira, and tracking fixes with developers.</p>
+            <p>My formal education pairs that operational view with interface craft and research rigour: a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera and an MA in Sociology (Data Analysis &amp; Social Research) at Jagiellonian University.</p>
             <h2>Experience [Frontline &amp; Ops]</h2>
             <ul>
-              <li><strong>Lunching — Customer Support:</strong> Frontline user support &amp; product bug triage (Jira), diagnosing recurring interface issues in Kraków.</li>
-              <li><strong>Alior Bank — Customer Support:</strong> Retail banking client support helping customers navigate digital procedures and identity requests.</li>
+              <li><strong>Lunching — Customer Support:</strong> Frontline user support &amp; Jira bug triage, reproducing recurring SaaS UI issues and tracking fixes with developers.</li>
+              <li><strong>Alior Bank — Customer Support:</strong> Retail banking client support guiding customers through digital procedures and identity steps where unclear flows caused drop-offs.</li>
               <li><strong>Warta — Insurance Data Operations:</strong> Policy data processing, accuracy verification, and administrative edge-case resolution.</li>
             </ul>
             <h2>Education</h2>

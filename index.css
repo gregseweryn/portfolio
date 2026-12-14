@@ -2831,3 +2831,150 @@ html.motion-on .ds-swatch-chip {
     transition: opacity 120ms var(--ease-out) !important;
   }
 }
+
+/* PetCare Top Outcomes Banner & Rejected vs Final Comparison */
+.case-outcomes-banner {
+  margin-top: var(--s5);
+  border: 2px solid var(--ink);
+  background-color: var(--sodium);
+  color: var(--ink);
+  padding: 20px;
+}
+
+.case-outcomes-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+}
+
+.case-outcome-card {
+  border: 1.5px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rejected-grid {
+  margin-top: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.rejected-card {
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.rejected-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.rejected-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 767px) {
+  .rejected-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rejected-pane {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rejected-pane.is-rejected {
+  border: 1.5px dashed var(--ink);
+  background-color: #FAF8F5;
+}
+
+.rejected-pane.is-final {
+  border: 1.5px solid var(--ink);
+  background-color: #F7F5F0;
+}
+
+.rejected-pane-tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid var(--ink);
+  font-weight: 600;
+}
+
+.rejected-pane.is-rejected .rejected-pane-tag {
+  background-color: #FCE7F3;
+  color: var(--ink);
+}
+
+.rejected-pane.is-final .rejected-pane-tag {
+  background-color: var(--sodium);
+  color: var(--ink);
+}
+
+.petcare-mini-ui {
+  font-family: "Plus Jakarta Sans", "Inter Tight", sans-serif;
+  border: 1.5px solid #181715;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  color: #181715;
+}
+
+.petcare-mini-ui.is-rejected {
+  background-color: #F4F2EE;
+}
+
+.petcare-mini-ui.is-final {
+  background-color: #FFFFFF;
+}
+
+.petcare-mini-pill {
+  justify-self: start;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 3px 8px;
+  border: 1px solid #181715;
+}
+
+.petcare-mini-pill.is-rejected {
+  background-color: #E5E7EB;
+  color: #1F2937;
+}
+
+.petcare-mini-pill.is-final {
+  background-color: #EAF0EB;
+  color: #181715;
+}
+
+.petcare-mini-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.petcare-mini-body {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0;
+  color: #2B2926;
+}

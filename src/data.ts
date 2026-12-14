@@ -218,17 +218,17 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: "krakow-touristification",
     title: "Kraków Touristification [Who Pays for a Tourist City]",
-    client: "Jagiellonian University — MA Thesis (Research Only)",
+    client: "Urban Services & Stakeholder Research, Kraków",
     year: "2026",
     discipline: "research",
-    role: "Sole Researcher: Design, Fieldwork, Quantitative & Qualitative Analysis",
-    tools: "Convergent Mixed Methods, SPSS, Excel, Reflexive Thematic Analysis",
-    proofMetrics: ["N = 446 survey", "10 IDIs", "11 themes", "R² = 0.80"],
-    summary: "Convergent mixed-methods study of tourism growth across Old Town, Kazimierz, and Podgórze: 446 survey responses and 10 in-depth interviews.",
-    challenge: "In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, yet the last rigorous resident perception survey predated COVID-19. Permanent residents living inside the transformation had no recent empirical voice.",
-    solution: "Designed and ran a parallel quantitative questionnaire (N = 446 verified central-district residents) alongside 10 qualitative in-depth interviews (45–70 min each) analysed independently via SPSS, K-means clustering, logistic regression, and reflexive thematic analysis (11 coded rows: 7 deductive [6 hypertrophy themes + policy sub-theme T6a], 4 inductive) before joint synthesis.",
-    outcome: "Consensus centred on economic costs rather than noise: 88.1% agreed tourism raises rents, 76.8% cited higher everyday prices, and 65.7% noted retail displacement, while only 8.5% trusted municipal management. Joint synthesis revealed a crucial divergence: property ownership [not length of residence] anchors residents most firmly, and 9 of 10 interviewees demanded short-term rental regulation unprompted.",
-    limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample; significance tests are interpreted heuristically, and the cross-sectional design captures empirical district gradients rather than longitudinal causality.",
+    role: "Sole Researcher: Study Design, Fieldwork, SPSS & Qualitative Synthesis [Jagiellonian University MA Project]",
+    tools: "Mixed-Methods Survey [N = 446], 10 IDIs, K-Means Segmentation, SPSS, Thematic Coding",
+    proofMetrics: ["N = 446 residents", "10 IDIs", "2 user segments", "R² = 0.80"],
+    summary: "Mixed-methods study of stakeholder conflict, user segmentation, and spatial and service friction across Old Town, Kazimierz, and Podgórze (N = 446 residents, 10 interviews), translated into public-service and mobility priorities.",
+    challenge: "In 2024 Kraków welcomed 14.7 million visitors and short-term rentals reached ~42% of District I housing stock, while municipal planning still relied on pre-COVID data. Permanent residents lacked current empirical evidence to prioritize housing, daily mobility, and street-level service interventions.",
+    solution: "Ran a convergent mixed-methods study pairing a survey of 446 verified central-district residents with 10 in-depth interviews (45–70 min each). Used SPSS regressions (R² = 0.80) and K-means clustering to separate city-wide structural pressures from district-specific friction, then synthesized interview transcripts into resident segments and actionable public-service recommendations.",
+    outcome: "Residents converged on economic costs over noise: 88.1% cited higher rents, 76.8% higher everyday prices, 65.7% lost local shops, and 57.6% harder daily movement, while only 8.5% trusted municipal management. Segmentation split respondents into In Conflict (57.3%, 27.1% considering leaving) and Reconciled (42.7%, 1.6%), showing that home ownership anchors residents (OR = 0.44) while renters absorb displacement, and 9 of 10 interviewees requested short-term rental regulation unprompted.",
+    limits: "Recruitment via local neighbourhood Facebook groups forms an opportunity sample, so significance tests serve as heuristic guides. The cross-sectional design maps current district gradients and stakeholder priorities rather than longitudinal causality.",
     image: krakowCoverImg,
     accentPal: ["#D873B3", "#2370E8", "#0A0A0A", "#FFFFFF"],
     featured: true
@@ -241,12 +241,12 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     discipline: "design",
     role: "Sole Researcher & Product Designer [Discovery IDI, Usability Testing, IA, Warm Editorial UI]",
     tools: "4 IDIs, 5 Usability Tests, State Architecture, Figma, Interactive HTML/JS Prototype",
-    proofMetrics: ["4 IDIs", "5 usability tests [26/35]", "14 UI screens", "live prototype"],
+    proofMetrics: ["4 IDIs", "5 usability tests [26/35]", "4/4 sev 3-4 fixed", "14 UI screens"],
     summary: "An end-to-end UX research and product design project for households managing pet medication together, moving from 4 discovery interviews and 5 moderated usability tests into an explicit state architecture and Warm Editorial design system.",
     challenge: "When several people medicate a pet, a simple reminder answers only half the question. Across 4 caregiver IDIs, the hardest moment was morning uncertainty [empty blister, silent WhatsApp, fear of double-dosing] without treating an unlogged entry as an automatic missed dose.",
     solution: "Ran 4 discovery interviews [E01–E08 evidence chain], designed an 8-dimension state architecture [Plan vs Report vs Observation vs Freshness vs Append-Only Amendment], validated low-fi flows in 5 think-aloud sessions [26/35 unassisted, fixing critical U-01 status confusion], and designed the final UI [Warm Editorial Light & Dark] with a live browser prototype.",
-    outcome: "Turned empirical friction into 14 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, resolved all severity 3–4 Round 1 defects [U-01..U-04], and shipped a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
-    limits: "Discovery [N=4] and low-fi testing [N=5] relied on a small volunteer sample; shared sync and acknowledgements in the HTML prototype are simulated locally without a live backend or a second round of participant testing on the final UI.",
+    outcome: "Resolved all 4 critical and major Round 1 defects [U-01..U-04] before shipping 14 screens [Instrument Serif + Plus Jakarta Sans], a documented Warm Editorial Design System board, and a clickable 10-view browser prototype covering onboarding, reporting, observations, offline recovery, and vet summary.",
+    limits: "Discovery [N = 4] and Round 1 low-fi testing [n = 5] relied on a small volunteer sample in single moderated lab sessions. We have not run longitudinal testing under real domestic stress [morning rush, multi-day post-op fatigue, or concurrent multi-phone sync]. Shared sync in the HTML prototype is simulated locally without a live backend, and the final 14-screen UI awaits a second round of participant testing.",
     url: "/petcare/prototype",
     secondaryUrl: "https://www.figma.com/design/AIuCtCLcsTiQYPGS9C81sb/PetCare?node-id=269-4528",
     secondaryLabel: "inspect in figma ↗",
@@ -263,11 +263,11 @@ export const PROCESS_STAGES: ProcessStage[] = [
     id: "p1",
     num: "01",
     title: "understand the problem first",
-    subtitle: "research, framing & empirical patterns",
+    subtitle: "research, segmentation & friction patterns",
     duration: "stage 01: discovery",
     items: [
-      { step: "01.1", title: "in-depth interviews & surveys", detail: "listening for recurring friction before jumping to UI assumptions", discipline: "research", projectId: "krakow-touristification" },
-      { step: "01.2", title: "mixed-methods synthesis", detail: "combining N=446 survey gradients with 10 qualitative interviews", discipline: "research", projectId: "krakow-touristification" }
+      { step: "01.1", title: "stakeholder interviews & surveys", detail: "isolating where users lose time, trust, or access before drawing screens", discipline: "research", projectId: "krakow-touristification" },
+      { step: "01.2", title: "segmentation & mixed-methods synthesis", detail: "pairing N=446 quantitative clusters with 10 qualitative interviews", discipline: "research", projectId: "krakow-touristification" }
     ]
   },
   {
@@ -288,7 +288,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     subtitle: "measurement, testing & honest limits",
     duration: "stage 03: validation",
     items: [
-      { step: "03.1", title: "empirical sample & scope limits", detail: "stating opportunity-sample boundaries and heuristic limits openly", discipline: "research", projectId: "krakow-touristification" },
+      { step: "03.1", title: "sample boundaries & heuristic scope", detail: "stating opportunity-sample boundaries and cross-sectional limits openly", discipline: "research", projectId: "krakow-touristification" },
       { step: "03.2", title: "transparent caveats & next tests", detail: "separating participant evidence from interpretation and stating limits openly", discipline: "design", projectId: "petcare" }
     ]
   }
@@ -297,18 +297,18 @@ export const PROCESS_STAGES: ProcessStage[] = [
 export const WORK_EXPERIENCE: WorkExperienceItem[] = [
   {
     period: "Lunching — Customer Support",
-    role: "Frontline user support & product bug triage [Jira]",
-    place: "kraków: daily contact with end-user friction, diagnosing recurring interface issues and escalating structured bug reports directly to the product team"
+    role: "Frontline user support & Jira bug triage",
+    place: "kraków: handled live SaaS user friction, reproduced recurring UI bugs, and escalated structured Jira tickets directly through engineering fixes"
   },
   {
     period: "Alior Bank — Customer Support",
     role: "Retail banking client support",
-    place: "kraków: helping customers navigate digital service procedures, resolving account confusion and verifying identity requests"
+    place: "kraków: guided customers through digital banking and identity procedures where unclear flows caused drop-offs and support calls"
   },
   {
     period: "Warta — Insurance Data Operations",
     role: "Policy data processing & quality control",
-    place: "kraków: structured insurance records handling, accuracy verification and administrative edge-case resolution"
+    place: "kraków: audited structured insurance records, caught data discrepancies, and resolved administrative edge cases"
   }
 ];
 
@@ -400,17 +400,17 @@ export const COPY = {
   heroDate: "open to first ux role, 2026",
   heroSplit: [
     { left: "", right: "junior ux researcher and product designer" },
-    { left: "with formal training in visual design", right: "and social research at jagiellonian university" },
+    { left: "trained in frontline support & jira triage", right: "at lunching, alior bank, and warta" },
     { left: "GRZEGORZ SEWERYN", right: "" },
-    { left: "combining empirical methods", right: "with clear interface design and design systems" },
-    { left: "helping product teams", right: "make decisions based on real evidence" }
+    { left: "paired with graphic design & data analysis", right: "at wse and jagiellonian university" },
+    { left: "turning live user friction and mixed methods", right: "into clearer interfaces and systems" }
   ],
   heroFinal: "with methodology and limits included.",
-  aboutLead: "My favourite moment in a project is when research makes it clear what is worth changing.",
-  aboutP1: "My education combined two areas that usually develop separately: a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera gave me the tools to construct interfaces, typography, and component systems, while an MA in Sociology and Data Analysis at Jagiellonian University taught me empirical research, questionnaire construction, in-depth interviews, and statistical analysis.",
-  aboutP2: "This portfolio focuses on two end-to-end pillars: empirical mixed-methods research in my MA thesis (Kraków Touristification, N = 446) and calm, edge-state-driven product design in PetCare.",
+  aboutLead: "Before running formal UX studies, I watched real customers get stuck in banking, insurance, and SaaS interfaces every day.",
+  aboutP1: "Working on frontline support and operations at Lunching, Alior Bank, and Warta showed me where unclear flows stall customers and drive up support costs. At Lunching I reproduced recurring interface errors, wrote structured tickets in Jira, and followed fixes through with developers.",
+  aboutP2: "That operational triage sits beside formal degrees in Graphic Design & UX (BA, WSE) and Sociology & Data Analysis (MA, Jagiellonian University), shown in two case studies: stakeholder and mobility research in Kraków (N = 446 + 10 IDIs) and shared medication UX in PetCare.",
   disciplinesLead: "Four core capabilities across research, interface design, design systems, and accessibility.",
-  featuredLead: "Two focused studies: empirical urban research and shared pet-care product design.",
+  featuredLead: "Two studies: public-service and mobility research in Kraków, and medication UX in PetCare.",
   processLead: "Understand the problem first, connect findings to concrete UI, and check what the result actually tells us.",
   honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records. Zero cookies or third-party trackers."
 };
@@ -533,7 +533,7 @@ export const KRAKOW_THESIS_DATA = {
     { dimension: "Benefits", quant: "Benefit index 2.87; highest D4 jobs 3.41 (48.7%)", qual: "T5 – benefits are positional", status: "partial", note: "Survey shows how much; interviews show who benefits and why" },
     { dimension: "Institutions & agency", quant: "F1 trust 1.99–2.24 (p = 0.189); only 8.5% trust city management", qual: "T6 – 9 of 10 call for STR regulation unprompted", status: "full", note: "Shared institutional distrust across all districts" },
     { dimension: "Intention to leave", quant: "Logit: costs OR 5.54, tenure OR 1.45, ownership OR 0.44", qual: "T8 – anchored interviewees are owner-pensioners & rooted families", status: "tension", note: "Divergence resolved: property ownership, not tenure, anchors residents" },
-    { dimension: "Internal differentiation", quant: "Typology k = 2: In conflict 57.3% / Reconciled 42.7%", qual: "Interview portraits map onto both poles", status: "full", note: "Polarised attitudes argue against a single linear Irridex stage" }
+    { dimension: "Internal differentiation", quant: "Typology k = 2: In conflict 57.3% / Reconciled 42.7%", qual: "Interview portraits map onto both poles", status: "full", note: "Polarised attitudes refute a single uniform attitude stage across residents" }
   ],
   personas: [
     {
@@ -647,25 +647,101 @@ export const KRAKOW_THESIS_DATA = {
   ],
   uxOpportunities: [
     {
-      finding: "88.1% rent pressure + T1 [building without neighbours]",
-      hmw: "how might we make short-term rental density legible at street and building scale?",
-      direction: "public str registry & neighbourhood impact monitor showing active units per block, separating residential stock from commercial flats."
+      finding: "Two spatial scales: uniform rents [p = 0.193] vs. graded noise [ε² = 0.177]",
+      hmw: "How might municipal teams prioritize city-wide regulation separately from district-level enforcement?",
+      direction: "Two-tier intervention matrix: apply city-wide short-term rental caps including Podgórze [4.30 rent mean], while focusing night-economy noise enforcement and quiet-hour zoning on Kazimierz [3.77] and Old Town [3.31]."
     },
     {
-      finding: "3.5% felt agency + 8.5% trust in city management [F1]",
-      hmw: "how might we replace black-box complaints with visible civic accountability?",
-      direction: "closed-loop resident issue tracker with explicit status provenance [reported / verified / action taken] instead of silent forms."
+      finding: "57.6% report harder day-to-day movement [C6: 3.56] + adaptive street rerouting [T3, T7]",
+      hmw: "How might public mobility and street layout protect daily errands from peak tourist bottlenecks?",
+      direction: "Separate resident transit corridors, curb access, and time-windowed delivery zones from sightseeing routes so older residents and daily commuters do not have to detour around side streets."
     },
     {
-      finding: "two spatial registers [noise ε²=0.177 vs uniform rents p=0.193]",
-      hmw: "how might policy tools adapt to district-specific pain instead of one-size rules?",
-      direction: "two-tier intervention map: targeted night-economy zoning in kazimierz/old town paired with city-wide str caps including podgórze."
+      finding: "88.1% rent pressure + 65.7% local shop loss [C4, C5, T1]",
+      hmw: "How might housing and neighbourhood services stay visible before residential blocks tip into commercial rentals?",
+      direction: "Public block-level short-term rental registry separating commercial flats from permanent homes, paired with ground-floor zoning incentives for everyday groceries, bakeries, and clinics."
+    },
+    {
+      finding: "8.5% trust in city management + 3.5% felt agency [F1]",
+      hmw: "How might public-service reporting replace silent complaint forms with visible municipal action?",
+      direction: "Closed-loop resident issue tracker showing explicit ticket states [reported / verified / action taken] and response SLAs instead of silent web forms."
     }
   ]
 };
 
 export const PETCARE_CASE_DATA = {
   keyTakeaway: "Shared pet-care stress is rarely caused by forgetting a timer. It happens when a second caregiver looks at a pet and cannot tell whether a dose was given, by whom, or if the pill was spat out. Round 1 usability testing [N = 5] also caught a severity 4 bug [U-01] where aggregating an observation time under a 'Reported' label risked double dosing, directly shaping the final UI.",
+  topOutcomes: {
+    headline: "5 moderated think-aloud tests exposed 1 critical medication-safety error [U-01] and 3 major flow blockers before final UI design.",
+    items: [
+      { label: "task completion", value: "26 / 35", detail: "unassisted across 5 users [8 assisted, 1 failed T08 from jargon]" },
+      { label: "defects resolved", value: "4 / 4", detail: "all Round 1 severity 3–4 issues [U-01..U-04] fixed before final UI" },
+      { label: "safety fix [U-01]", value: "split states", detail: "separated dose report from spit-out observation time on Today & Detail views" },
+      { label: "validation status", value: "Round 1 only", detail: "final 14-screen UI awaits Round 2 participant testing" }
+    ]
+  },
+  rejectedVariants: [
+    {
+      id: "U-01",
+      severity: "Critical [Sev 4]",
+      title: "Combined report label and later observation timestamp",
+      whyFailed: "P01 and P03 reacted sharply during T05: showing 'Administration reported' alongside a later observation time [18:18] looked like confirmed ingestion even when the pet spat the pill out.",
+      rejected: {
+        badge: "Administration reported · 18:18",
+        heading: "Evening tablet — Figa",
+        body: "Logged at 18:18 · Spit-out note buried inside details",
+        meta: "Round 1 Today card merged report status with observation time"
+      },
+      final: {
+        badge: "18:00 Reported as given",
+        heading: "Evening tablet — Figa",
+        body: "Sam gave at 18:03 [added 18:05] · Separate row: Observation — Spit out half tablet [18:18]",
+        meta: "Final UI splits declarative report from post-dose clinical observation"
+      }
+    },
+    {
+      id: "U-03 / U-04",
+      severity: "Major [Sev 3]",
+      title: "Network error jargon and low-contrast offline notice",
+      whyFailed: "'No acknowledgement was received' blocked P04 from finishing T08 [the sole incomplete trial], while 3 of 5 participants missed the muted grey stale-data banner in T06.",
+      rejected: {
+        badge: "Data may be out of date [muted grey bar]",
+        heading: "Save error",
+        body: "No acknowledgement was received from household sync.",
+        meta: "Low-contrast bar overlooked by 3/5 users; jargon blocked P04"
+      },
+      final: {
+        badge: "Offline view — Refresh to check newer doses",
+        heading: "Couldn't confirm save",
+        body: "Your note is kept on this phone. Check the shared record or try again.",
+        meta: "High-contrast alert with inline Refresh + plain-language draft rescue"
+      }
+    },
+    {
+      id: "U-02",
+      severity: "Major [Sev 3]",
+      title: "Dead-end detail screen without safe return to Today",
+      whyFailed: "4 of 5 participants hit a dead end when opening a direct detail view or tapping Back, exiting into blank prototype space. Stage 5 review also caught state reset between 'Back to Today' and the bottom tab.",
+      rejected: {
+        badge: "← Back [orphaned link]",
+        heading: "Dose details",
+        body: "No persistent bottom bar · Back exited flow to blank frame",
+        meta: "4/5 users stranded away from Today schedule"
+      },
+      final: {
+        badge: "← Back to Today [state kept]",
+        heading: "Dose details",
+        body: "Persistent Today / History / Household bar · Both routes keep saved reports",
+        meta: "Consistent navigation and shared state across all 14 screens"
+      }
+    }
+  ],
+  studyLimits: [
+    "Small volunteer sample: 4 discovery interviews and 5 Round 1 usability sessions uncover major structural defects but cannot capture rare edge behaviours across larger household populations.",
+    "Single-session moderated testing: participants tested scenarios in 35–45 minute sessions rather than over consecutive days under real domestic stress [morning rush, post-op sleep deprivation, or competing caregiver schedules].",
+    "Simulated household sync: the clickable HTML prototype emulates shared sync, stale-cache alerts, and save failures locally without live multi-device network conflicts.",
+    "No Round 2 validation yet: all severity 3–4 Round 1 fixes [U-01..U-04] and the Warm Editorial visual layer still require a second round of participant testing on the final 14 screens."
+  ],
   metrics: [
     { label: "discovery research", value: "4 IDIs", note: "Marta, Paweł, Karolina & Aneta [E01–E08]" },
     { label: "usability testing", value: "5 sessions", note: "moderated think-aloud [35–45 min each]" },

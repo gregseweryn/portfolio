@@ -1617,6 +1617,22 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
           </p>
           <p class="t-micro" style="margin-top:8px;">role: ${esc(p.role.toLowerCase())}<br>tools: ${esc(p.tools.toLowerCase())}</p>
 
+          ${p.id === "petcare" ? `
+            <div class="case-outcomes-banner" aria-label="Decisions and test outcomes">
+              <p class="t-micro">decisions &amp; test outcomes [round 1 think-aloud, n = 5]</p>
+              <p class="t-lead t-editorial-prose" style="margin-top:8px;">${esc(PETCARE_CASE_DATA.topOutcomes.headline)}</p>
+              <div class="case-outcomes-grid">
+                ${PETCARE_CASE_DATA.topOutcomes.items.map(item => `
+                  <div class="case-outcome-card">
+                    <span class="t-micro">${esc(item.label)}</span>
+                    <strong class="t-lead tnum">${esc(item.value)}</strong>
+                    <span class="t-micro t-editorial-prose">${esc(item.detail)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
           <div class="case-grid">
             <div class="case-block">
               <h2 class="t-micro">01. challenge</h2>
@@ -1634,6 +1650,11 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
               <div class="case-block">
                 <h2 class="t-micro">04. methodological limits</h2>
                 <p class="t-body t-editorial-prose">${esc(p.limits)}</p>
+                ${p.id === "petcare" ? `
+                  <ul class="access-list t-small t-editorial-prose" style="margin-top:10px;gap:6px;">
+                    ${PETCARE_CASE_DATA.studyLimits.map(lim => `<li>${esc(lim)}</li>`).join("")}
+                  </ul>
+                ` : ""}
               </div>
             ` : ""}
           </div>
@@ -1658,15 +1679,15 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
       ${p.id === "krakow-touristification" ? `
         <div class="grid" style="margin-top:64px;border-top:2px solid var(--ink);padding-top:40px;">
-          <p class="col-1-3 t-micro">ux personas &amp; synthesis</p>
+          <p class="col-1-3 t-micro">stakeholder segmentation &amp; service decisions</p>
           <div class="col-5-12">
-            <h2 class="t-h2">Resident archetypes &amp; UX opportunities.</h2>
-            <p class="t-body t-editorial-prose" style="margin-top:12px;">synthesized directly from k-means clusters [n = 446] and 10 in-depth interviews. translating sociological patterns into concrete civic and product opportunities.</p>
+            <h2 class="t-h2">Resident segments &amp; public-service priorities.</h2>
+            <p class="t-body t-editorial-prose" style="margin-top:12px;">synthesized from k-means clusters [n = 446] and 10 in-depth interviews to guide problem prioritization across housing, daily mobility, and municipal services.</p>
           </div>
 
           <div class="col-full" style="margin-top:24px;border:2px solid var(--ink);padding:20px;background:var(--paper);">
-            <p class="t-micro">key takeaway [for product &amp; research teams]</p>
-            <p class="t-lead t-editorial-prose" style="margin-top:8px;">residents agree most on housing and price pressure [88.1% rents, uniform across districts], while noise and cultural displacement follow a clear spatial gradient. property ownership, not length of residence, anchors residents from leaving.</p>
+            <p class="t-micro">key takeaway [for product &amp; service teams]</p>
+            <p class="t-lead t-editorial-prose" style="margin-top:8px;">residents agree most on housing and everyday cost pressure [88.1% rents, uniform across districts], while noise, cultural displacement, and daily movement follow a steep spatial gradient. property ownership, rather than length of residence, anchors people in place.</p>
           </div>
 
           <div class="col-full persona-grid" style="margin-top:20px;">
@@ -1675,12 +1696,12 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
 
           <div class="col-full" style="margin-top:28px;">
             <table class="data-table responsive-table" style="margin-top:12px;">
-              <caption class="t-micro data-table-caption">from empirical findings to ux &amp; service opportunities [hmw synthesis]</caption>
+              <caption class="t-micro data-table-caption">from spss &amp; interview findings to public-service and mobility decisions</caption>
               <thead>
                 <tr>
-                  <th scope="col" class="t-micro">empirical finding</th>
-                  <th scope="col" class="t-micro">how might we</th>
-                  <th scope="col" class="t-micro">service / product direction</th>
+                  <th scope="col" class="t-micro">empirical signal</th>
+                  <th scope="col" class="t-micro">problem framing</th>
+                  <th scope="col" class="t-micro">system &amp; mobility recommendation</th>
                 </tr>
               </thead>
               <tbody>
@@ -1751,6 +1772,45 @@ function renderProjectDetail(main: HTMLElement, id: string): void {
             <p class="t-micro t-editorial-prose">${esc(PETCARE_CASE_DATA.personaNote)}</p>
             <div class="persona-grid" style="margin-top:14px;">
               ${renderPersonaGridHtml(PETCARE_CASE_DATA.personas)}
+            </div>
+          </div>
+
+          <div class="col-full" id="petcare-rejected" style="margin-top:40px;border-top:2px solid var(--ink);padding-top:32px;">
+            <p class="t-micro">what i rejected after testing [round 1 low-fi → final ui]</p>
+            <h3 class="t-h2" style="margin-top:8px;">Flows &amp; labels that failed think-aloud testing.</h3>
+            <p class="t-body t-editorial-prose" style="margin-top:10px;max-width:68ch;">Each comparison below pairs the exact Round 1 prototype screen or message that misled participants [n = 5] with the replacement shipped in the final Warm Editorial UI.</p>
+            <div class="rejected-grid">
+              ${PETCARE_CASE_DATA.rejectedVariants.map(rv => `
+                <article class="rejected-card">
+                  <div class="rejected-card-head">
+                    <div>
+                      <span class="t-micro tnum">${esc(rv.id)} · ${esc(rv.severity)}</span>
+                      <h4 class="t-lead" style="margin-top:4px;">${esc(rv.title)}</h4>
+                    </div>
+                  </div>
+                  <p class="t-small t-editorial-prose">${esc(rv.whyFailed)}</p>
+                  <div class="rejected-pair">
+                    <div class="rejected-pane is-rejected">
+                      <span class="rejected-pane-tag t-micro">rejected [round 1]</span>
+                      <div class="petcare-mini-ui is-rejected">
+                        <span class="petcare-mini-pill is-rejected">${esc(rv.rejected.badge)}</span>
+                        <p class="petcare-mini-title">${esc(rv.rejected.heading)}</p>
+                        <p class="petcare-mini-body">${esc(rv.rejected.body)}</p>
+                      </div>
+                      <p class="t-micro" style="margin-top:8px;">${esc(rv.rejected.meta)}</p>
+                    </div>
+                    <div class="rejected-pane is-final">
+                      <span class="rejected-pane-tag t-micro">shipped [final ui]</span>
+                      <div class="petcare-mini-ui is-final">
+                        <span class="petcare-mini-pill is-final">${esc(rv.final.badge)}</span>
+                        <p class="petcare-mini-title">${esc(rv.final.heading)}</p>
+                        <p class="petcare-mini-body">${esc(rv.final.body)}</p>
+                      </div>
+                      <p class="t-micro" style="margin-top:8px;">${esc(rv.final.meta)}</p>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
             </div>
           </div>
 
@@ -2475,10 +2535,10 @@ function renderAbout(main: HTMLElement): void {
           <p class="t-micro">about</p>
           <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">Grzegorz Seweryn</h1>
           <p class="t-lead" style="margin-top:16px;">${esc(PORTFOLIO_META.role)}, ${esc(PORTFOLIO_META.city)}</p>
-          <p class="t-body t-editorial-prose" style="margin-top:24px;">I am Grzegorz, based in Kraków, looking for my first role in UX Research or Product Design. I enjoy the bridge between discovery and interface craft: listening to people, finding structure in evidence, and translating findings into concrete product improvements.</p>
-          <p class="t-body t-editorial-prose" style="margin-top:16px;">I started with a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera, then pursued an MA in Sociology at Jagiellonian University focusing on data analysis and social research.</p>
-          <p class="t-body t-editorial-prose" style="margin-top:16px;">Before focusing on UX projects, I worked in customer support at Lunching and Alior Bank, and in insurance data operations at Warta. At Lunching I handled daily user difficulties and passed recurring interface issues and application bugs to the product team via Jira [customer support rather than a formal UX role, yet it trained me to spot where digital flows break down].</p>
-          <p class="t-body t-editorial-prose" style="margin-top:16px;">I also enjoy exploring tools that sharpen my workflow: AI-assisted research and design, MCP integrations, and open-source GitHub projects [choosing what is genuinely useful, checking outputs critically, and deciding what belongs in the project].</p>
+          <p class="t-body t-editorial-prose" style="margin-top:24px;">I am Grzegorz, based in Kraków, looking for my first role in UX Research or Product Design. Before moving into dedicated UX case studies, I spent my daily work on the frontline of commercial products: supporting customers at Lunching and Alior Bank, and auditing policy records at Warta.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">Those roles let me watch where real banking, insurance, and SaaS users stall, misread instructions, and generate avoidable support costs. At Lunching I reproduced recurring interface errors, wrote structured bug reports in Jira, and tracked fixes directly with the engineering team.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">My formal education pairs that operational view with interface craft and research rigour: a BA in Graphic Design and UX at WSE im. ks. Józefa Tischnera for typography, prototyping, and component systems, followed by an MA in Sociology and Data Analysis at Jagiellonian University for survey design, in-depth interviews, and SPSS modelling.</p>
+          <p class="t-body t-editorial-prose" style="margin-top:16px;">I also test AI-assisted research workflows, MCP integrations, and open-source GitHub tools in daily practice, keeping only what speeds up work without bypassing verification.</p>
 
           <div class="about-bg-grid" style="margin-top:44px;">
             <div>
@@ -2741,19 +2801,19 @@ const ROUTE_SEO = {
   krakow: {
     title: "Kraków Touristification Study — Grzegorz Seweryn",
     description:
-      "Mixed-methods MA research study by Grzegorz Seweryn (N = 446 residents, 10 interviews) on touristification, housing pressure, and civic UX in Kraków.",
+      "Mixed-methods stakeholder and spatial friction study in Kraków (N = 446 residents, 10 interviews), translating user segments into public-service and mobility recommendations.",
     ogType: "article"
   },
   petcare: {
     title: "PetCare UX Research & UI Case Study — Grzegorz Seweryn",
     description:
-      "End-to-end UX research and product design case study by Grzegorz Seweryn: 4 caregiver interviews, 5 usability tests, state architecture, and 14 UI screens.",
+      "End-to-end UX research and product design case study by Grzegorz Seweryn: 4 caregiver interviews, 5 usability tests (4/4 sev 3-4 fixes), rejected UI flows, and 14 screens.",
     ogType: "article"
   },
   about: {
     title: "About Grzegorz Seweryn — UX Researcher & Product Designer",
     description:
-      "Background, research toolkit, and education of Grzegorz Seweryn in Kraków: MA Sociology (Jagiellonian University), BA Graphic Design & UX, and Jira ops.",
+      "Background of Grzegorz Seweryn in Kraków: frontline customer support and Jira bug triage (Lunching, Alior Bank, Warta), paired with MA Sociology and BA Graphic Design & UX.",
     ogType: "profile"
   },
   contact: {
