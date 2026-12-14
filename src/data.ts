@@ -412,7 +412,7 @@ export const COPY = {
   disciplinesLead: "Four core capabilities across research, interface design, design systems, and accessibility.",
   featuredLead: "Two focused studies: empirical urban research and shared pet-care product design.",
   processLead: "Understand the problem first, connect findings to concrete UI, and check what the result actually tells us.",
-  honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records. Zero cookies or analytics."
+  honesty: "© 2026 Grzegorz Seweryn. All research verified against primary records. Zero cookies or third-party trackers."
 };
 
 export const KRAKOW_THESIS_DATA = {

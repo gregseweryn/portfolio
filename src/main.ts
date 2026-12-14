@@ -1,3 +1,4 @@
+import { inject as injectAnalytics } from "@vercel/analytics";
 import {
   CAPABILITIES,
   COPY,
@@ -3075,6 +3076,11 @@ function navigateTo(rawPath: string): void {
 }
 
 function init(): void {
+  const host = window.location.hostname;
+  if (import.meta.env.PROD && host !== "localhost" && host !== "127.0.0.1") {
+    injectAnalytics({ mode: "production", framework: "vite" });
+  }
+
   initChrome();
   initTrail(() => state.motionOn);
 

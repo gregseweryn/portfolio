@@ -206,7 +206,7 @@ const STATIC_FOOTER_HTML = `
       </div>
     </div>
     <div class="grid footer-bottom">
-      <p class="footer-honesty t-small">© 2026 Grzegorz Seweryn. All research verified against primary records. Zero cookies or analytics.</p>
+      <p class="footer-honesty t-small">© 2026 Grzegorz Seweryn. All research verified against primary records. Zero cookies or third-party trackers.</p>
       <p class="footer-ver t-micro">kraków 2026</p>
     </div>`;
 
