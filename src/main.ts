@@ -2795,7 +2795,7 @@ const ROUTE_SEO = {
   work: {
     title: "UX Research & Design Case Studies — Grzegorz Seweryn",
     description:
-      "Selected UX research and product design case studies by Grzegorz Seweryn: Kraków Old Town Touristification (N = 446) and PetCare Medication Coordination.",
+      "Selected UX research and product design case studies by Grzegorz Seweryn: Kraków Urban Services & Stakeholder Research (N = 446) and PetCare Medication Coordination.",
     ogType: "website"
   },
   krakow: {
@@ -2840,6 +2840,8 @@ function normalizePathname(raw: string): string {
 function legacyHashToPath(hash: string): string | null {
   if (!hash || !hash.startsWith("#/")) return null;
   const clean = normalizePathname(hash.slice(1));
+  if (clean === "/krakow-touristification-thesis.pdf") return "/work/krakow-touristification";
+  if (clean === "/projekty/portfolio-desk" || clean === "/work/portfolio-desk") return "/work";
   if (clean === "/projekty") return "/work";
   if (clean.startsWith("/projekty/")) return "/work/" + clean.slice("/projekty/".length);
   if (clean === "/o-mnie") return "/about";
@@ -3050,15 +3052,33 @@ function syncHeadMeta(route: RouteMatch): void {
     if (el) el.content = content;
   };
   setMeta('meta[name="description"]', description);
-  setMeta('meta[property="og:url"]', canonicalHref);
+  let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+  if (isNotFound) {
+    if (ogUrlMeta) ogUrlMeta.remove();
+  } else {
+    if (!ogUrlMeta) {
+      ogUrlMeta = document.createElement("meta");
+      ogUrlMeta.setAttribute("property", "og:url");
+      document.head.appendChild(ogUrlMeta);
+    }
+    ogUrlMeta.content = canonicalHref;
+  }
   setMeta('meta[property="og:type"]', ogType);
   setMeta('meta[property="og:title"]', document.title);
   setMeta('meta[property="og:description"]', description);
   setMeta('meta[name="twitter:title"]', document.title);
   setMeta('meta[name="twitter:description"]', description);
 
-  const ldEl = document.getElementById("structured-data");
-  if (ldEl && !isNotFound) {
+  let ldEl = document.getElementById("structured-data") as HTMLScriptElement | null;
+  if (isNotFound) {
+    if (ldEl) ldEl.remove();
+  } else {
+    if (!ldEl) {
+      ldEl = document.createElement("script");
+      ldEl.type = "application/ld+json";
+      ldEl.id = "structured-data";
+      document.head.appendChild(ldEl);
+    }
     ldEl.textContent = JSON.stringify(buildRouteJsonLd(route, canonicalHref, description));
   }
 

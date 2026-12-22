@@ -36,14 +36,34 @@
       "permanent": true
     },
     {
+      "source": "/krakow-touristification-thesis\\.pdf",
+      "destination": "/work/krakow-touristification",
+      "statusCode": 301
+    },
+    {
+      "source": "/work/portfolio-desk",
+      "destination": "/work",
+      "statusCode": 301
+    },
+    {
       "source": "/projekty",
       "destination": "/work",
       "permanent": true
     },
     {
-      "source": "/projekty/:id",
-      "destination": "/work/:id",
+      "source": "/projekty/krakow-touristification",
+      "destination": "/work/krakow-touristification",
       "permanent": true
+    },
+    {
+      "source": "/projekty/petcare",
+      "destination": "/work/petcare",
+      "permanent": true
+    },
+    {
+      "source": "/projekty/portfolio-desk",
+      "destination": "/work",
+      "statusCode": 301
     },
     {
       "source": "/o-mnie",
